@@ -116,6 +116,21 @@ body.big #levelPop .card p{font-size:18px}
 .rel.on{background:#9ccc65}.rel.lock{opacity:.6;cursor:default}.rel{padding-left:46px}
 .relinfo{font:14px "Nunito";font-weight:700;margin:8px 0 4px}
 body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel span{font-size:15px}
+#editor{background:#2b1a0e;display:block}#editor[hidden]{display:none}#edCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.edbar{position:absolute;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:none}.edbar>*{pointer-events:auto}.edtop{top:10px}.edbot{bottom:10px}
+.edbar .btn.sm{font-size:19px;padding:8px 14px}.edbar .btn.on{box-shadow:0 0 0 4px #fff59d}
+#edName{font:20px "Lilita One";color:#3e2723;padding:6px 10px;border:3px solid #2b1a0e;border-radius:10px;width:200px;background:#fff8e1}
+.edhint{position:absolute;top:70px;left:50%;transform:translateX(-50%);margin:0;background:rgba(43,26,14,.82);color:#fff8e1;font:700 16px Nunito;padding:6px 14px;border-radius:10px;white-space:nowrap;pointer-events:none}.edhint.flash{background:#2e7d32}
+#edShareBox{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,10,0,.45)}#edShareBox[hidden]{display:none}#edShareBox h3{font:22px "Lilita One";color:#5d4037;margin:6px 0}
+#edCode{width:100%;box-sizing:border-box;font:14px monospace;border:2px solid #8d6e63;border-radius:8px;padding:6px}#edMaps{display:flex;flex-wrap:wrap;gap:6px;max-height:120px;overflow:auto}
+.skrow{display:flex;align-items:center;gap:6px;margin:3px 0}.skrow>b{width:170px;font:18px "Lilita One";color:#4e342e;flex:none}
+.skb{font:16px "Lilita One";background:#c9a56a;color:#3b2412;border:3px solid #2b1a0e;border-radius:9px;padding:4px 10px;cursor:pointer;border-bottom-color:var(--sk,#2b1a0e);border-bottom-width:5px}.skb.on{background:#ffd54f;box-shadow:0 0 0 3px #fff8d0}.skb.lock{opacity:.5}.skb small{display:none}
+body.bigtext .card p,body.bigtext .card span,body.bigtext .card small,body.bigtext .card em{font-size:115%!important}body.bigtext #storyText{font-size:24px}
+.mcard{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.45);border:2px solid #8d6e63;border-radius:12px;padding:10px 14px;margin:8px 0}
+.mcard>div{flex:1;display:flex;flex-direction:column}.mcard b{font:24px "Lilita One";color:#4e342e}.mcard span{font:700 15px Nunito;color:#4e342e}.mcard em{font:700 14px Nunito;color:#6a1b9a;font-style:normal;margin-top:3px}
+#gauntGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:8px 0}
+.gcard{background:linear-gradient(#fff8e1,#ffe0b2);border:3px solid #5d4037;border-radius:14px;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:150px;align-items:center;justify-content:center}
+.gcard b{font:24px "Lilita One";color:#b71c1c}.gcard span{font:700 16px Nunito;color:#4e342e}.gcard em{font:700 13px Nunito;color:#6a1b9a;font-style:normal}.gcard:hover{transform:translateY(-3px)}
 #statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#statTowers{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .scell,.stw{background:rgba(255,255,255,.45);border:2px solid #8d6e63;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .scell span,.stw span{font:700 14px Nunito;color:#6d4c41}.scell b{font:22px "Lilita One";color:#4e342e}.stw b{font:20px "Lilita One";color:#4e342e}
@@ -127,7 +142,7 @@ body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel sp
 .dlv,.dmod{display:flex;flex-direction:column;background:rgba(255,255,255,.45);border:2px solid #8d6e63;border-radius:10px;padding:8px 12px;margin:6px 0}
 .dlv b{font:24px "Lilita One";color:#4e342e}.dmod b{font:20px "Lilita One";color:#b71c1c}.dlv span,.dmod span{font:700 16px Nunito;color:#4e342e}
 .dscore{font:700 16px Nunito;color:#4e342e;text-align:center;margin:10px 0 4px}
-#pagebar .gold{background:linear-gradient(#ffd54f,#ffa000)}
+#sidebar{position:absolute;left:14px;top:80px;display:flex;gap:10px}#sidebar[hidden],#sidebar .btn[hidden]{display:none}#sidebar .btn small{display:block;font:700 13px Nunito;opacity:.85}#sidebar .fest{background:linear-gradient(#ef5350,#b71c1c)}#sidebar .gold{background:linear-gradient(#ffd54f,#ffa000)}
 #pagebar{position:absolute;right:120px;bottom:14px;display:flex;gap:10px}#pagebar[hidden],#pagebar .btn[hidden]{display:none}
 #pagebar .btn small{display:block;font:700 13px Nunito;opacity:.85}
 .how{columns:2;column-gap:30px;font-weight:700;max-width:900px}.how p{break-inside:avoid;margin:0 0 10px}.how b{color:#7a2d0e}
@@ -146,7 +161,7 @@ body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel sp
     <button class="btn sm" data-a="upg">Upgrades</button>
     <button class="btn sm wood" data-a="title">Menu</button>
   </div>
-  <div id="pagebar" hidden><button class="btn sm gold" id="dailyBtn" data-a="daily">Daily ☀</button><button class="btn sm wood" id="pagePrev" data-a="wprev">‹</button><button class="btn sm" id="pageBtn" data-a="wnext">Sunken Isles ›</button></div>
+  <div id="sidebar" hidden><button class="btn sm gold" id="dailyBtn" data-a="daily">Daily ☀</button><button class="btn sm fest" id="festBtn" data-a="fest" hidden>Festival ❄</button><button class="btn sm wood" id="modesBtn" data-a="modes">Modes ⚔</button><button class="btn sm wood" id="skinsBtn" data-a="skins">Skins 🎨</button></div><div id="pagebar" hidden><button class="btn sm wood" id="pagePrev" data-a="wprev">‹</button><button class="btn sm" id="pageBtn" data-a="wnext">Sunken Isles ›</button></div>
   <div class="ov" id="title">
     <h1 class="logo">THORNWALL</h1>
     <div class="sub">Realm Defense</div>
@@ -192,6 +207,7 @@ body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel sp
         <button data-mode="camp">Campaign<small>Up to 3 stars</small></button>
         <button data-mode="chal">Challenge<small id="chalSm">+1 star</small></button>
         <button data-mode="endless">Endless<small id="endSm">Survive!</small></button>
+        <button data-mode="nm">Nightmare<small id="nmSm">+1 skull</small></button>
       </div>
       <p id="lvMode" style="text-align:center;color:#6a1b9a;min-height:22px"></p>
       <div class="row"><button class="btn" data-a="go">To battle!</button></div>
@@ -211,6 +227,45 @@ body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel sp
       <button class="x" data-a="close" aria-label="Close">×</button>
       <h2>Heroes</h2>
       <div class="hwrap"><div id="heroList"></div><div id="heroDetail"></div></div>
+    </div>
+  </div>
+  <div class="ov" id="editor" hidden>
+    <canvas id="edCv" width="1280" height="720"></canvas>
+    <div class="edbar edtop"><button class="btn sm" data-edtool="road">Road</button><button class="btn sm wood" data-a="edNewRoad">+ New road</button><button class="btn sm" data-edtool="spot">Tower spots</button><button class="btn sm wood" data-a="edUndo">Undo</button><button class="btn sm red" data-a="edClear">Clear</button><input id="edName" maxlength="30" aria-label="Map name"></div>
+    <p id="edHint" class="edhint"></p>
+    <div class="edbar edbot"><button class="btn sm wood" id="edBiome" data-a="edBiome">Land</button><button class="btn sm wood" id="edTier" data-a="edTier">Foes</button><button class="btn sm wood" id="edWaves" data-a="edWaves">Waves</button><button class="btn sm wood" id="edBoss" data-a="edBoss">Boss</button><button class="btn sm" data-a="edSave">Save</button><button class="btn sm" data-a="edShare">Share / Load</button><button class="btn sm" id="edPlay" data-a="edPlay">Play ▶</button><button class="btn sm red" data-a="edBack">Exit</button></div>
+    <div id="edShareBox" hidden><div class="card" style="width:720px;padding:14px 20px">
+      <h3>Share or load a map</h3>
+      <p class="dim">Copy this code and send it to a friend, or paste a friend's code and tap Load.</p>
+      <textarea id="edCode" rows="3"></textarea>
+      <div class="row"><button class="btn sm" data-a="edCopy">Copy code</button><button class="btn sm" data-a="edLoad">Load code</button><button class="btn sm wood" data-a="edShareClose">Close</button></div>
+      <h3>My saved maps</h3><div id="edMaps"></div>
+    </div></div>
+  </div>
+  <div class="ov" id="skins" hidden>
+    <div class="card" style="width:1000px;padding:14px 20px">
+      <button class="x" data-a="skinsBack" aria-label="Back">×</button>
+      <h2>Skins</h2>
+      <h3 class="sth">Heroes</h3><div id="skinHeroes"></div>
+      <h3 class="sth">Towers</h3><div id="skinTowers"></div>
+      <p id="skinHow" class="dim" style="text-align:center;margin:8px 0 4px"></p>
+      <div class="row"><button class="btn wood" data-a="skinsBack">Back</button></div>
+    </div>
+  </div>
+  <div class="ov" id="modes" hidden>
+    <div class="card" style="width:780px;padding:16px 22px">
+      <button class="x" data-a="modesBack" aria-label="Back">×</button>
+      <h2>Battle Modes</h2>
+      <div id="modesBody"></div>
+      <div class="row"><button class="btn wood" data-a="modesBack">Back</button></div>
+    </div>
+  </div>
+  <div class="ov" id="gaunt" hidden>
+    <div class="card" style="width:820px;padding:16px 22px;text-align:center">
+      <h2>Choose a Reward</h2>
+      <p id="gauntInfo" class="ddate"></p>
+      <div id="gauntGrid"></div>
+      <div class="row"><button class="btn wood sm" data-a="gauntQuit">Quit Gauntlet</button></div>
     </div>
   </div>
   <div class="ov" id="stats" hidden>
@@ -289,6 +344,7 @@ body.big #relGrid{grid-template-columns:repeat(3,minmax(0,1fr))}body.big .rel sp
   <div class="ov" id="settings" hidden>
     <div class="card" style="width:760px;text-align:center"><h2>Settings</h2>
       <div class="row"><button class="btn wood sm" id="setMus" data-a="mus">Music: on</button><button class="btn wood sm" id="setSnd" data-a="snd">Sound: on</button><button class="btn wood sm" id="setGfx" data-a="gfx">Graphics: High</button><button class="btn wood sm" id="setCards" data-a="cards">New foe cards: on</button><button class="btn wood sm" data-a="storyReplay">Replay story</button><button class="btn wood sm" data-a="stats">Stats</button></div>
+      <div class="row"><button class="btn wood sm" id="setText" data-a="textSize">Text size: normal</button><button class="btn wood sm" id="setHand" data-a="hand">Layout: right-handed</button><button class="btn wood sm" id="setCb" data-a="cbMode">Colorblind aids: off</button><button class="btn wood sm" id="setSaver" data-a="saver">Battery saver: off</button><button class="btn wood sm" data-a="resetTips">Show tips again</button></div>
       <p style="margin-top:16px">Graphics: High has bloom and full sharpness; Medium keeps shadows; Low is fastest and saves battery.</p>
       <p style="margin-top:12px"><b>Move your progress</b> to another device or to the home-screen app: copy the save code here, then paste it into Settings on the other copy and tap Load.</p>
       <textarea id="saveCode" rows="3" placeholder="Paste a save code here" aria-label="Save code"></textarea>
@@ -336,6 +392,7 @@ const BIOMES = {
 };
 
 // roster entries: [enemyType, firstWaveFraction, weight]
+function biomeOf(lv) { const B = BIOMES[lv.biome]; return lv.festive ? Object.assign({}, B, { kinds: ['snowpine', 'xtree', 'snowpine', 'gift', 'snowman', 'xtree'], flower: ['#ff5252', '#ffd740', '#ffffff'] }) : B; }
 const LEVELS = [
   { name: 'Greenmeadow Crossing', biome: 'meadow', desc: 'Snarklings have been spotted raiding the farms along the old road. Hold the crossing.', waves: 12, gold: 300,
     paths: [[[-40, 380], [200, 385], [330, 250], [520, 225], [650, 370], [610, 545], [820, 610], [1000, 470], [1090, 300], [1320, 290]]],
@@ -715,6 +772,8 @@ const CHALLENGES = [
 ];
 const DUOS = [['ranger', 'bombard'], ['garrison', 'arcane'], ['grove', 'ranger'], ['alchemist', 'garrison'], ['arcane', 'bombard'], ['grove', 'alchemist']];
 function challengeFor(L) { const c = CHALLENGES[L % CHALLENGES.length]; return c.id === 'duo' ? Object.assign({}, c, { allow: DUOS[L % DUOS.length], desc: 'Only ' + DUOS[L % DUOS.length].map(k => TOWERS[k].name).join(' and ') + ' may be built.' }) : c; }
+const CAMP_N = LEVELS.length;
+function lvNum(i) { const L = LEVELS[i]; return L && L.festive ? '❄' + (i - CAMP_N + 1) : L && L.custom ? '✎' : String(i + 1); }
 const ACHS = [
   { id: 'first', name: 'First Blood', desc: 'Win your first battle.' },
   { id: 'three', name: 'Flawless', desc: 'Earn 3 stars on a level.' },
@@ -726,6 +785,9 @@ const ACHS = [
   { id: 'maw', name: 'Leviathan Slayer', desc: 'Win Maw of the Deep.' },
   { id: 'shadow', name: 'Above the Clouds', desc: 'Reach the Shadow Realm.' },
   { id: 'king', name: 'Realm Saved', desc: 'Defeat the Hollow King on his throne.' },
+  { id: 'nm1', name: 'Into the Nightmare', desc: 'Win a level on Nightmare.' },
+  { id: 'nm10', name: 'Dream Eater', desc: 'Earn 10 Nightmare skulls.' },
+  { id: 'elite50', name: 'Elite Hunter', desc: 'Defeat 50 elite foes.' },
   { id: 'sec5', name: 'Treasure Hunter', desc: 'Find 5 hidden secrets.' },
   { id: 'sec20', name: 'Nothing Escapes You', desc: 'Find 20 hidden secrets.' },
   { id: 'traps', name: 'Use the Land', desc: 'Set off 25 map traps.' },
@@ -825,8 +887,8 @@ const SPELL_INFO = {
 
 const DIFF = { casual: { name: 'Casual', hp: 0.75, lives: 25 }, normal: { name: 'Normal', hp: 1, lives: 20 }, veteran: { name: 'Veteran', hp: 1.3, lives: 10 } };
 
-function genWaves(L) {
-  const lv = LEVELS[L], r = rng(1000 + L * 77), waves = [], n = lv.waves;
+function genWaves(L, seed, extra = 0) {
+  const lv = LEVELS[L], r = rng(seed != null ? seed : 1000 + L * 77), waves = [], n = lv.waves + extra;
   const T = lv.tier != null ? lv.tier : L, lm = 1 + Math.min(T, 9) * BAL.lv + Math.max(0, T - 9) * BAL.lv2, span = 6 + T * BAL.sp;
   const mid = lv.mid ? Math.round(n / 2) - 1 : -1;
   for (let w = 0; w < n; w++) {
@@ -1040,6 +1102,23 @@ function drawDecor(c, k, x, y, s, B, r) {
       if (B === BIOMES.snow) poly(c, [x - 12 * s, y - 9 * s, x - 2 * s, y - 16 * s, x + 9 * s, y - 11 * s, x - 2 * s, y - 10 * s], '#fff');
       break;
     }
+    case 'xtree': {
+      shadow(c, x, y + 2, 18 * s, 6 * s, 0.3); rrect(c, x - 3 * s, y - 10 * s, 6 * s, 12 * s, 2, '#6d4c41', OL, 1.5);
+      const lc = ['#ff1744', '#ffea00', '#00e5ff', '#76ff03'];
+      for (let i = 0; i < 3; i++) { const w = (22 - i * 5) * s, yy = y - (8 + i * 13) * s; poly(c, [x - w, yy, x, yy - 20 * s, x + w, yy], '#2e7d4f', OL, 2); poly(c, [x - w * 0.5, yy - 10 * s, x, yy - 20 * s, x + w * 0.5, yy - 10 * s], '#f7fbff');
+        for (let j = 0; j < 4; j++) circ(c, x - w * 0.75 + j * w * 0.5, yy - 2 * s, 2.2 * s, lc[(i + j) % 4]); }
+      poly(c, [x, y - 54 * s, x + 4 * s, y - 47 * s, x, y - 44 * s, x - 4 * s, y - 47 * s], '#ffd600', OL, 1.2); break;
+    }
+    case 'gift': {
+      const cols = ['#e53935', '#43a047', '#1e88e5', '#fdd835'];
+      for (let i = 0; i < 3; i++) { const w = (9 + r() * 5) * s, ox = (i - 1) * 11 * s; rrect(c, x + ox - w / 2, y - w, w, w, 2, cols[Math.floor(r() * 4)], OL, 1.5); c.fillStyle = '#fff8e1'; c.fillRect(x + ox - 1.5 * s, y - w, 3 * s, w); c.fillRect(x + ox - w / 2, y - w / 2 - 1.5 * s, w, 3 * s); }
+      break;
+    }
+    case 'snowman': {
+      shadow(c, x, y + 2, 13 * s, 5 * s, 0.25); circ(c, x, y - 9 * s, 11 * s, '#ffffff', OL, 2); circ(c, x, y - 25 * s, 8 * s, '#ffffff', OL, 2); circ(c, x, y - 37 * s, 6 * s, '#ffffff', OL, 2);
+      poly(c, [x + 1 * s, y - 38 * s, x + 9 * s, y - 36 * s, x + 1 * s, y - 35 * s], '#ff6d00'); rrect(c, x - 5 * s, y - 50 * s, 10 * s, 8 * s, 1, '#212121', OL, 1.2); rrect(c, x - 8 * s, y - 43 * s, 16 * s, 2.5 * s, 1, '#212121');
+      rrect(c, x - 7 * s, y - 32 * s, 14 * s, 3.5 * s, 1.5, '#d32f2f', OL, 1); break;
+    }
     case 'cloud': {
       c.globalAlpha = 0.95; for (const [ox, oy, r] of [[-14, -6, 11], [0, -12, 14], [14, -6, 11], [0, -2, 12]]) circ(c, x + ox * s, y + oy * s, r * s, '#ffffff', 'rgba(120,150,190,0.6)', 2); for (const [ox, oy, r] of [[-14, -6, 9], [0, -12, 12], [14, -6, 9]]) circ(c, x + ox * s, y + oy * s - 2, r * s * 0.8, '#ffffff'); c.globalAlpha = 1; break;
     }
@@ -1061,8 +1140,8 @@ function drawDecor(c, k, x, y, s, B, r) {
   }
 }
 
-const TALL = { stalagmite: 1, round: 1, pine: 1, snowpine: 1, cactus: 1, palm: 1, willow: 1, deadtree: 1, crystal: 1, pillar: 1 };
-const SWAY = { round: 1, pine: 1, snowpine: 1, palm: 1, willow: 1 };
+const TALL = { xtree: 1, snowman: 1, stalagmite: 1, round: 1, pine: 1, snowpine: 1, cactus: 1, palm: 1, willow: 1, deadtree: 1, crystal: 1, pillar: 1 };
+const SWAY = { xtree: 1, round: 1, pine: 1, snowpine: 1, palm: 1, willow: 1 };
 const SPRITES = {};
 function decoSprite(k, biome, v) {
   const key = k + biome + v; if (SPRITES[key]) return SPRITES[key];
@@ -1080,7 +1159,7 @@ function noiseLayer(c, w, h, a, b, alpha, r) {
 function offsetLine(p, off) { return p.pts.filter((q, i) => i % 2 === 0).map(q => ({ x: q.x - Math.sin(q.a) * off, y: q.y + Math.cos(q.a) * off })); }
 
 function renderBG(L, paths, spots, bakeAll) {
-  const lv = LEVELS[L], B = BIOMES[lv.biome], S = 2;
+  const lv = LEVELS[L], B = biomeOf(lv), S = 2;
   const cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S;
   const c = cv.getContext('2d'); c.scale(S, S);
   const r = rng(L * 991 + 7);
@@ -1370,6 +1449,8 @@ function hum(c, x, y, s, L, ph, dir, atk) {
   if (L.hat === 'horns') { c.lineCap = 'round'; for (const s of [-1, 1]) { c.strokeStyle = OL; c.lineWidth = 4.5; c.beginPath(); c.moveTo(s * 5, hy - 5); c.quadraticCurveTo(s * 13, hy - 8, s * 12, hy - 16); c.stroke(); c.strokeStyle = '#efe6d2'; c.lineWidth = 2.5; c.stroke(); } }
   if (L.hat === 'greathelm') { rrect(c, -hr - 1, hy - hr - 1, hr * 2 + 2, hr * 2 + 1, 3, '#78909c', OL, lw); rrect(c, -2, hy - 2, hr + 1, 2.2, 1, '#263238'); }
   if (L.hat === 'hood') { c.beginPath(); c.moveTo(-hr - 2, hy + 4); c.quadraticCurveTo(-hr - 1, hy - hr - 8, 3, hy - hr - 6); c.quadraticCurveTo(hr + 3, hy - hr, hr + 1, hy - 3); c.lineTo(hr - 2, hy - 3); c.quadraticCurveTo(hr - 3, hy - hr + 2, 0, hy - hr + 1); c.quadraticCurveTo(-hr + 1, hy - 2, -hr + 1, hy + 4); c.closePath(); c.fillStyle = L.shirt; c.fill(); c.strokeStyle = OL; c.lineWidth = lw; c.stroke(); }
+  if (L.hat === 'tricorn') { poly(c, [-hr - 5, hy - 4, 0, hy - hr - 9, hr + 5, hy - 4, 0, hy - hr - 1], '#212121', OL, lw); rrect(c, -hr, hy - hr - 2, hr * 2, 2, 1, '#ffd54f'); }
+  if (L.hat === 'witch') { poly(c, [-hr - 5, hy - 3, hr + 5, hy - 3, hr + 2, hy - 6, -hr - 2, hy - 6], L.cape || '#311b92', OL, lw); poly(c, [-hr + 1, hy - 5, 6, hy - hr - 16, hr - 1, hy - 5], L.cape || '#311b92', OL, lw); rrect(c, -hr + 1, hy - 7, hr * 2 - 2, 2, 1, '#b388ff'); }
   if (L.hat === 'crown') poly(c, [-6, hy - 5, -7, hy - 13, -3, hy - 9, 0, hy - 15, 3, hy - 9, 7, hy - 13, 6, hy - 5], '#ffd54f', OL, lw);
   // weapon arm
   const sa = atk ? Math.sin(atk * Math.PI) * 1.6 - 0.6 : Math.sin(ph) * 0.15;
@@ -1965,7 +2046,7 @@ function updateEnemy(e, dt) {
     return;
   }
   if (def.enrage && !e.rage && e.hp < e.maxhp * 0.5) { e.rage = true; floatText(e.x, e.y - 44, 'Enraged!', '#ff5252', 1, 15); G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 40, t: 0, T: 0.4, col: '#ff1744' }); }
-  const spd = def.spd * (e.slowT > 0 ? e.slowF : 1) * (e.hasteT > 0 ? 1.4 : 1) * (e.rage ? 1.7 : 1) * (e.under > 0 ? 1.3 : 1) * (G.spdMul || 1);
+  const spd = def.spd * (e.slowT > 0 ? e.slowF : 1) * (e.hasteT > 0 ? 1.4 : 1) * (e.rage ? 1.7 : 1) * (e.under > 0 ? 1.3 : 1) * (G.spdMul || 1) * (e.spdM || 1);
   e.d += spd * dt; e.ph += dt * spd * 0.16;
   const p = posAt(e.path, e.d, e.lane);
   if (Math.abs(p.x - e.x) > 0.05) e.dir = p.x > e.x ? 1 : -1;
@@ -2373,7 +2454,7 @@ function terrainH(gx, gy, dr) {
   return h;
 }
 function paintGround(L, paths, ext) {
-  const lv = LEVELS[L], B = BIOMES[lv.biome], K = 1.1;
+  const lv = LEVELS[L], B = biomeOf(lv), K = 1.1;
   const cv = document.createElement('canvas'); cv.width = EXT.w * K; cv.height = EXT.h * K;
   const c = cv.getContext('2d'); c.scale(K, K); c.translate(-EXT.x0, -EXT.y0);
   const r = rng(L * 733 + 3), X0 = EXT.x0, Y0 = EXT.y0, EW = EXT.w, EH = EXT.h;
@@ -2441,6 +2522,16 @@ function addDeco(kind, x, y, z, s, B, r, biome) {
       for (const b of [[0, 3.3, 0, 1.75], [-1.05, 2.7, 0.4, 1.3], [1.05, 2.8, -0.3, 1.35], [0.2, 4.3, 0.1, 1.25], [0.3, 2.6, 0.95, 1.15]]) addI('sph', 1, x + b[0] * s, y + b[1] * s, z + b[2] * s, b[3] * s, b[3] * s * 0.92, b[3] * s, c); break; }
     case 'pine': case 'snowpine': { addI('cyl', 0, x, y + 0.8 * s, z, 0.3 * s, 1.6 * s, 0.3 * s, B.trunk); const c = tc();
       for (let i = 0; i < 3; i++) { const rr = (1.95 - i * 0.48) * s, h = 2.4 * s, yy = y + (1.5 + i * 1.3) * s + h / 2; addI('cone', 1, x, yy, z, rr, h, rr, c, 0, ry); if (kind === 'snowpine') addI('cone', 1, x, yy + h * 0.24, z, rr * 0.66, h * 0.55, rr * 0.66, '#f7fbff', 0, ry); } break; }
+    case 'xtree': { addI('cyl', 0, x, y + 0.6 * s, z, 0.35 * s, 1.2 * s, 0.35 * s, '#6d4c41'); const lc = ['#ff1744', '#ffea00', '#00e5ff', '#76ff03', '#ff9100'];
+      for (let i = 0; i < 4; i++) { const rr = (2.2 - i * 0.5) * s, h = 2.2 * s, yy = y + (1.3 + i * 1.15) * s + h / 2; addI('cone', 1, x, yy, z, rr, h, rr, '#2e7d4f', 0, ry); addI('cone', 1, x, yy + h * 0.26, z, rr * 0.6, h * 0.45, rr * 0.6, '#f7fbff', 0, ry);
+        for (let j = 0; j < 5; j++) { const a = j / 5 * 6.28 + i; addI('sph', 1, x + Math.cos(a) * rr * 0.78, yy - h * 0.32, z + Math.sin(a) * rr * 0.78, 0.22 * s, 0.22 * s, 0.22 * s, lc[(i + j) % 5]); } }
+      addI('oct', 1, x, y + 6.4 * s, z, 0.55 * s, 0.7 * s, 0.55 * s, '#ffd600'); break; }
+    case 'gift': { const cols = ['#e53935', '#43a047', '#1e88e5', '#fdd835', '#8e24aa'];
+      for (let i = 0; i < 3; i++) { const c = cols[Math.floor(r() * 5)], w = (0.8 + r() * 0.6) * s, ox = (i - 1) * 1.1 * s, oz = (r() - 0.5) * s; addI('box', 0, x + ox, y + w / 2, z + oz, w, w, w, c, 0, ry + i);
+        addI('box', 0, x + ox, y + w / 2, z + oz, w * 1.02, w * 1.02, w * 0.22, '#fff8e1', 0, ry + i); addI('box', 0, x + ox, y + w / 2, z + oz, w * 0.22, w * 1.02, w * 1.02, '#fff8e1', 0, ry + i); } break; }
+    case 'snowman': { addI('sph', 0, x, y + 0.9 * s, z, 1.0 * s, 0.95 * s, 1.0 * s, '#ffffff'); addI('sph', 0, x, y + 2.2 * s, z, 0.72 * s, 0.7 * s, 0.72 * s, '#ffffff'); addI('sph', 0, x, y + 3.2 * s, z, 0.5 * s, 0.5 * s, 0.5 * s, '#ffffff');
+      addI('cone', 0, x + 0.55 * s, y + 3.2 * s, z, 0.1 * s, 0.6 * s, 0.1 * s, '#ff6d00', 0, 0, -Math.PI / 2); addI('cyl', 0, x, y + 3.75 * s, z, 0.42 * s, 0.5 * s, 0.42 * s, '#212121'); addI('cyl', 0, x, y + 3.5 * s, z, 0.62 * s, 0.08 * s, 0.62 * s, '#212121');
+      addI('cyl', 0, x, y + 2.75 * s, z, 0.55 * s, 0.22 * s, 0.55 * s, '#d32f2f'); break; }
     case 'cactus': { const c = tc(); addI('cyl', 0, x, y + 1.7 * s, z, 0.5 * s, 3.4 * s, 0.5 * s, c); addI('sph', 0, x, y + 3.4 * s, z, 0.5 * s, 0.5 * s, 0.5 * s, c);
       addI('cyl', 0, x - 0.8 * s, y + 1.9 * s, z, 0.32 * s, 1.0 * s, 0.32 * s, c, 0, 0, Math.PI / 2); addI('cyl', 0, x - 1.15 * s, y + 2.4 * s, z, 0.32 * s, 1.2 * s, 0.32 * s, c); addI('sph', 0, x - 1.15 * s, y + 3.0 * s, z, 0.32 * s, 0.32 * s, 0.32 * s, c);
       addI('cyl', 0, x + 0.8 * s, y + 2.4 * s, z, 0.3 * s, 0.9 * s, 0.3 * s, c, 0, 0, Math.PI / 2); addI('cyl', 0, x + 1.1 * s, y + 2.9 * s, z, 0.3 * s, 1.0 * s, 0.3 * s, c);
@@ -2480,7 +2571,7 @@ const LIGHT3 = {
 };
 function build3D() {
   if (!GL) return false;
-  const L = G.L, lv = LEVELS[L], B = BIOMES[lv.biome], LT = LIGHT3[lv.biome];
+  const L = G.L, lv = LEVELS[L], B = biomeOf(lv), LT = LIGHT3[lv.biome];
   GL.shadows = HQ(); GL.outline = HQ(); GL.res = GQ() === 'high' ? 1 : GQ() === 'med' ? 0.9 : 0.75; resizeGL();
   if (GL.scene) GL.scene.traverse(o => { if (o.geometry && !Object.values(_gc).includes(o.geometry)) o.geometry.dispose(); if (o.material && !Object.values(_mc).includes(o.material)) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.map && ![GL.glowT, GL.smokeT, GL.flameT, GL.scorchT].includes(m.map)) m.map.dispose(); m.dispose(); }); } });
   const sc = GL.scene = new THREE.Scene(); GL.ents = new Map(); GL.tp = [];
@@ -2598,6 +2689,8 @@ function mkHum(L, opt = {}) {
   if (L.hat === 'horns') for (const s of [-1, 1]) part(up, GCone(0.17, 1.0, 7), '#efe6d2', 0, hy + 0.55, s * 0.75, { r: [s * 0.85, 0, 0] });
   if (L.hat === 'greathelm') { part(up, GCyl(hr * 0.95, hr * 1.0, hr * 1.9, 10), '#78909c', 0, hy, 0); part(up, GBox(0.08, 0.14, hr * 1.3), '#263238', hr * 1.0, hy + 0.05, 0, { ol: false }); }
   if (L.hat === 'hood') { part(up, GSph(hr + 0.12, 12, 10), L.shirt, -0.22, hy + 0.05, 0, { s: [1, 1.1, 1.05] }); part(up, GCone(0.3, 0.8, 8), L.shirt, -0.6, hy + 0.55, 0, { r: [0, 0, 0.8] }); }
+  if (L.hat === 'tricorn') { part(up, GCyl(0.95, 0.95, 0.12, 3), '#212121', 0, hy + 0.5, 0, { r: [0, 0.5, 0] }); part(up, GCyl(0.55, 0.62, 0.45, 10), '#212121', 0, hy + 0.72, 0); part(up, GCyl(0.63, 0.63, 0.1, 10), '#ffd54f', 0, hy + 0.55, 0, { ol: false }); }
+  if (L.hat === 'witch') { part(up, GCyl(1.0, 1.0, 0.1, 14), L.cape || '#311b92', 0, hy + 0.5, 0); part(up, GCone(0.6, 1.8, 10), L.cape || '#311b92', 0, hy + 1.35, 0, { r: [0, 0, -0.18] }); part(up, GCyl(0.62, 0.62, 0.14, 10), '#b388ff', 0, hy + 0.62, 0, { ol: false }); }
   if (L.hat === 'crown') { part(up, GCyl(0.55, 0.55, 0.3, 10), '#ffd54f', 0, hy + 0.62, 0); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; part(up, GCone(0.12, 0.4, 5), '#ffd54f', Math.cos(a) * 0.45, hy + 0.95, Math.sin(a) * 0.45, { ol: false }); } }
   if (L.shield) { const sh = part(up, GCyl(0.65, 0.65, 0.14, 14), L.metal ? '#90a4ae' : '#8d6e63', 0.15, 1.9, -0.95, { r: [Math.PI / 2, 0, 0] }); part(up, GSph(0.17, 8, 6), '#ffd54f', 0.15, 1.9, -1.06, { ol: false }); }
   for (const s of [-1, 1]) { const p = piv(up, 0, 2.45, s * 0.8); part(p, GBox(0.3, 1.0, 0.3), L.belly || L.furry ? L.skin : L.shirt, 0, -0.5, 0); part(p, GSph(0.2, 8, 6), L.skin, 0, -1.05, 0, { ol: false }); u.arms.push(p); }
@@ -3488,7 +3581,7 @@ function renderIslesBG() {
   c.setLineDash([10, 9]); c.strokeStyle = '#fff6d8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); PL.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
   // a little ship
   c.save(); c.translate(1228, 610); poly(c, [-34, 0, 34, 0, 24, 16, -24, 16], '#6d4c41', OL, 3); c.strokeStyle = OL; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -50); c.stroke(); poly(c, [2, -48, 30, -20, 2, -14], '#fff8e1', OL, 2); c.restore();
-  c.save(); c.translate(56, 130); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
+  c.save(); c.translate(56, 225); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
   return cvs;
 }
 function renderShadowBG() {
@@ -3515,7 +3608,7 @@ function renderShadowBG() {
   // the Hollow King's throne
   const F = PL[PL.length - 1]; c.save(); c.translate(F.wx + 70, F.wy - 40); poly(c, [-26, 40, -26, -20, -14, -40, -6, -24, 0, -46, 6, -24, 14, -40, 26, -20, 26, 40], '#4a148c', OL, 3); circ(c, 0, -4, 7, '#69f0ae', OL, 2); c.restore();
   c.setLineDash([10, 9]); c.strokeStyle = '#fff6d8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); PL.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
-  c.save(); c.translate(56, 130); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
+  c.save(); c.translate(56, 225); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
   return cvs;
 }
 function levelUnlocked(i) { const L = LEVELS[i]; if (L && L.unlockAfter != null) return (SAVE.stars[L.unlockAfter] || 0) > 0; return i === 0 || (SAVE.stars[i - 1] || 0) > 0; }
@@ -3532,7 +3625,7 @@ function renderWorld(c, t) {
     c.strokeStyle = OL; c.lineWidth = 4; c.beginPath(); c.moveTo(L.wx, L.wy + 18); c.lineTo(L.wx, L.wy - 30 + bob); c.stroke();
     const col = !un ? '#8a8a8a' : st ? '#1e63b6' : '#c62828';
     poly(c, [L.wx - 20, L.wy - 36 + bob, L.wx + 20, L.wy - 36 + bob, L.wx + 20, L.wy - 6 + bob, L.wx, L.wy + 6 + bob, L.wx - 20, L.wy - 6 + bob], hov ? shade(col, 0.25) : col, OL, 3);
-    if (un) txt(c, String(i + 1), L.wx, L.wy - 16 + bob, 22, '#fff', 'center'); else glyph(c, 'lock', L.wx, L.wy - 18, 0.8);
+    if (un) txt(c, lvNum(i), L.wx, L.wy - 16 + bob, 22, '#fff', 'center'); else glyph(c, 'lock', L.wx, L.wy - 18, 0.8);
     if (un) for (let s = 0; s < 3; s++) glyph(c, s < st ? 'star' : 'starOff', L.wx - 22 + s * 22, L.wy + 28, 0.62);
     if (SAVE.vet[i]) glyph(c, 'skull', L.wx + 32, L.wy - 26, 0.6);
     if (hov) txt(c, L.name, L.wx, L.wy - 54, 18, '#fff', 'center');
@@ -3706,7 +3799,7 @@ function toWorld() { screen = 'world'; G = null; hideAll(); $('worldbar').hidden
 let pickLevel = 0, pickDiff = 'normal', pickMode = 'camp', curGM = 'camp';
 function openLevel(i) {
   pickLevel = i; const L = LEVELS[i];
-  $('lvName').textContent = (i + 1) + '. ' + L.name; $('lvDesc').textContent = L.desc;
+  $('lvName').textContent = lvNum(i) + '. ' + L.name; $('lvDesc').textContent = L.desc;
   $('lvInfo').textContent = `${L.waves} waves · ${L.paths.length} ${L.paths.length > 1 ? 'roads' : 'road'} · Biome: ${L.biome}`;
   $('lvBoss').textContent = L.mid ? `Mid-boss: ${ENEMIES[L.mid[0]].name}  ·  Final boss: ${ENEMIES[L.boss[0]].name}` : '';
   const foes = [...new Set(L.roster.map(r => r[0]))].map(k => ENEMIES[k].name); $('lvFoes').textContent = 'Foes: ' + foes.join(', ');
@@ -3734,7 +3827,7 @@ function endGame(win) {
     $('endStars').innerHTML = win ? [0, 1, 2].map(i => `<span class="${i < stars ? 'st on' : 'st'}">★</span>`).join('') : '';
     $('endText').textContent = win ? `${LEVELS[G.L].name} holds! Lives left: ${G.lives}/${G.maxLives}. Foes slain: ${G.kills}.${G.diff === 'veteran' ? ' Veteran badge earned (+1 star).' : ''}` : `The defenses fell on wave ${G.wave} of ${G.waves.length}. Try new tower mixes, spend stars on upgrades, or play on Casual.`;
     const newSp = SPELL_ORDER.filter(k => spellUnlocked(k) && !hadSp.includes(k)); if (newSp.length) $('endText').textContent += ' New spell unlocked: ' + newSp.map(k => SPELLS[k].name).join(', ') + '!';
-    $('endNext').hidden = !win || G.L >= LEVELS.length - 1;
+    $('endNext').hidden = !win || G.L >= CAMP_N - 1;
     show('end'); sfx(win ? 'win' : 'lose');
   }, 900);
 }
@@ -3936,7 +4029,7 @@ function toast(title, sub) {
 function checkAch() {
   const st = SAVE.stat, cl = cleared(), nChal = Object.keys(SAVE.chal).filter(k => SAVE.chal[k]).length, best = Math.max(0, ...Object.values(SAVE.best));
   const perks = Object.values(SAVE.hup).reduce((n, h) => n + Object.values(h).reduce((a, v) => a + (+v || 0), 0), 0);
-  const rules = { first: st.wins > 0, three: Object.values(SAVE.stars).some(x => x >= 3), vet: Object.values(SAVE.vet).some(Boolean), half: cl >= 11, all: cl >= LEVELS.length, stars50: totalStars() >= 50, boss: st.bosses >= 1, boss25: st.bosses >= 25, k1000: st.kills >= 1000, k10000: st.kills >= 10000, spells: st.casts >= 100, chal: nChal >= 1, chal10: nChal >= 10, end20: best >= 20, end40: best >= 40, best: Object.keys(SAVE.seen).length >= 30, perks: perks >= 5, sec5: Object.keys(SAVE.secrets || {}).length >= 5, sec20: Object.keys(SAVE.secrets || {}).length >= 20, traps: (st.traps || 0) >= 25, isles: levelUnlocked(LEVELS.findIndex(L => L.page === 1)), maw: (SAVE.stars[29] || 0) > 0, shadow: levelUnlocked(LEVELS.findIndex(L => L.page === 2)), king: (SAVE.stars[LEVELS.length - 1] || 0) > 0 };
+  const rules = { first: st.wins > 0, three: Object.values(SAVE.stars).some(x => x >= 3), vet: Object.values(SAVE.vet).some(Boolean), half: cl >= 11, all: cl >= CAMP_N, stars50: totalStars() >= 50, boss: st.bosses >= 1, boss25: st.bosses >= 25, k1000: st.kills >= 1000, k10000: st.kills >= 10000, spells: st.casts >= 100, chal: nChal >= 1, chal10: nChal >= 10, end20: best >= 20, end40: best >= 40, best: Object.keys(SAVE.seen).length >= 30, perks: perks >= 5, sec5: Object.keys(SAVE.secrets || {}).length >= 5, sec20: Object.keys(SAVE.secrets || {}).length >= 20, traps: (st.traps || 0) >= 25, isles: levelUnlocked(LEVELS.findIndex(L => L.page === 1)), maw: (SAVE.stars[29] || 0) > 0, shadow: levelUnlocked(LEVELS.findIndex(L => L.page === 2)), king: (SAVE.stars[CAMP_N - 1] || 0) > 0, nm1: Object.keys(SAVE.nm || {}).length >= 1, nm10: Object.keys(SAVE.nm || {}).length >= 10, elite50: (st.elites || 0) >= 50, fest: [0, 1, 2].every(j => (SAVE.stars[FEST0 + j] || 0) > 0), gifts: (SAVE.gifts || 0) >= 100 };
   for (const k in rules) if (rules[k]) unlock(k);
 }
 function onKill(e) {
@@ -3988,9 +4081,9 @@ function updPageBar() {
   const n = WPAGE + 1; b.hidden = n >= PAGES.length;
   if (n < PAGES.length) { const f = pageFirst(n), ok = levelUnlocked(f); b.disabled = !ok; b.innerHTML = ok ? PAGES[n] + ' ›' : `${PAGES[n]} <small>Win level ${LEVELS[f].unlockAfter + 1} to travel</small>`; }
 }
-new MutationObserver(() => { $('pagebar').hidden = $('worldbar').hidden; if (!$('worldbar').hidden) updPageBar(); }).observe($('worldbar'), { attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { $('pagebar').hidden = $('worldbar').hidden; $('sidebar').hidden = $('worldbar').hidden; if (!$('worldbar').hidden) updPageBar(); }).observe($('worldbar'), { attributes: true, attributeFilter: ['hidden'] });
 function setPage(pg) { WPAGE = pg; updPageBar(); }
-{ const _tw = toWorld; toWorld = function () { _tw(); $('pagebar').hidden = false; updPageBar(); }; }
+{ const _tw = toWorld; toWorld = function () { _tw(); $('pagebar').hidden = false; $('sidebar').hidden = false; updPageBar(); }; }
 { const _ol = openLevel; openLevel = function (i) {
   if (LEVELS[i]) setPage(LEVELS[i].page || 0);
   _ol(i); const ok = (SAVE.stars[i] || 0) > 0;
@@ -4109,6 +4202,7 @@ function musStep(T, step, t, sd) {
   if (T.bass.includes(s)) mnote(nt(deg) - 12, t, sd * 3, 'triangle', 0.13, 0.01);
   const rng = mrng(T.seed * 977 + (bar % 8) * 31 + s * 7);
   if (s % 2 === 0 && rng() < T.dens) { const ch = [deg, deg + 2, deg + 4, deg + 1][(rng() * 4) | 0]; mnote(nt(ch) + 12, t, sd * (rng() < 0.3 ? 3.5 : 1.8), T.lead, T.lead === 'sine' || T.lead === 'triangle' ? 0.07 : 0.028, 0.012, MUS.leadBus); }
+  if (T.bells && s % 4 === 2) { mnote(nt(deg) + 24, t, sd * 3, 'sine', 0.045, 0.004, MUS.leadBus); mnote(nt(deg + 2) + 24, t + sd * 0.5, sd * 2.5, 'sine', 0.03, 0.004, MUS.leadBus); }
   if (T.kick.includes(s)) mdrum('kick', t);
   if (T.hat.includes(s)) mdrum('hat', t);
   if (T.snare.includes(s)) mdrum('snare', t);
@@ -4591,7 +4685,7 @@ function dropRelic(why) {
 { const _eg = endGame; endGame = function (win) {
   const g = G, first3 = g && !g.demo && !g.over && win && (SAVE.stars[g.L] || 0) < 3;
   const r = _eg.apply(this, arguments);
-  if (g && !g.demo && win && g.gm !== 'daily') {
+  if (g && !g.demo && win && g.gm !== 'daily' && g.gm !== 'nm' && !g.noRelic) {
     const got3 = (SAVE.stars[g.L] || 0) >= 3 && first3, chance = g.gm === 'chal' ? 1 : got3 ? 1 : g.diff === 'veteran' ? 0.4 : g.diff === 'normal' ? 0.25 : 0.1;
     if (Math.random() < chance) { const R = dropRelic(); if (R) setTimeout(() => { const el = $('endText'); if (el) { el.innerHTML += `<br><b style="color:#6a1b9a">Relic found: ${R.name}!</b> ${R.desc}`; fitCards(); } }, 990); }
   }
@@ -4780,7 +4874,7 @@ function dailyKey(d = new Date()) { return d.getFullYear() * 10000 + (d.getMonth
 function dailyInfo() {
   const key = dailyKey(); let s = key % 2147483646 + 1; const r = () => (s = (s * 48271) % 2147483647) / 2147483647;
   for (let i = 0; i < 5; i++) r();
-  const cleared = LEVELS.map((_, i) => i).filter(i => (SAVE.stars[i] || 0) > 0 && i > 0);
+  const cleared = LEVELS.map((_, i) => i).filter(i => (SAVE.stars[i] || 0) > 0 && i > 0 && i < CAMP_N);
   if (cleared.length < 3) return { key, locked: true, need: 3 - cleared.length };
   const L = cleared[Math.floor(r() * cleared.length)];
   const pool = DAILY_MODS.slice(), mods = [];
@@ -4837,7 +4931,7 @@ function startDaily() { const I = dailyInfo(); if (I.locked) return; curGM = 'da
 // ---- ending trigger after the final boss ----
 { const _eg = endGame; endGame = function (win) {
   const g = G; _eg(win);
-  if (win && g && !g.demo && g.L === LEVELS.length - 1 && g.gm === 'camp') { SAVE.story = SAVE.story || {}; if (!SAVE.story.end) { SAVE.story.endPending = 1; persist(); } }
+  if (win && g && !g.demo && g.L === CAMP_N - 1 && g.gm === 'camp') { SAVE.story = SAVE.story || {}; if (!SAVE.story.end) { SAVE.story.endPending = 1; persist(); } }
 }; }
 
 // ---- buttons ----
@@ -4926,10 +5020,10 @@ function drawUndo(c) {
 function fmtTime(s) { s = Math.floor(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h}h ${m}m` : `${m}m`; }
 function renderStats() {
   const S = SAVE.stat, b = S.built || {}, stars = Object.values(SAVE.stars).reduce((a, v) => a + (v || 0), 0) + Object.keys(SAVE.vet).length + Object.keys(SAVE.chal).length;
-  const wins = LEVELS.filter((_, i) => (SAVE.stars[i] || 0) > 0).length;
+  const wins = LEVELS.filter((_, i) => i < CAMP_N && (SAVE.stars[i] || 0) > 0).length;
   const fav = Object.keys(b).sort((x, y) => b[y] - b[x])[0];
   const cells = [
-    ['Levels won', `${wins} / ${LEVELS.length}`], ['Stars earned', stars], ['Victories', S.wins || 0], ['Foes slain', (S.kills || 0).toLocaleString()],
+    ['Levels won', `${wins} / ${CAMP_N}`], ['Stars earned', stars], ['Victories', S.wins || 0], ['Foes slain', (S.kills || 0).toLocaleString()],
     ['Bosses slain', S.bosses || 0], ['Spells cast', S.casts || 0], ['Towers built', Object.values(b).reduce((a, v) => a + v, 0)], ['Favorite tower', fav ? TOWERS[fav].name : '–'],
     ['Secrets found', SAVE.secrets ? Object.keys(SAVE.secrets).length : 0], ['Relics owned', SAVE.relics ? Object.keys(SAVE.relics).length + ' / ' + RELICS.length : 0],
     ['Achievements', `${ACHS.filter(a => SAVE.ach[a.id]).length} / ${ACHS.length}`], ['Daily wins', (SAVE.daily && SAVE.daily.total) || 0],
@@ -4944,6 +5038,627 @@ function renderStats() {
   if (a === 'statsBack') { sfx('click'); show('settings'); return true; }
   return _ec(b, a);
 }; }
+
+// ===================== elite enemies and Nightmare mode =====================
+const ELITES = {
+  shielded: { name: 'Shielded', col: '#40c4ff', desc: 'Starts with a thick magic shield.' },
+  vampiric: { name: 'Vampiric', col: '#e53935', desc: 'Heals over time and when it strikes.' },
+  splitting: { name: 'Splitting', col: '#7cb342', desc: 'Splits in two when slain.' },
+  speedy: { name: 'Speedy', col: '#ffeb3b', desc: 'Moves 35% faster.' },
+  explosive: { name: 'Explosive', col: '#ff6d00', desc: 'Explodes on death, hurting soldiers.' },
+};
+const ELITE_KEYS = Object.keys(ELITES);
+let noEliteSpawn = false;
+function eliteChance() {
+  if (!G || G.demo || G.tut) return 0;
+  if (G.eliteCh != null) return G.eliteCh;
+  if (G.gm === 'endless') return Math.min(0.35, Math.max(0, G.wave - 12) * 0.012);
+  if (G.gm !== 'camp' && G.gm !== 'chal') return 0;
+  if (G.L < 6) return 0;
+  return G.diff === 'veteran' ? 0.1 : G.diff === 'normal' ? 0.04 : 0;
+}
+function makeElite(e, kind) {
+  kind = kind || ELITE_KEYS[Math.floor(Math.random() * ELITE_KEYS.length)];
+  e.elite = kind; e.hp *= 1.5; e.maxhp *= 1.5; e.gold = Math.round((e.gold || 0) * 2);
+  if (kind === 'shielded') e.shield = (e.shield || 0) + e.maxhp * 0.5;
+  if (kind === 'speedy') e.spdM = 1.35;
+  return e;
+}
+{ const _se = spawnEnemy; spawnEnemy = function (type, pi, d, lane, hpm, tag, em) {
+  const e = _se(type, pi, d, lane, hpm, tag, em);
+  if (e && !noEliteSpawn && !e.def.boss && G.wave >= 2 && Math.random() < eliteChance()) makeElite(e);
+  return e;
+}; }
+{ const _k = kill; kill = function (e) {
+  const el = e && !e.dead && e.elite; _k(e);
+  if (!el || !G) return;
+  if (el === 'explosive') { fxExplosion(e.x, e.y, 80, '#ff6d00'); G.shake = Math.max(G.shake, 6); for (const u of G.units) if (!u.dead && dist(u, e) < 80) hitUnit(u, 40 + 8 * G.T, e); }
+  if (el === 'splitting') { noEliteSpawn = true; try { for (let i = 0; i < 2; i++) { const c = spawnEnemy(e.type, e.pi, Math.max(0, e.d - 8 - i * 14), (i ? 1 : -1) * 10); if (c) { c.hp = c.maxhp = e.maxhp / 1.5 * 0.4; c.gold = Math.round(c.gold * 0.3); } } } finally { noEliteSpawn = false; } }
+  if (!G.demo) { SAVE.stat.elites = (SAVE.stat.elites || 0) + 1; if (SAVE.stat.elites === 50) checkAch(); }
+}; }
+{ const _u = update; update = function (dt) {
+  _u(dt);
+  if (!G || G.over) return;
+  for (const e of G.enemies) if (e.elite === 'vampiric' && !e.dead) e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.025 * dt);
+}; }
+{ const _hu = hitUnit; hitUnit = function (u, amt, src) {
+  const r = _hu(u, amt, src);
+  if (src && src.elite === 'vampiric' && !src.dead) src.hp = Math.min(src.maxhp, src.hp + amt * 0.6);
+  return r;
+}; }
+// 2D aura
+{ const _dc = drawCreature; drawCreature = function (c, e, time, o = {}) {
+  if (e.elite && !o.noShadow && !o.noBar) { const E = ELITES[e.elite], s = e.def.size; c.save(); c.globalAlpha = 0.45 + Math.sin(time * 5 + e.id) * 0.15; ell(c, e.x, e.y + 2, 22 * s + 6, 9 * s + 3, null, E.col, 3); c.globalAlpha *= 0.4; ell(c, e.x, e.y + 2, 20 * s + 4, 8 * s + 2, E.col); c.restore(); }
+  return _dc(c, e, time, o);
+}; }
+// 3D aura
+{ const _ss = setStatus; setStatus = function (o, e, t) {
+  _ss(o, e, t); const u = o.userData;
+  if (e.elite) {
+    if (!u.elG) { u.elG = flatGlow(ELITES[e.elite].col, 4.2 * e.def.size + 2, 0.7); u.elG.position.y = 0.15; o.add(u.elG); }
+    u.elG.material.opacity = 0.5 + Math.sin(t * 5 + e.id) * 0.2; u.inner.scale.multiplyScalar(1.12);
+  }
+}; }
+
+// ---------- Nightmare mode ----------
+const NM_LIVES = 12;
+function nightmareOpen() { return (SAVE.stars[CAMP_N - 1] || 0) > 0; }
+{ const _ts = totalStars; totalStars = function () { let n = _ts(); for (const k in (SAVE.nm || {})) n += SAVE.nm[k] ? 1 : 0; return n; }; }
+{ const _an = afterNewGame; afterNewGame = function () {
+  _an(); if (G.gm !== 'nm') return;
+  G.waves = genWaves(G.L, 5000 + G.L * 131, 2);
+  G.emul = 1.22; G.eliteCh = 0.18; G.lives = G.maxLives = NM_LIVES; G.gold = Math.round(G.gold * 1.25);
+  setTimeout0(0.6, () => { if (G && G.gm === 'nm' && typeof evBanner === 'function') evBanner('Nightmare', 'Elite foes everywhere. Only ' + NM_LIVES + ' lives.', 3.5); });
+}; }
+{ const _eg = endGame; endGame = function (win) {
+  if (!G || G.demo || G.over || G.gm !== 'nm') return _eg(win);
+  const g = G, L = g.L, st0 = SAVE.stars[L], vt0 = SAVE.vet[L];
+  _eg(win);
+  if (st0 == null) delete SAVE.stars[L]; else SAVE.stars[L] = st0;
+  if (vt0 == null) delete SAVE.vet[L]; else SAVE.vet[L] = vt0;
+  SAVE.nm = SAVE.nm || {}; let msg = '';
+  if (win) {
+    const first = !SAVE.nm[L]; SAVE.nm[L] = 1;
+    const hk = g.hero.hero; SAVE.renown[hk] = (SAVE.renown[hk] || 0) + 6;
+    msg = first ? ` Nightmare conquered: skull earned (+1 star) and +6 renown!` : ' Nightmare conquered again! +6 renown.';
+    if (first && typeof dropRelic === 'function') { const R = dropRelic('nm'); if (R) msg += ` Relic found: ${R.name}!`; }
+    checkAch();
+  }
+  persist();
+  if (msg) setTimeout(() => { const el = $('endText'); if (el) { el.textContent += msg; fitCards(); } }, 1010);
+}; }
+// level card: 4th mode button
+{ const _ol = openLevel; openLevel = function (i) {
+  _ol(i);
+  const b = document.querySelector('[data-mode=nm]'); if (!b) return;
+  const ok = nightmareOpen() && (SAVE.stars[i] || 0) > 0;
+  b.disabled = !ok; $('nmSm').textContent = !nightmareOpen() ? 'Beat the Hollow King' : !ok ? 'Win first' : SAVE.nm && SAVE.nm[i] ? 'Done 💀' : '+1 skull';
+  if (!ok && pickMode === 'nm') setMode('camp');
+}; }
+{ const _sm = setMode; setMode = function (m) {
+  _sm(m);
+  if (m === 'nm') $('lvMode').textContent = `Nightmare: remixed waves with 2 extra, tougher foes, many elites and only ${NM_LIVES} lives. Win to earn a skull worth +1 star.${SAVE.nm && SAVE.nm[pickLevel] ? ' (Conquered)' : ''}`;
+}; }
+// world map skull marks
+{ const _rw = renderWorld; renderWorld = function (c, t) {
+  _rw(c, t); if (!SAVE.nm) return;
+  LEVELS.forEach((L, i) => { if (SAVE.nm[i] && onPage(L)) { c.save(); c.globalAlpha = 0.9; circ(c, L.wx - 32, L.wy - 26, 12, '#4a148c', OL, 2); glyph(c, 'skull', L.wx - 32, L.wy - 26, 0.55); c.restore(); } });
+}; }
+
+// ===================== Winter Festival (seasonal: December to mid January) =====================
+Object.assign(ENEMIES, {
+  giftgob: { name: 'Gift Goblin', hp: 200, spd: 66, arm: 0, mr: 0.1, dmg: [3, 6], atk: 1, gold: 34, lives: 1, size: 0.85, look: { kind: 'hum', skin: '#8bc34a', shirt: '#d32f2f', pants: '#2e7d32', hat: 'ears', weapon: 'dagger' }, info: 'Ran off with a sack of presents. Drops lots of gold and a gift.' },
+  elfling: { name: 'Mischief Elf', hp: 120, spd: 84, arm: 0, mr: 0.3, dmg: [2, 5], atk: 0.8, gold: 12, lives: 1, size: 0.75, dodge: 0.4, look: { kind: 'hum', skin: '#ffe0b2', shirt: '#2e7d32', pants: '#c62828', hat: 'ears', weapon: 'dagger' }, info: 'Quick and slippery. Dodges soldiers 40% of the time.' },
+  snowgolem: { name: 'Snow Golem', hp: 950, spd: 28, arm: 0.25, mr: 0.15, dmg: [25, 40], atk: 1.7, gold: 50, lives: 2, size: 1.5, look: { kind: 'golem', c: '#eceff1', d: '#b0bec5', glow: '#80d8ff' }, info: 'Packed snow and ice. Slow but sturdy.' },
+  yulegolem: { name: 'The Yule Golem', hp: 9000, spd: 18, arm: 0.35, mr: 0.3, dmg: [90, 140], atk: 1.8, gold: 600, lives: 15, size: 2.6, boss: true, summon: 'giftgob', sumN: 4, stomp: true, look: { kind: 'golem', c: '#2e7d32', d: '#1b5e20', glow: '#ff1744' }, info: 'A walking festival tree of ice. Sends gift goblins ahead of it.' },
+});
+for (const k of ['giftgob', 'elfling', 'snowgolem', 'yulegolem']) { const e = ENEMIES[k]; e.id = k; e.threat = e.hp * (1 + e.arm * 0.9 + e.mr * 0.6) * Math.sqrt(e.spd / 45) / 30; if (!e.boss) e.gold = Math.max(e.gold, Math.round(e.threat * BAL.g)); e.abl = ['heals', 'summon', 'stomp', 'haste', 'ward', 'blink', 'burrow', 'disable'].filter(a => e[a]); }
+const FEST0 = LEVELS.length;
+LEVELS.push(
+  { name: 'Frostbell Village', biome: 'snow', festive: true, page: 3, tier: 5, unlockAfter: 4, desc: 'Goblins have raided the festival village and stolen every present. Get them back!', waves: 16, gold: 640,
+    paths: [[[-40, 360], [180, 360], [260, 200], [460, 160], [560, 320], [700, 420], [880, 360], [980, 200], [1140, 220], [1320, 300]]],
+    ponds: [{ x: 320, y: 570, rx: 130, ry: 55 }], roster: [['giftgob', 0, 2], ['elfling', 0, 2], ['frostwolf', 0.2, 1], ['snowgolem', 0.3, 1], ['yeti', 0.55, 1]], mid: ['frostgiant', 0.4], boss: ['yulegolem', 0.45], wx: 260, wy: 470 },
+  { name: 'Candlewick Market', biome: 'snow', festive: true, page: 3, tier: 8, desc: 'Lantern-lit market stalls line two snowy roads. Elves run riot between them.', waves: 18, gold: 720,
+    paths: [[[-40, 200], [200, 220], [360, 330], [600, 320], [760, 460], [1000, 480], [1320, 460]], [[-40, 610], [260, 620], [460, 560], [760, 460], [1000, 480], [1320, 460]]],
+    ponds: [{ x: 1050, y: 210, rx: 150, ry: 70 }], roster: [['elfling', 0, 2], ['giftgob', 0, 2], ['frostwolf', 0, 1], ['snowgolem', 0.2, 1], ['yeti', 0.4, 1], ['wisp', 0.3, 1]], mid: ['frostgiant', 0.6], boss: ['yulegolem', 0.75], wx: 640, wy: 300 },
+  { name: 'The Yule Throne', biome: 'snow', festive: true, page: 3, tier: 11, desc: 'At the top of the frozen hill the Yule Golem guards the great tree. Take back the festival!', waves: 20, gold: 820,
+    paths: [[[640, -40], [640, 120], [480, 220], [380, 380], [520, 520], [800, 540], [960, 420], [1120, 440], [1320, 420]], [[-40, 650], [200, 630], [380, 570], [520, 520], [800, 540], [960, 420], [1120, 440], [1320, 420]]],
+    ponds: [{ x: 1000, y: 180, rx: 140, ry: 60 }], roster: [['snowgolem', 0, 1], ['giftgob', 0, 2], ['elfling', 0, 1], ['frostwolf', 0.1, 1], ['yeti', 0.3, 1], ['frostgiant', 0.85, 0.3]], mid: ['frostgiant', 0.8], boss: ['yulegolem', 1.0], wx: 1020, wy: 450 },
+);
+ACHS.push({ id: 'fest', name: 'Festival Saved', desc: 'Win all three Winter Festival levels.' }, { id: 'gifts', name: 'Present Hunter', desc: 'Recover 100 stolen gifts.' });
+TRACKS.festive = { root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [0, 5, 3, 4, 0, 5, 1, 4], bpm: 112, dens: 0.6, bass: [0, 6, 8, 12], kick: [0, 8], hat: [4, 12], snare: [], lead: 'triangle', seed: 71, bells: true };
+
+function festivalOn(d = new Date()) { return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); }
+{ const _lu = levelUnlocked; levelUnlocked = function (i) { const L = LEVELS[i]; if (L && L.festive && !festivalOn()) return false; return _lu(i); }; }
+{ const _mw = musWant; musWant = function () { const m = _mw(); if (screen === 'game' && G && !G.demo && LEVELS[G.L].festive && m === 'snow') return 'festive'; if (screen === 'world' && WPAGE === 3 && m !== 'boss') return 'festive'; return m; }; }
+
+// gifts: each Gift Goblin slain returns a present
+{ const _k = kill; kill = function (e) {
+  const gift = e && !e.dead && e.type === 'giftgob'; _k(e);
+  if (gift && G && !G.demo) { SAVE.gifts = (SAVE.gifts || 0) + 1; G.gifts = (G.gifts || 0) + 1; floatText(e.x, e.y - 50, '🎁', '#fff', 1.2, 22); if (SAVE.gifts === 100) checkAch(); }
+}; }
+{ const _an = afterNewGame; afterNewGame = function () {
+  _an();
+  if (LEVELS[G.L].festive) setTimeout0(0.6, () => { if (G && typeof evBanner === 'function' && G.gm === 'camp') evBanner('Winter Festival', 'Slay Gift Goblins to recover the stolen presents!', 3.5); });
+}; }
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; _eg(win);
+  if (g && !g.demo && LEVELS[g.L].festive) { checkAch(); if (g.gifts) setTimeout(() => { const el = $('endText'); if (el) { el.textContent += ` Presents recovered: ${g.gifts} (total ${SAVE.gifts}).`; fitCards(); } }, 1020); }
+}; }
+
+// world map page for the festival
+function renderFestBG() {
+  const S = 2, cvs = document.createElement('canvas'); cvs.width = W * S; cvs.height = H * S; const c = cvs.getContext('2d'); c.scale(S, S);
+  const r = rng(1225), PL = LEVELS.filter(L => L.page === 3);
+  const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d1b3e'); sky.addColorStop(0.45, '#27407a'); sky.addColorStop(1, '#4b6aa8'); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 140; i++) { c.globalAlpha = 0.4 + r() * 0.6; circ(c, r() * W, r() * H * 0.45, r() * 1.6 + 0.4, '#ffffff'); } c.globalAlpha = 1;
+  c.globalAlpha = 0.25; for (let i = 0; i < 3; i++) { c.strokeStyle = ['#69f0ae', '#40c4ff', '#b388ff'][i]; c.lineWidth = 24; c.beginPath(); c.moveTo(0, 90 + i * 30); for (let x = 0; x <= W; x += 40) c.lineTo(x, 90 + i * 30 + Math.sin(x / 140 + i) * 30); c.stroke(); } c.globalAlpha = 1;
+  circ(c, 1120, 90, 38, '#fffde7'); circ(c, 1134, 82, 34, '#0d1b3e');
+  c.fillStyle = '#dfe9f5'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, 330); for (let x = 0; x <= W; x += 80) c.lineTo(x, 320 + Math.sin(x / 190) * 40 + r() * 20); c.lineTo(W, H); c.fill();
+  c.fillStyle = '#f4f8fd'; c.beginPath(); c.moveTo(0, H); c.lineTo(0, 470); for (let x = 0; x <= W; x += 60) c.lineTo(x, 470 + Math.sin(x / 120 + 1) * 26); c.lineTo(W, H); c.fill();
+  const B = biomeOf({ biome: 'snow', festive: true });
+  for (let i = 0; i < 70; i++) { const x = r() * W, y = 340 + r() * 360; if (PL.some(L => Math.hypot(L.wx - x, L.wy - y) < 70)) continue; drawDecor(c, ['snowpine', 'xtree', 'snowpine', 'snowman', 'gift'][Math.floor(r() * 5)], x, y, 0.7, B, r); }
+  for (let i = 0; i < 6; i++) { const x = 120 + i * 200 + r() * 40, y = 400 + r() * 60; rrect(c, x - 22, y - 26, 44, 26, 3, '#8d6e63', OL, 2); poly(c, [x - 28, y - 24, x, y - 46, x + 28, y - 24], '#eceff1', OL, 2); rrect(c, x - 6, y - 18, 12, 12, 2, '#ffca28', OL, 1.5); }
+  c.setLineDash([10, 9]); c.strokeStyle = '#fff6d8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); PL.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
+  c.font = '64px "Lilita One"'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = '#0d1b3e'; c.strokeText('Winter Festival', W / 2, 190); c.fillStyle = '#ffd54f'; c.fillText('Winter Festival', W / 2, 190);
+  return cvs;
+}
+{ const _rb = renderWorldBG; renderWorldBG = function () { return WPAGE === 3 ? renderFestBG() : _rb(); }; }
+// page bar: festival button and navigation
+{ const _up = updPageBar; updPageBar = function () {
+  const fb = $('festBtn');
+  if (WPAGE === 3) { const b = $('pageBtn'), pv = $('pagePrev'); pv.hidden = false; pv.innerHTML = '‹ Mainland'; b.hidden = true; if (fb) fb.hidden = true; return; }
+  _up(); if (!fb) return;
+  fb.hidden = !festivalOn();
+  const ok = levelUnlocked(FEST0); fb.disabled = !ok; fb.innerHTML = ok ? 'Festival ❄' : 'Festival ❄ <small>Win level 5</small>';
+}; }
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (a === 'fest') { sfx('click'); setPage(3); return true; }
+  if (a === 'wprev' && WPAGE === 3) { sfx('click'); setPage(0); return true; }
+  return _ec(b, a);
+}; }
+
+// ===================== new heroes: Captain Rook and Seraphine the Storm Witch =====================
+Object.assign(HEROES, {
+  captain: { name: 'Captain Rook', title: 'Terror of the Tides', hp: 360, dmg: [18, 28], arm: 0.2, atk: 0.9, range: 150, spd: 92, regen: 10, color: '#00695c', ab: 'Cannonball every 9s blasts a group. His parrot pecks any foe nearby, even flyers.', unlock: 20 },
+  storm: { name: 'Seraphine', title: 'Storm Witch', hp: 250, dmg: [22, 34], arm: 0.05, atk: 1.15, range: 175, spd: 90, regen: 8, color: '#5e35b1', ab: 'Chain Lightning every 8s jumps between 5 foes. Hits flyers.', unlock: 26, magic: true, bolt: '#b388ff' },
+});
+Object.assign(ULTS, {
+  captain: { name: 'Broadside', cd: 40, desc: 'Eight cannonballs pound the foes around Captain Rook.' },
+  storm: { name: 'Tempest', cd: 45, desc: 'Lightning strikes every foe near Seraphine three times, stunning them.' },
+});
+Object.assign(HERO_LOOK, {
+  captain: { skin: '#e8b48a', shirt: '#00695c', pants: '#3e2723', hat: 'tricorn', weapon: 'sword', cape: '#b71c1c' },
+  storm: { skin: '#f6d7c3', shirt: '#4527a0', pants: '#1a237e', hat: 'witch', weapon: 'staff', glow: '#b388ff', cape: '#311b92' },
+});
+HERO_PERKS.push(
+  { id: 'powder', hero: 'captain', name: 'Extra Powder', cost: [4, 7], desc: r => `Cannonball is ${25 * r}% wider and ${20 * r}% stronger` },
+  { id: 'beak', hero: 'captain', name: 'Sharp Beak', cost: [4, 7], desc: r => `The parrot pecks ${30 * r}% harder and faster` },
+  { id: 'fork', hero: 'storm', name: 'Forked Lightning', cost: [4, 7], desc: r => `Chain Lightning jumps to ${2 * r} more foes` },
+  { id: 'static', hero: 'storm', name: 'Static Charge', cost: [4, 7], desc: r => `Chain Lightning stuns for ${(0.4 * r).toFixed(1)}s` },
+);
+function chainZap(from, first, n, dmg, src, stun) {
+  let cur = first, f = from; const hit = new Set();
+  for (let j = 0; j < n && cur; j++) {
+    const h2 = cur.def.fly ? 46 : 14;
+    G.fx.push({ k: 'zap', x1: f.x, y1: f.y, x2: cur.x, y2: cur.y - h2, gy1: f.gy, gh1: f.gh, gy2: cur.y, gh2: h2, t: 0, T: 0.3 });
+    hurt(cur, dmg, 'magic', src); hit.add(cur); if (stun && !cur.def.boss && !cur.dead) cur.stunT = Math.max(cur.stunT, stun);
+    f = { x: cur.x, y: cur.y - h2, gy: cur.y, gh: h2 }; dmg *= 0.85;
+    let nx = null, nd = 1e9; for (const e of G.enemies) { if (e.dead || hit.has(e) || e.under > 0) continue; const d = (e.x - cur.x) ** 2 + (e.y - cur.y) ** 2; if (d < 130 * 130 && d < nd) { nd = d; nx = e; } } cur = nx;
+  }
+}
+function cannonball(u, x, y, dmg, r) {
+  G.projs.push({ kind: 'bomb', x: u.x, y: u.y - 20, sx: u.x, sy: u.y - 20, tx: x, ty: y, t: 0, T: 0.6, arc: 80, hit: (px, py) => { fxExplosion(px, py, r, '#ffab40'); G.shake = Math.max(G.shake, 3); for (const en of enemiesNear(px, py, r, false)) hurt(en, dmg, 'phys', u); } });
+}
+{ const _ha = heroAbility; heroAbility = function (u) {
+  if (u.hero !== 'captain' && u.hero !== 'storm') return _ha(u);
+  if (u.abT > 0) return;
+  const m = 1 + 0.12 * (u.lvl - 1);
+  if (u.hero === 'captain') {
+    const near = enemiesNear(u.x, u.y, u.range + 20, false); if (!near.length) return;
+    u.abT = 9; const pw = HPR(u, 'powder'), e = near[0], p = predict(e, 0.6);
+    cannonball(u, p.x, p.y, 65 * m * (1 + 0.2 * pw), 65 * (1 + 0.25 * pw)); sfx('cannon');
+  } else {
+    const near = enemiesNear(u.x, u.y, u.range); if (!near.length) return;
+    u.abT = 8; const fk = HPR(u, 'fork'), st = HPR(u, 'static');
+    chainZap({ x: u.x, y: u.y - 30, gy: u.y, gh: 30 }, near[0], 5 + 2 * fk, 45 * m, u, st ? 0.4 * st : 0); sfx('zap');
+  }
+}; }
+{ const _hu = heroUlt; heroUlt = function () {
+  const h = G.hero; if (!h || (h.hero !== 'captain' && h.hero !== 'storm') || h.dead || h.ultT > 0) return _hu();
+  const m = (1 + 0.12 * (h.lvl - 1)) * (1 + 0.25 * HPR(h, 'ult'));
+  const near = enemiesNear(h.x, h.y, 280);
+  if (!near.length) { floatText(W / 2, 160, 'No foes near ' + HEROES[h.hero].name, '#ff8a80', 1, 16, true); return; }
+  if (h.hero === 'captain') {
+    for (let i = 0; i < 8; i++) setTimeout0(i * 0.14, () => { const l = enemiesNear(h.x, h.y, 290, false); const e = l.length ? l[(Math.random() * l.length) | 0] : null; if (!e) return; const p = predict(e, 0.6); cannonball(h, p.x + rand(-15, 15), p.y + rand(-10, 10), 80 * m, 75); sfx('cannon'); });
+    G.fx.push({ k: 'ring', x: h.x, y: h.y, r: 280, t: 0, T: 0.6, col: '#ffab40' });
+  } else {
+    for (let s = 0; s < 3; s++) setTimeout0(s * 0.5, () => { for (const e of enemiesNear(h.x, h.y, 280)) { const hh = e.def.fly ? 46 : 14; G.fx.push({ k: 'zap', x1: e.x + rand(-20, 20), y1: e.y - 320, gy1: e.y, gh1: 320, x2: e.x, y2: e.y - hh, gy2: e.y, gh2: hh, t: 0, T: 0.3 }); hurt(e, 40 * m, 'magic', h); if (!e.dead && !e.def.boss) e.stunT = Math.max(e.stunT, 0.6); } G.shake = Math.max(G.shake, 5); sfx('zap'); });
+    G.fx.push({ k: 'ring', x: h.x, y: h.y, r: 280, t: 0, T: 0.7, col: '#b388ff' });
+  }
+  floatText(h.x, h.y - 60, ULTS[h.hero].name + '!', '#ffeb3b', 1.4, 20); h.ultT = h.ultMax; G.ults = (G.ults || 0) + 1;
+}; }
+// the captain's parrot
+{ const _u = update; update = function (dt) {
+  _u(dt);
+  const h = G && G.hero; if (!h || G.demo || h.hero !== 'captain') { if (G) G.parrot = null; return; }
+  const P = G.parrot || (G.parrot = { x: h.x, y: h.y, a: 0, cd: 1, tgt: null, dive: 0 });
+  if (h.dead) { P.x += (h.x - P.x) * dt * 2; P.y += (h.y - 60 - P.y) * dt * 2; return; }
+  const bk = HPR(h, 'beak'); P.cd -= dt * (1 + 0.3 * bk); P.a += dt * 2.4;
+  if (P.tgt && (P.tgt.dead || P.dive <= 0)) P.tgt = null;
+  if (P.cd <= 0) { const l = enemiesNear(h.x, h.y, 150).filter(e => !(e.under > 0)); if (l.length) { P.tgt = l[0]; P.dive = 0.35; P.cd = 1.3; } else P.cd = 0.3; }
+  let tx = h.x + Math.cos(P.a) * 26, ty = h.y - 8 + Math.sin(P.a) * 14;
+  if (P.tgt) { tx = P.tgt.x; ty = P.tgt.y; P.dive -= dt; if (Math.hypot(tx - P.x, ty - P.y) < 14) { hurt(P.tgt, (8 + 2 * h.lvl) * (1 + 0.3 * bk), 'phys', h); G.fx.push({ k: 'spark', x: tx, y: ty - 20, t: 0, T: 0.25, col: '#ffeb3b' }); P.tgt = null; P.dive = 0; } }
+  const k = Math.min(1, dt * (P.tgt ? 14 : 6)); P.x += (tx - P.x) * k; P.y += (ty - P.y) * k;
+}; }
+function drawParrot(c) {
+  const P = G.parrot; if (!P) return; const t = performance.now() / 1000, hgt = 46 + Math.sin(t * 6) * 4;
+  const p = G.r3 ? prj(P.x, P.y, hgt) : { x: P.x, y: P.y - hgt }, s = G.r3 ? Math.min(1.6, 0.9 * (G.zoom || 1) * Math.min(TS, 1.4)) : 1;
+  c.save(); c.translate(p.x, p.y); c.scale(s, s);
+  const fl = Math.sin(t * 22) * 0.6;
+  ell(c, 0, 0, 7, 5, '#43a047', OL, 1.5); circ(c, 5, -4, 4, '#43a047', OL, 1.2); poly(c, [8, -5, 12, -3, 8, -2], '#ffca28', OL, 1);
+  c.save(); c.rotate(-0.4 + fl); ell(c, -2, -5, 6, 3, '#e53935', OL, 1.2); c.restore(); poly(c, [-6, 1, -13, 6, -11, 0], '#1e88e5', OL, 1); circ(c, 6, -5, 1, '#000');
+  c.restore();
+}
+{ const _de = drawExtras; drawExtras = function (c) { try { if (screen === 'game' && G && G.parrot) drawParrot(c); } catch (e) {} return _de(c); }; }
+
+// ===================== Boss Rush and Gauntlet =====================
+const RUSH_L = 12, RUSH_N = 8, SPECIAL_GM = ['rush', 'gaunt', 'custom'];
+function clearedCamp() { return LEVELS.map((_, i) => i).filter(i => i < CAMP_N && (SAVE.stars[i] || 0) > 0); }
+// stars never change in these modes
+{ const _eg = endGame; endGame = function (win) {
+  if (!G || G.demo || G.over || !SPECIAL_GM.includes(G.gm)) return _eg(win);
+  const g = G, L = g.L, st0 = SAVE.stars[L], vt0 = SAVE.vet[L];
+  _eg(win);
+  if (st0 == null) delete SAVE.stars[L]; else SAVE.stars[L] = st0;
+  if (vt0 == null) delete SAVE.vet[L]; else SAVE.vet[L] = vt0;
+  persist();
+  setTimeout(() => { $('endNext').hidden = true; const rb = document.querySelector('#end [data-a=retry]'); if (rb) rb.hidden = g.gm === 'gaunt'; }, 940);
+  if (typeof modeEnd === 'function') modeEnd(g, win);
+}; }
+{ const _st = startLevel; startLevel = function (i, d) { const rb = document.querySelector('#end [data-a=retry]'); if (rb) rb.hidden = false; return _st(i, d); }; }
+
+// ---------- Boss Rush ----------
+function rushWaves() {
+  const bosses = Object.keys(ENEMIES).filter(k => ENEMIES[k].boss && SAVE.seen[k]).sort((a, b) => ENEMIES[a].hp - ENEMIES[b].hp);
+  const pool = bosses.length >= RUSH_N ? bosses : Object.keys(ENEMIES).filter(k => ENEMIES[k].boss).sort((a, b) => ENEMIES[a].hp - ENEMIES[b].hp);
+  const pick = []; for (let i = 0; i < RUSH_N; i++) pick.push(pool[Math.round(i * (pool.length - 1) / (RUSH_N - 1))]);
+  const base = genWaves(RUSH_L, 777, 4), out = [];
+  pick.forEach((k, i) => {
+    const target = 3000 + i * 2600 + i * i * 150, src = base[Math.min(base.length - 1, i * 2 + 2)];
+    const w = src.filter(g => !g.boss).slice(0, 2).map(g => Object.assign({}, g, { n: Math.max(2, Math.round(g.n * 0.5)) }));
+    w.push({ t: k, n: 1, gap: 1, path: 0, delay: 3, hpm: target / ENEMIES[k].hp, boss: 1 }); w.tag = i === RUSH_N - 1 ? 'final' : 'mid'; out.push(w);
+  });
+  return out;
+}
+function fmtClock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+// ---------- Gauntlet ----------
+let GA = null;
+const GCARDS = [
+  { id: 'gold', name: 'War Chest', desc: '+300 gold at the start of every stage.' },
+  { id: 'lives', name: 'Mended Gate', desc: 'Restore 6 lives right away.' },
+  { id: 'dmg', name: 'Sharpened Steel', desc: 'Towers deal 10% more damage.' },
+  { id: 'spell', name: 'Quick Casting', desc: 'Spells recharge 20% faster.' },
+  { id: 'hero', name: 'Champion', desc: 'Your hero has 30% more health and damage.' },
+  { id: 'cheap', name: 'Master Masons', desc: 'Towers cost 10% less.' },
+];
+function gauntStart() {
+  const pool = clearedCamp(); if (pool.length < 5) return;
+  const lv = []; while (lv.length < 5) { const i = pool[Math.floor(Math.random() * pool.length)]; if (!lv.includes(i)) lv.push(i); }
+  lv.sort((a, b) => (LEVELS[a].tier ?? a) - (LEVELS[b].tier ?? b));
+  GA = { lv, i: 0, lives: 20, carry: 0, buffs: {}, kills: 0 };
+  curGM = 'gaunt'; startLevel(lv[0], 'normal');
+}
+function gauntBuff(k) { return (GA && GA.buffs[k]) || 0; }
+{ const _an = afterNewGame; afterNewGame = function () {
+  _an();
+  if (G.gm === 'rush') {
+    G.waves = rushWaves(); G.gold = 2400; G.lives = G.maxLives = 20; G.noRelic = true; G.rushT = 0;
+    setTimeout0(0.6, () => { if (G && G.gm === 'rush') evBanner('Boss Rush', RUSH_N + ' bosses back to back. Beat the clock!', 3.5); });
+  }
+  if (G.gm === 'gaunt' && GA) {
+    G.noRelic = true; G.lives = GA.lives; G.maxLives = Math.max(20, GA.lives); G.gold += GA.carry + 300 * gauntBuff('gold');
+    G.gdmg = 1 + 0.1 * gauntBuff('dmg'); G.gcheap = gauntBuff('cheap');
+    if (gauntBuff('hero') && G.hero) { const m = 1 + 0.3 * gauntBuff('hero'); G.hero.maxhp *= m; G.hero.hp = G.hero.maxhp; G.hero.dmg = G.hero.dmg.map(v => v * m); }
+    setTimeout0(0.6, () => { if (G && G.gm === 'gaunt' && GA) evBanner(`Gauntlet: stage ${GA.i + 1} of 5`, 'Gold and lives carry over to the next stage.', 3.5); });
+  }
+}; }
+{ const _u = update; update = function (dt) { _u(dt); if (G && G.gm === 'rush' && !G.over && G.wave > 0) G.rushT += dt; }; }
+{ const _h = hurt; hurt = function (e, amt, type, src) { if (G && G.gdmg > 1 && src && src.type && TOWERS[src.type]) amt *= G.gdmg; return _h(e, amt, type, src); }; }
+{ const _cs = castSpell; castSpell = function (k, x, y) { const r = _cs(k, x, y); const b = gauntBuff('spell'); if (G && G.gm === 'gaunt' && b && G.spells[k] && G.spells[k].cd > 0 && !G.spells[k].gq) { G.spells[k].cd *= Math.pow(0.8, b); } return r; }; }
+{ const _bt = buildTower; buildTower = function (spot, type) {
+  if (!G || !G.gcheap) return _bt(spot, type);
+  const D = TOWERS[type].lv[0], c0 = D.cost, cut = Math.round(c0 * (1 - Math.pow(0.9, G.gcheap)));
+  if (G.gold + cut < c0) return false; G.gold += cut; const ok = _bt(spot, type); if (!ok) G.gold -= cut; else if (spot.tower) spot.tower.spent -= cut; return ok;
+}; }
+function modeEnd(g, win) {
+  if (g.gm === 'rush') {
+    let msg;
+    if (win) { const t = g.rushT, best = SAVE.rushBest; if (!best || t < best) SAVE.rushBest = t; msg = ` Boss Rush cleared in ${fmtClock(t)}${!best || t < best ? ' (new best!)' : ` (best ${fmtClock(best)})`}. +5 renown.`; SAVE.renown[g.hero.hero] = (SAVE.renown[g.hero.hero] || 0) + 5; SAVE.rushWins = (SAVE.rushWins || 0) + 1; }
+    else msg = ` You beat ${Math.max(0, g.wave - 1)} of ${RUSH_N} bosses.`;
+    persist(); setTimeout(() => { $('endText').textContent += msg; fitCards(); }, 1000);
+  }
+  if (g.gm === 'gaunt' && GA) {
+    GA.kills += g.kills;
+    if (!win) { SAVE.gauntBest = Math.max(SAVE.gauntBest || 0, GA.i); persist(); const n = GA.i; GA = null; setTimeout(() => { $('endText').textContent = `The Gauntlet ends at stage ${n + 1}. Stages cleared: ${n} of 5.`; fitCards(); }, 1000); return; }
+    GA.i++; GA.lives = g.lives; GA.carry = Math.round(g.gold * 0.5);
+    SAVE.gauntBest = Math.max(SAVE.gauntBest || 0, GA.i);
+    if (GA.i >= 5) {
+      SAVE.gauntWins = (SAVE.gauntWins || 0) + 1; SAVE.renown[g.hero.hero] = (SAVE.renown[g.hero.hero] || 0) + 8; let msg = ` Gauntlet complete! All 5 stages held with ${g.lives} lives left. +8 renown.`;
+      if (typeof dropRelic === 'function') { const R = dropRelic('gaunt'); if (R) msg += ` Relic found: ${R.name}!`; }
+      persist(); checkAch(); GA = null; setTimeout(() => { $('endTitle').textContent = 'Gauntlet Complete!'; $('endText').textContent += msg; fitCards(); }, 1000); return;
+    }
+    persist();
+    setTimeout(() => { if (GA) gauntCards(); }, 1500);
+  }
+}
+function gauntCards() {
+  const opts = GCARDS.slice().sort(() => Math.random() - 0.5).slice(0, 3); GA.opts = opts;
+  $('gauntInfo').textContent = `Stage ${GA.i} of 5 held! Lives: ${GA.lives}. Carrying ${GA.carry} gold. Next: ${LEVELS[GA.lv[GA.i]].name}.`;
+  $('gauntGrid').innerHTML = opts.map((c, i) => `<button class="gcard" data-gc="${i}"><b>${c.name}</b><span>${c.desc}</span>${GA.buffs[c.id] ? `<em>Owned ×${GA.buffs[c.id]}</em>` : ''}</button>`).join('');
+  show('gaunt'); sfx('level');
+}
+function gauntPick(i) {
+  const c = GA.opts[i]; if (!c) return;
+  if (c.id === 'lives') GA.lives += 6; else GA.buffs[c.id] = (GA.buffs[c.id] || 0) + 1;
+  curGM = 'gaunt'; startLevel(GA.lv[GA.i], 'normal');
+}
+
+// ---------- modes menu ----------
+function renderModes() {
+  const n = clearedCamp().length;
+  const rushOk = n >= 10, gOk = n >= 5;
+  $('modesBody').innerHTML = `
+    <div class="mcard"><div><b>Boss Rush</b><span>${RUSH_N} bosses back to back on ${LEVELS[RUSH_L].name}, each one stronger. Start with 2400 gold and race the clock.</span><em>${SAVE.rushBest ? 'Best time: ' + fmtClock(SAVE.rushBest) : rushOk ? 'No clear yet' : 'Win 10 levels to unlock'}</em></div><button class="btn" data-a="rushGo" ${rushOk ? '' : 'disabled'}>Fight</button></div>
+    <div class="mcard"><div><b>Gauntlet</b><span>Five of your cleared levels in a row. Your lives carry over, and half your leftover gold. Pick a reward card after each stage.</span><em>${SAVE.gauntWins ? `Completed ${SAVE.gauntWins}×` : SAVE.gauntBest ? `Best: ${SAVE.gauntBest} of 5 stages` : gOk ? 'Not yet attempted' : 'Win 5 levels to unlock'}</em></div><button class="btn" data-a="gauntGo" ${gOk ? '' : 'disabled'}>Begin</button></div>
+    <div class="mcard"><div><b>Map Maker</b><span>Draw your own road, place tower spots, choose the land and the foes, then play it or share it with a code.</span><em>${(SAVE.maps || []).length} saved maps</em></div><button class="btn" data-a="editor">Create</button></div>`;
+  fitCards();
+}
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (b.dataset.gc != null && GA) { sfx('click'); gauntPick(+b.dataset.gc); return true; }
+  switch (a) {
+    case 'modes': sfx('click'); show('modes'); renderModes(); return true;
+    case 'modesBack': sfx('click'); hideAll(); $('worldbar').hidden = false; return true;
+    case 'rushGo': sfx('click'); curGM = 'rush'; startLevel(RUSH_L, 'normal'); return true;
+    case 'gauntGo': sfx('click'); gauntStart(); return true;
+    case 'gauntQuit': sfx('click'); SAVE.gauntBest = Math.max(SAVE.gauntBest || 0, GA ? GA.i : 0); GA = null; persist(); toWorld(); return true;
+  }
+  return _ec(b, a);
+}; }
+function drawRushClock(c) { if (G.gm !== 'rush') return; c.save(); zoomAt(c, W - 8, 8, Math.min(TS, 1.4)); panel(c, W - 330, 12, 120, 40, 0.85); txt(c, '⏱ ' + fmtClock(G.rushT || 0), W - 270, 33, 20, '#ffd54f', 'center'); c.restore(); }
+{ const _de = drawExtras; drawExtras = function (c) { try { if (screen === 'game' && G) drawRushClock(c); } catch (e) {} return _de(c); }; }
+
+// ===================== Map Maker =====================
+const CUST_L = LEVELS.length;
+LEVELS.push({ name: 'Custom Map', biome: 'meadow', custom: true, page: 99, tier: 6, desc: '', waves: 15, gold: 700, paths: [[[-40, 360], [1320, 360]]], ponds: [], roster: [['raider', 0, 1]], wx: -999, wy: -999 });
+const ED_BIOMES = ['meadow', 'forest', 'desert', 'swamp', 'snow', 'volcano', 'ruins', 'coast', 'cave', 'sky', 'abyss'].filter(b => BIOMES[b]);
+const ED_TIERS = [['Easy', 3], ['Normal', 8], ['Hard', 13], ['Brutal', 18]];
+const ED_WAVES = [10, 15, 20, 25];
+let ED = null;
+function edNew() { return { n: 'My Map ' + ((SAVE.maps || []).length + 1), b: 'meadow', t: 1, w: 1, r: [[]], s: [], bo: '', tool: 'road' }; }
+function edBossList() { return Object.keys(ENEMIES).filter(k => ENEMIES[k].boss && SAVE.seen[k] && k !== 'yulegolem'); }
+function rosterFor(biome) { const L = LEVELS.find(l => l.biome === biome && !l.custom && !l.festive && l.roster.length >= 4) || LEVELS.find(l => l.biome === biome && !l.custom) || LEVELS[0]; return L; }
+function edOpen(m) {
+  ED = m ? Object.assign(edNew(), JSON.parse(JSON.stringify(m)), { tool: 'road' }) : edNew();
+  if (!ED.r.length) ED.r = [[]];
+  screen = 'editor'; show('editor'); $('worldbar').hidden = true; edUI(); edDraw();
+}
+function edUI() {
+  const B = ED_BIOMES.includes(ED.b) ? ED.b : 'meadow', bl = edBossList();
+  $('edBiome').textContent = 'Land: ' + B[0].toUpperCase() + B.slice(1);
+  $('edTier').textContent = 'Foes: ' + ED_TIERS[ED.t][0];
+  $('edWaves').textContent = 'Waves: ' + ED_WAVES[ED.w];
+  $('edBoss').textContent = 'Boss: ' + (ED.bo && ENEMIES[ED.bo] ? ENEMIES[ED.bo].name : bl.length ? 'None' : 'None (meet bosses first)');
+  $('edName').value = ED.n;
+  for (const b of document.querySelectorAll('[data-edtool]')) b.classList.toggle('on', b.dataset.edtool === ED.tool);
+  const roads = ED.r.filter(r => r.length >= 2).length;
+  $('edHint').textContent = ED.tool === 'road' ? `Tap to add road points (road ${ED.r.length} of 3). Roads should start and end near the edges.` : `Tap beside a road to add a tower spot, tap a spot to remove it (${ED.s.length} placed; leave empty to place them automatically).`;
+  $('edPlay').disabled = roads < 1;
+}
+function edDraw() {
+  const cv = $('edCv'), c = cv.getContext('2d'), B = BIOMES[ED.b] || BIOMES.meadow;
+  c.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  c.fillStyle = B.g; c.fillRect(0, 0, W, H);
+  const r = rng(9); for (let i = 0; i < 260; i++) { c.globalAlpha = 0.35; ell(c, r() * W, r() * H, 6 + r() * 16, 3 + r() * 6, r() < 0.5 ? B.gl : B.gd); } c.globalAlpha = 1;
+  c.strokeStyle = 'rgba(255,255,255,0.12)'; c.lineWidth = 1; for (let x = 0; x <= W; x += 80) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 0; y <= H; y += 80) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  const roads = edRoads();
+  for (const [lw, col] of [[56, B.pe], [46, B.path]]) for (const rd of roads) { if (rd.length < 2) continue; c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); const p = buildPath(rd).pts || null; if (p) { c.moveTo(p[0].x, p[0].y); for (const q of p) c.lineTo(q.x, q.y); } else { c.moveTo(rd[0][0], rd[0][1]); for (const q of rd) c.lineTo(q[0], q[1]); } c.stroke(); }
+  ED.r.forEach((rd, ri) => rd.forEach((q, i) => { circ(c, q[0], q[1], i === 0 ? 10 : 7, ri === ED.r.length - 1 ? '#ffd54f' : '#fff8e1', OL, 2); if (i === 0) txt(c, String(ri + 1), q[0], q[1] + 1, 13, OL, 'center'); }));
+  for (const rd of roads) if (rd.length >= 2) { const a = rd[0], z = rd[rd.length - 1]; txt(c, '▶', a[0] < 0 ? 20 : a[0] > W ? W - 20 : a[0], a[1] < 0 ? 20 : a[1] > H ? H - 20 : a[1], 22, '#c62828', 'center'); txt(c, '⚑', z[0] < 0 ? 20 : z[0] > W ? W - 22 : z[0], z[1] < 0 ? 22 : z[1] > H ? H - 22 : z[1], 26, '#1e63b6', 'center'); }
+  for (const s of ED.s) { ell(c, s.x, s.y + 3, 30, 15, 'rgba(0,0,0,0.25)'); ell(c, s.x, s.y, 28, 14, '#c9a56a', OL, 2.5); }
+}
+// extend a road's ends off the map so foes walk in and out
+function extendRoad(rd) {
+  if (rd.length < 2) return rd;
+  const out = rd.map(p => [p[0], p[1]]);
+  const edge = p => { const d = [[p[0], [-40, p[1]]], [W - p[0], [W + 40, p[1]]], [p[1], [p[0], -40]], [H - p[1], [p[0], H + 40]]].sort((a, b) => a[0] - b[0]); return d[0][1]; };
+  return [edge(out[0]), ...out, edge(out[out.length - 1])];
+}
+function edRoads() { return ED.r.filter(r => r.length >= 2).map(extendRoad); }
+function edLevel() {
+  const src = rosterFor(ED.b), tier = ED_TIERS[ED.t][1], waves = ED_WAVES[ED.w];
+  const L = LEVELS[CUST_L];
+  Object.assign(L, { name: ED.n || 'Custom Map', biome: ED.b, tier, waves, gold: 520 + tier * 30, paths: edRoads(), ponds: [], roster: src.roster.map(x => x.slice()), mid: null, boss: ED.bo && ENEMIES[ED.bo] ? [ED.bo, 0.45 + tier * 0.03] : null, spots: ED.s.length >= 3 ? ED.s.map(s => ({ x: s.x, y: s.y })) : null, desc: 'A map made in the Map Maker.' });
+  return L;
+}
+{ const _ms = makeSpots; makeSpots = function (L, paths) { const lv = LEVELS[L]; if (lv && lv.custom && lv.spots) return lv.spots.map(s => ({ x: s.x, y: s.y })); return _ms(L, paths); }; }
+function edPlay() { edLevel(); ED.tool = ED.tool; curGM = 'custom'; startLevel(CUST_L, 'normal'); }
+function edCode(m = ED) { const o = { n: m.n, b: m.b, t: m.t, w: m.w, bo: m.bo, r: m.r.filter(r => r.length).map(r => r.map(p => [Math.round(p[0]), Math.round(p[1])])), s: m.s.map(s => [Math.round(s.x), Math.round(s.y)]) }; return 'TW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
+function edDecode(code) {
+  try {
+    const o = JSON.parse(decodeURIComponent(escape(atob(code.trim().replace(/^TW1:/, '')))));
+    if (!Array.isArray(o.r)) return null;
+    const num = v => Math.max(-60, Math.min(1340, +v || 0));
+    return { n: String(o.n || 'Shared Map').slice(0, 30), b: ED_BIOMES.includes(o.b) ? o.b : 'meadow', t: Math.min(3, Math.max(0, +o.t || 0)), w: Math.min(3, Math.max(0, +o.w || 0)), bo: ENEMIES[o.bo] && ENEMIES[o.bo].boss ? o.bo : '', r: o.r.slice(0, 3).map(r => r.slice(0, 40).map(p => [num(p[0]), num(p[1])])), s: (o.s || []).slice(0, 40).map(p => ({ x: num(p[0]), y: num(p[1]) })) };
+  } catch (e) { return null; }
+}
+function edSave() {
+  SAVE.maps = SAVE.maps || []; const code = edCode(); const i = SAVE.maps.findIndex(m => m.n === ED.n);
+  if (i >= 0) SAVE.maps[i] = { n: ED.n, code }; else SAVE.maps.push({ n: ED.n, code });
+  if (SAVE.maps.length > 20) SAVE.maps.shift(); persist(); edToast('Saved “' + ED.n + '”');
+}
+function edToast(s) { const h = $('edHint'); h.textContent = s; h.classList.add('flash'); setTimeout(() => { h.classList.remove('flash'); if (ED) edUI(); }, 1800); }
+function edTap(x, y) {
+  if (ED.tool === 'road') {
+    const rd = ED.r[ED.r.length - 1]; const last = rd[rd.length - 1];
+    if (last && Math.hypot(last[0] - x, last[1] - y) < 30) return;
+    if (rd.length >= 40) return; rd.push([Math.round(x), Math.round(y)]);
+  } else {
+    const i = ED.s.findIndex(s => Math.hypot(s.x - x, s.y - y) < 34);
+    if (i >= 0) ED.s.splice(i, 1);
+    else { if (ED.s.length >= 40) return; const paths = edRoads().map(buildPath); if (paths.length && distToPaths(paths, x, y) < 50) { edToast('Too close to the road'); return; } if (ED.s.some(s => Math.hypot(s.x - x, s.y - y) < 70)) { edToast('Too close to another spot'); return; } ED.s.push({ x: Math.round(x), y: Math.round(y) }); }
+  }
+  sfx('click'); edUI(); edDraw();
+}
+function edList() {
+  const L = SAVE.maps || [];
+  $('edMaps').innerHTML = L.length ? L.map((m, i) => `<button class="btn wood sm" data-edload="${i}">${m.n.replace(/[<>&]/g, '')}</button>`).join('') : '<p class="dim">No saved maps yet.</p>';
+}
+(function () {
+  const cv = document.getElementById('edCv'); if (!cv) return;
+  cv.addEventListener('pointerdown', ev => { if (!ED) return; const r = cv.getBoundingClientRect(); edTap((ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H); });
+  document.getElementById('edName').addEventListener('input', ev => { if (ED) ED.n = ev.target.value.slice(0, 30); });
+})();
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (b.dataset.edtool) { ED.tool = b.dataset.edtool; sfx('click'); edUI(); return true; }
+  if (b.dataset.edload != null) { const m = SAVE.maps[+b.dataset.edload], d = m && edDecode(m.code); if (d) { edOpen(d); edToast('Loaded “' + d.n + '”'); } return true; }
+  switch (a) {
+    case 'editor': sfx('click'); edOpen(); return true;
+    case 'edBiome': ED.b = ED_BIOMES[(ED_BIOMES.indexOf(ED.b) + 1) % ED_BIOMES.length]; sfx('click'); edUI(); edDraw(); return true;
+    case 'edTier': ED.t = (ED.t + 1) % ED_TIERS.length; sfx('click'); edUI(); return true;
+    case 'edWaves': ED.w = (ED.w + 1) % ED_WAVES.length; sfx('click'); edUI(); return true;
+    case 'edBoss': { const bl = ['', ...edBossList()]; ED.bo = bl[(bl.indexOf(ED.bo) + 1) % bl.length]; sfx('click'); edUI(); return true; }
+    case 'edNewRoad': if (ED.r.length < 3 && ED.r[ED.r.length - 1].length >= 2) { ED.r.push([]); ED.tool = 'road'; sfx('click'); edUI(); edDraw(); } return true;
+    case 'edUndo': { if (ED.tool === 'spot' && ED.s.length) ED.s.pop(); else { const rd = ED.r[ED.r.length - 1]; if (rd.length) rd.pop(); else if (ED.r.length > 1) ED.r.pop(); } sfx('click'); edUI(); edDraw(); return true; }
+    case 'edClear': ED.r = [[]]; ED.s = []; sfx('click'); edUI(); edDraw(); return true;
+    case 'edPlay': sfx('click'); edPlay(); return true;
+    case 'edSave': sfx('build'); edSave(); return true;
+    case 'edShare': sfx('click'); $('edCode').value = edCode(); edList(); $('edShareBox').hidden = false; fitCards(); return true;
+    case 'edShareClose': sfx('click'); $('edShareBox').hidden = true; return true;
+    case 'edCopy': { const t = $('edCode'); t.select(); try { navigator.clipboard.writeText(t.value); } catch (e) { try { document.execCommand('copy'); } catch (e2) {} } edToast('Code copied'); return true; }
+    case 'edLoad': { const d = edDecode($('edCode').value); if (!d) { edToast('That code did not work'); return true; } $('edShareBox').hidden = true; edOpen(d); edToast('Loaded “' + d.n + '”'); return true; }
+    case 'edBack': sfx('click'); ED = null; $('edShareBox').hidden = true; toWorld(); return true;
+  }
+  return _ec(b, a);
+}; }
+// after a custom game, offer to return to the editor
+{ const _eg = endGame; endGame = function (win) { const g = G; _eg(win); if (g && g.gm === 'custom' && ED) setTimeout(() => { const nb = $('endNext'); nb.hidden = false; nb.textContent = 'Back to editor'; nb.dataset.a = 'edReturn'; }, 960); }; }
+{ const _st = startLevel; startLevel = function (i, d) { const nb = $('endNext'); if (nb) { nb.textContent = 'Next level'; nb.dataset.a = 'next'; } return _st(i, d); }; }
+{ const _ec = extraClick; extraClick = function (b, a) { if (a === 'edReturn') { sfx('click'); G = null; edOpen(ED); return true; } return _ec(b, a); }; }
+
+// ===================== skins, comfort options and first-time tips =====================
+// ---------- skins ----------
+const TOWER_SKINS = {
+  gold: { name: 'Golden', col: '#ffca28', k: 0.55, req: () => totalStars() >= 100 || ((SAVE.daily && SAVE.daily.total) || 0) >= 5, how: 'Earn 100 stars or win 5 Daily Challenges' },
+  crystal: { name: 'Crystal', col: '#80deea', k: 0.55, req: () => !!SAVE.ach.fest || Object.keys(SAVE.nm || {}).length >= 5, how: 'Save the Winter Festival or earn 5 Nightmare skulls' },
+  shadow: { name: 'Shadow', col: '#311b92', k: 0.5, req: () => !!SAVE.ach.king, how: 'Defeat the Hollow King' },
+};
+const HERO_SKINS = {
+  royal: { name: 'Royal', shirt: '#6a1b9a', cape: '#ffd54f', pants: '#311b92', req: () => (SAVE.stat.bosses || 0) >= 25, how: 'Defeat 25 bosses' },
+  festive: { name: 'Festive', shirt: '#c62828', cape: '#2e7d32', pants: '#ffffff', req: () => (SAVE.gifts || 0) >= 25, how: 'Recover 25 festival gifts' },
+  shadow: { name: 'Shadow', shirt: '#212121', cape: '#4a148c', pants: '#000000', req: () => Object.keys(SAVE.nm || {}).length >= 1, how: 'Win a level on Nightmare' },
+  champion: { name: 'Champion', shirt: '#eceff1', cape: '#1565c0', pants: '#90a4ae', req: () => (SAVE.gauntWins || 0) >= 1 || (SAVE.rushWins || 0) >= 1, how: 'Complete the Gauntlet or Boss Rush' },
+};
+function heroLook(hk) { const sk = (SAVE.hskin || {})[hk], S = HERO_SKINS[sk]; const L = HERO_LOOK[hk]; if (!S || !S.req()) return L; return Object.assign({}, L, { shirt: S.shirt, cape: S.cape, pants: S.pants }); }
+{ const _an = afterNewGame; afterNewGame = function () { _an(); if (G.hero && !G.demo) G.hero.look = heroLook(G.hero.hero); }; }
+function tintHex(hex, to, k) { const a = new THREE.Color(hex), b = new THREE.Color(to); const l = (a.r + a.g + a.b) / 3; b.multiplyScalar(0.55 + l * 0.9); a.lerp(b, k); return '#' + a.getHexString(); }
+{ const _mt = mkTower3D; mkTower3D = function (T) {
+  const m = _mt(T), S = TOWER_SKINS[(SAVE.tskin || {})[T.type]];
+  if (!S || !S.req()) return m;
+  m.traverse(n => { if (!n.isMesh || !n.material || n.material === GL.out || !n.material.isMeshToonMaterial) return; n.material = tm(tintHex('#' + n.material.color.getHexString(), S.col, S.k)); });
+  return m;
+}; }
+function renderSkins() {
+  const hs = SAVE.hskin || {}, ts = SAVE.tskin || {};
+  const hb = (hk, id, S) => { const ok = !S || S.req(), on = (hs[hk] || '') === id; return `<button class="skb ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-hsk="${hk}:${id}" ${ok ? '' : `title="${S.how}"`}>${S ? S.name : 'Classic'}${ok ? '' : '<small>' + S.how + '</small>'}</button>`; };
+  const tb = (t, id, S) => { const ok = !S || S.req(), on = (ts[t] || '') === id; return `<button class="skb ${on ? 'on' : ''} ${ok ? '' : 'lock'}" data-tsk="${t}:${id}" style="${S ? `--sk:${S.col}` : ''}">${S ? S.name : 'Classic'}</button>`; };
+  $('skinHeroes').innerHTML = Object.keys(HEROES).map(hk => `<div class="skrow"><b>${HEROES[hk].name}</b>${hb(hk, '', null)}${Object.entries(HERO_SKINS).map(([id, S]) => hb(hk, id, S)).join('')}</div>`).join('');
+  $('skinTowers').innerHTML = TOWER_ORDER.map(t => `<div class="skrow"><b>${TOWERS[t].name}</b>${tb(t, '', null)}${Object.entries(TOWER_SKINS).map(([id, S]) => tb(t, id, S)).join('')}</div>`).join('');
+  $('skinHow').innerHTML = 'Tower looks: ' + Object.values(TOWER_SKINS).map(S => `<b>${S.name}</b>: ${S.req() ? 'unlocked' : S.how}`).join(' · ') + '. Tower looks show in 3D graphics.';
+  fitCards();
+}
+
+// ---------- comfort options ----------
+function applyComfort() {
+  document.body.classList.toggle('bigtext', !!SAVE.bigText);
+  if (typeof ELITES !== 'undefined') { const cb = { shielded: '#2196f3', vampiric: '#d81b60', splitting: '#ffffff', speedy: '#ffeb3b', explosive: '#ff6d00' }, base = { shielded: '#40c4ff', vampiric: '#e53935', splitting: '#7cb342', speedy: '#ffeb3b', explosive: '#ff6d00' }; for (const k in ELITES) ELITES[k].col = (SAVE.cb ? cb : base)[k]; }
+}
+const ELITE_LETTER = { shielded: 'S', vampiric: 'V', splitting: '÷', speedy: '»', explosive: '✸' };
+{ const _hb = hudButtons; hudButtons = function () {
+  const r = _hb(); if (!SAVE.lefty) return r;
+  return r.map(b => b.o.ay === H - 8 && b.id !== 'undo' ? { id: b.id, x: W - b.x, y: b.y, r: b.r, o: Object.assign({}, b.o, { x: W - b.o.x, ax: W - b.o.ax }) } : b);
+}; }
+{ let last = 0; const _f = frame; frame = function (ts) { if (SAVE.saver && ts - last < 30) { requestAnimationFrame(frame); return; } last = ts; return _f(ts); }; }
+function comfortLabels() {
+  $('setText').textContent = 'Text size: ' + (SAVE.bigText ? 'large' : 'normal');
+  $('setHand').textContent = 'Layout: ' + (SAVE.lefty ? 'left-handed' : 'right-handed');
+  $('setCb').textContent = 'Colorblind aids: ' + (SAVE.cb ? 'on' : 'off');
+  $('setSaver').textContent = 'Battery saver: ' + (SAVE.saver ? 'on' : 'off');
+}
+{ const _os = openSettings; openSettings = function (f) { _os(f); comfortLabels(); }; }
+
+// ---------- first-time tips ----------
+const TIPS = {
+  traps: ['Traps!', 'Glowing objects beside the road are traps. Tap one to drop it on the foes below. They recharge after 40s.'],
+  secret: ['Hidden treasure', 'Every map hides a small chest somewhere. Tap it for gold and hero renown.'],
+  hazard: ['Map events', 'Lava, cave-ins, waves and storms strike every so often. Watch for the warning ring and keep soldiers out of it.'],
+  elite: ['Elite foe!', 'Foes with a glowing ring are elites: tougher, richer, and each has a trait. Tap one to see what it does.'],
+  harpoon: ['Harpoon Battery', 'Harpoons hit flyers, pull foes back along the road and drag burrowers out of the ground.'],
+  relic: ['Relics', 'You found a relic! Equip it on a hero from Heroes → Relics. Each hero has two slots.'],
+  daily: ['Daily Challenge', 'A new battle with two twists every day. Your first win of the day earns renown and maybe a relic.'],
+};
+function tip(id) {
+  SAVE.tips = SAVE.tips || {}; if (SAVE.tips[id] || !G || G.demo || G.tut) return;
+  SAVE.tips[id] = 1; persist(); const T = TIPS[id]; G.tipQ = G.tipQ || []; G.tipQ.push({ title: T[0], text: T[1], t: 0, T: 7 });
+}
+{ const _an = afterNewGame; afterNewGame = function () {
+  _an(); if (G.demo) return;
+  setTimeout0(2, () => { if (G && G.ev && G.ev.traps && G.ev.traps.length) tip('traps'); });
+  setTimeout0(25, () => { if (G && G.ev && G.ev.secret) tip('secret'); });
+  if (G.gm === 'daily') setTimeout0(4, () => tip('daily'));
+}; }
+{ const _th = triggerHazard; triggerHazard = function () { const r = _th(); tip('hazard'); return r; }; }
+{ const _me = makeElite; makeElite = function (e, k) { const r = _me(e, k); tip('elite'); return r; }; }
+{ const _bt = buildTower; buildTower = function (spot, type) { const ok = _bt(spot, type); if (ok && type === 'harpoon') tip('harpoon'); return ok; }; }
+{ const _dr = dropRelic; dropRelic = function (w) { const r = _dr(w); if (r) tip('relic'); return r; }; }
+{ const _u = update; update = function (dt) { _u(dt); const q = G && G.tipQ; if (q && q.length) { q[0].t += dt; if (q[0].t > q[0].T) q.shift(); } }; }
+function drawTip(c) {
+  const q = G.tipQ; if (!q || !q.length) return; const T = q[0], a = Math.min(1, T.t * 4, (T.T - T.t) * 2), k = Math.min(TS, 1.35) * (SAVE.bigText ? 1.1 : 1);
+  c.save(); c.globalAlpha = a; c.translate(W / 2, H - 150 * Math.min(TS, 1.3)); c.scale(k, k);
+  const lines = wrapText(c, T.text, 470, 15), h = 40 + lines.length * 19;
+  panel(c, -260, -h / 2, 520, h, 0.94); circ(c, -236, -h / 2 + 20, 12, '#ffd54f', OL, 2); txt(c, '?', -236, -h / 2 + 21, 16, OL, 'center');
+  txt(c, T.title, -214, -h / 2 + 20, 19, '#ffd54f');
+  c.font = '700 15px "Nunito", sans-serif'; c.fillStyle = '#f3e3c4'; c.textAlign = 'left'; c.textBaseline = 'middle'; let y = -h / 2 + 42; for (const l of lines) { c.fillText(l, -240, y); y += 19; }
+  c.restore();
+}
+function drawEliteBadges(c) {
+  if (!SAVE.cb) return;
+  for (const e of G.enemies) { if (!e.elite || e.dead) continue; const p = SP(e.x, e.y, (e.def.fly ? 52 : 0) + 34 * e.def.size); const s = G.r3 ? Math.min(1.4, Math.max(0.8, (G.zoom || 1) * 0.9)) * Math.min(TS, 1.3) : 1; c.save(); c.translate(p.x, p.y - (G.r3 ? 0 : 30 * e.def.size)); c.scale(s, s); circ(c, 0, 0, 10, '#000', ELITES[e.elite].col, 3); txt(c, ELITE_LETTER[e.elite], 0, 1, 13, '#fff', 'center'); c.restore(); }
+}
+{ const _de = drawExtras; drawExtras = function (c) { try { if (screen === 'game' && G) { drawEliteBadges(c); drawTip(c); } } catch (e) {} return _de(c); }; }
+// tap an elite to learn its trait
+{ const _cl = click; click = function (x, y) {
+  if (screen === 'game' && G && !G.over) for (const e of G.enemies) { if (!e.elite || e.dead) continue; const p = SP(e.x, e.y, (e.def.fly ? 52 : 0) + 18 * e.def.size); if (Math.hypot(x - p.x, y - p.y) < 26 * Math.min(TS, 1.3)) { const E = ELITES[e.elite]; floatText(W / 2, 200, `${E.name} ${e.def.name}: ${E.desc}`, E.col, 2.2, 18, true); break; } }
+  return _cl(x, y);
+}; }
+
+// ---------- buttons ----------
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (b.dataset.hsk) { const [hk, id] = b.dataset.hsk.split(':'), S = HERO_SKINS[id]; if (S && !S.req()) { sfx('click'); return true; } SAVE.hskin = SAVE.hskin || {}; SAVE.hskin[hk] = id; persist(); sfx('build'); renderSkins(); return true; }
+  if (b.dataset.tsk) { const [t, id] = b.dataset.tsk.split(':'), S = TOWER_SKINS[id]; if (S && !S.req()) { sfx('click'); return true; } SAVE.tskin = SAVE.tskin || {}; SAVE.tskin[t] = id; persist(); sfx('build'); renderSkins(); return true; }
+  switch (a) {
+    case 'skins': sfx('click'); show('skins'); renderSkins(); return true;
+    case 'skinsBack': sfx('click'); hideAll(); $('worldbar').hidden = false; return true;
+    case 'textSize': SAVE.bigText = !SAVE.bigText; persist(); applyComfort(); comfortLabels(); fitCards(); sfx('click'); return true;
+    case 'hand': SAVE.lefty = !SAVE.lefty; persist(); comfortLabels(); sfx('click'); return true;
+    case 'cbMode': SAVE.cb = !SAVE.cb; persist(); applyComfort(); comfortLabels(); sfx('click'); return true;
+    case 'saver': SAVE.saver = !SAVE.saver; persist(); comfortLabels(); sfx('click'); return true;
+    case 'resetTips': SAVE.tips = {}; persist(); b.textContent = 'Tips will show again'; sfx('click'); return true;
+  }
+  return _ec(b, a);
+}; }
+applyComfort();
 
 </script>
 <script>
