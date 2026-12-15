@@ -1,5 +1,5 @@
 // Offline cache for Thornwall. A new game build changes VERSION, which refreshes the cache.
-const VERSION = 'thornwall-44c61b7a6b';
+const VERSION = 'thornwall-468805c787';
 const FILES = ["./", "index.html", "manifest.webmanifest", "fonts.css", "LilitaOne-400.woff2", "Nunito-700.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "CopyShader.js", "EffectComposer.js", "LuminosityHighPassShader.js", "RenderPass.js", "ShaderPass.js", "UnrealBloomPass.js", "three.min.js"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
