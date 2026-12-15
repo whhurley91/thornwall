@@ -47,17 +47,22 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
 .ubtn{display:block;width:100%;text-align:left;font:13px/1.25 "Nunito";font-weight:700;border:3px solid #2b1a0e;border-radius:10px;padding:5px 7px;margin-bottom:5px;cursor:pointer;color:#3b2412;background:#d9bf8c;min-height:60px}
 .ubtn b{display:block;font:16px "Lilita One";font-weight:400}.ubtn span{display:block}.ubtn i{font-style:normal;float:right;font:15px "Lilita One"}
 .ubtn.own{background:#9ccc65}.ubtn.can{background:#ffe082;box-shadow:0 0 0 2px #fff8d0}.ubtn.can:hover{background:#ffd54f}.ubtn.no{opacity:.6;cursor:default}
-#heroGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.hcard{font:13px/1.25 "Nunito";font-weight:700;color:#3b2412;background:#d9bf8c;border:4px solid #2b1a0e;border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
-.hcard canvas{width:96px;height:96px;border-radius:50%;border:4px solid #2b1a0e}
-.hcard>b{font:22px "Lilita One";font-weight:400}.hcard em{font-style:normal;color:#7a4a1a}.hcard .ab{font-size:12px}.hcard .lk{color:#a3261a;font-style:normal;margin-top:auto}
-.hcard.on{background:#ffe082;box-shadow:0 0 0 4px #fff8d0}.hcard.lock{opacity:.6}
-.rn{font:16px "Lilita One";color:#6a1b9a;margin-top:4px}
-.perks{display:flex;flex-direction:column;gap:3px;width:100%}
-.pk{font:11px/1.2 "Nunito";font-weight:700;text-align:left;border:2px solid #2b1a0e;border-radius:8px;padding:3px 6px;background:#c9a56a;color:#3b2412;cursor:pointer}
-.pk b{font:13px "Lilita One";font-weight:400}.pk i{float:right;font:13px "Lilita One";font-style:normal}
-.pk.own{background:#9ccc65}.pk.can{background:#ffe082;box-shadow:0 0 0 2px #fff8d0}.pk.no{opacity:.65;cursor:default}
-.hcard .btn{margin-top:6px;min-width:0;width:100%}
+#heroGrid{display:none}
+.hwrap{display:flex;gap:14px;align-items:stretch}
+#heroList{display:flex;flex-direction:column;gap:6px;width:170px;flex:none}
+.hl{display:flex;align-items:center;gap:8px;text-align:left;background:#d9bf8c;border:3px solid #2b1a0e;border-radius:12px;padding:5px 8px;cursor:pointer;color:#3b2412;font:15px "Nunito";font-weight:800}
+.hl canvas{width:48px;height:48px;border-radius:50%;border:3px solid #2b1a0e;flex:none}.hl b{display:block;font:19px "Lilita One";font-weight:400}.hl em{font-style:normal;font-size:12px;color:#7a4a1a}
+.hl.on{background:#ffe082;box-shadow:0 0 0 3px #fff8d0}.hl.lock{opacity:.6}
+#heroDetail{flex:1;background:rgba(255,255,255,.28);border:3px solid #b98b4e;border-radius:14px;padding:10px 14px;font-weight:700}
+.htop{display:flex;gap:12px;align-items:flex-start}.htop canvas{width:96px;height:96px;border-radius:50%;border:4px solid #2b1a0e;flex:none}
+.htop h3{font:28px "Lilita One";font-weight:400;margin:0;color:#5d3a1a}.htop h3 em{font:16px "Nunito";font-weight:800;color:#7a4a1a;font-style:normal}.htop p{margin:2px 0;font-size:15px;line-height:1.3}
+.hlock{font-size:20px;color:#a3261a;text-align:center;margin-top:40px}
+.hren{display:flex;align-items:center;gap:12px;margin:8px 0 6px;font:22px "Lilita One";color:#6a1b9a}.hren small{font:13px "Nunito";font-weight:800;color:#7a4a1a;flex:1}.hren b{font-weight:400}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pk{font:13px "Nunito";font-weight:800;text-align:left;border:3px solid #2b1a0e;border-radius:10px;padding:5px 8px;background:#c9a56a;color:#3b2412;cursor:pointer;min-height:52px;position:relative}
+.pk b{display:block;font:16px/1.1 "Lilita One";font-weight:400}.pk .pips{color:#2e7d32;letter-spacing:2px;font-size:13px}.pk i{position:absolute;right:7px;bottom:5px;font:15px "Lilita One";font-style:normal}
+.pk.own{background:#9ccc65}.pk.can{background:#ffe082}.pk.no{opacity:.8}.pk.sig{box-shadow:inset 0 0 0 3px #e0a000}.pk.sel{outline:4px solid #fff;outline-offset:1px;filter:brightness(1.08)}
+.pinfo{display:flex;align-items:center;gap:12px;margin-top:8px;background:#f8e7c0;border:3px solid #b98b4e;border-radius:12px;padding:8px 12px;font-size:15px;min-height:60px}.pinfo>div{flex:1}.pinfo .btn{min-width:0}.btn:disabled{filter:grayscale(.7);opacity:.7;cursor:default}
 #modeRow button:disabled{opacity:.45;cursor:default}
 .foeTop{display:flex;gap:20px;align-items:flex-start}
 #foeCv{width:180px;height:180px;border-radius:18px;border:4px solid #2b1a0e;flex:none}
@@ -80,6 +85,19 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
 @keyframes tin{from{transform:translateY(-30px);opacity:0}}
 #saveCode{width:100%;font:16px monospace;border:3px solid #2b1a0e;border-radius:10px;padding:8px;background:#fff8e6;color:#3b2412;-webkit-user-select:text;user-select:text;touch-action:auto;resize:none}
 #saveMsg{min-height:22px;color:#2e7d32}
+.pk i.cst{background:#6a1b9a;color:#fff;border-radius:8px;padding:0 6px;font-size:14px}
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px;font:20px "Lilita One";color:#5d3a1a}
+#upgTabs{display:none}
+.tabbed #upgTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#upgTabs button{font:20px "Lilita One";background:#c9a56a;color:#3b2412;border:3px solid #2b1a0e;border-radius:12px;padding:6px;cursor:pointer}
+#upgTabs button small{display:block;font:13px "Nunito";font-weight:800}#upgTabs button.on{background:#ffd54f;box-shadow:0 0 0 3px #fff8d0}
+.tabbed #upgGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tabbed .ubtn{font-size:16px;min-height:70px;padding:8px 10px;margin:0}.tabbed .ubtn b{font-size:21px}.tabbed .ubtn i{font-size:18px}.ubtn.pend{background:#aed581;box-shadow:0 0 0 4px #fff}
+body.big #best .card{width:960px!important}body.big #bestGrid{grid-template-columns:repeat(6,82px);gap:7px}body.big .bcell{width:82px;height:82px}
+body.big #bestInfo{font-size:17px;min-height:380px}body.big #bestInfo h3{font-size:32px}
+body.big #ach .card{width:880px!important}body.big #achGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body.big .acell{font-size:16px;min-height:76px;padding:8px 10px 8px 52px}body.big .acell b{font-size:22px}body.big .acell i{font-size:34px}
+body.big #how .card{width:820px}body.big .how{columns:1;font-size:20px;line-height:1.4}body.big .how p{margin:0 0 14px}
+body.big #levelPop .card p{font-size:18px}
 .hbtn{font:14px/1.3 "Nunito";font-weight:700;color:#3b2412;background:#d9bf8c;border:4px solid #2b1a0e;border-radius:14px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 .hbtn canvas{width:120px;height:120px;border-radius:50%;border:4px solid #2b1a0e}
 .hbtn b{font:24px "Lilita One";font-weight:400}.hbtn em{font-style:normal;color:#7a4a1a}.hbtn i{color:#a3261a;font-style:normal}
@@ -89,6 +107,8 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
 @media (prefers-reduced-motion:reduce){.st.on{animation:none}}
 #worldbar{position:absolute;right:16px;top:14px;display:flex;gap:10px}
 #worldbar[hidden]{display:none}
+#pagebar{position:absolute;right:120px;bottom:14px;display:flex;gap:10px}#pagebar[hidden]{display:none}
+#pagebar .btn small{display:block;font:700 13px Nunito;opacity:.85}
 .how{columns:2;column-gap:30px;font-weight:700;max-width:900px}.how p{break-inside:avoid;margin:0 0 10px}.how b{color:#7a2d0e}
 .x{position:absolute;right:14px;top:10px;font:28px "Lilita One";background:#a3261a;color:#fff;border:3px solid #2b1a0e;border-radius:50%;width:44px;height:44px;cursor:pointer;line-height:1}
 </style>
@@ -105,6 +125,7 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
     <button class="btn sm" data-a="upg">Upgrades</button>
     <button class="btn sm wood" data-a="title">Menu</button>
   </div>
+  <div id="pagebar" hidden><button class="btn sm" id="pageBtn" data-a="wpage">Sunken Isles ›</button></div>
   <div class="ov" id="title">
     <h1 class="logo">THORNWALL</h1>
     <div class="sub">Realm Defense</div>
@@ -129,7 +150,7 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
         <p><b>Challenge and Endless</b> unlock on each level once you win it. Challenges add a twist and give a bonus star; Endless never stops.</p>
         <p><b>Stars</b> come from lives kept: 3 stars for a near-flawless defense. Spend them on permanent upgrades. Veteran clears earn a bonus star.</p>
       </div>
-      <div class="row"><button class="btn sm" data-a="back">Got it</button></div>
+      <div class="row"><button class="btn sm wood" id="howPrev" data-a="howPrev" hidden>‹ Back</button><button class="btn sm" id="howNext" data-a="howNext" hidden>Next ›</button><button class="btn sm" id="howDone" data-a="back">Got it</button></div>
     </div>
   </div>
   <div class="ov" id="levelPop" hidden>
@@ -160,16 +181,15 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
       <button class="x" data-a="close" aria-label="Close">×</button>
       <h2>Upgrades</h2>
       <p id="upgStars" style="text-align:center"></p>
-      <div id="upgGrid"></div>
+      <div id="upgTabs"></div><div id="upgGrid"></div>
       <div class="row"><button class="btn sm wood" data-a="resetUpg">Refund all stars</button><button class="btn sm" data-a="close">Done</button></div>
     </div>
   </div>
   <div class="ov" id="heroes" hidden>
-    <div class="card" style="width:1240px;padding:16px 20px">
+    <div class="card" style="width:920px;padding:16px 20px">
       <button class="x" data-a="close" aria-label="Close">×</button>
-      <h2>Heroes</h2><p style="text-align:center;margin:-4px 0 8px">Heroes earn renown from your victories (the stars you win, +1 for a challenge, 1 per 5 Endless waves). Spend it on permanent perks.</p>
-      <div id="heroGrid"></div>
-      <div class="row"><button class="btn sm" data-a="close">Done</button></div>
+      <h2>Heroes</h2>
+      <div class="hwrap"><div id="heroList"></div><div id="heroDetail"></div></div>
     </div>
   </div>
   <div class="ov" id="pause" hidden>
@@ -195,7 +215,7 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
     <div class="card" style="width:1180px">
       <button class="x" data-a="close" aria-label="Close">×</button>
       <h2>Bestiary</h2><p id="bestCount" style="text-align:center"></p>
-      <div class="bwrap"><div id="bestGrid"></div><div id="bestInfo"></div></div>
+      <div class="bwrap"><div><div id="bestGrid"></div><div class="pager" id="bestPager" hidden><button class="btn sm wood" data-a="bestPrev">‹ Back</button><span id="bestPg"></span><button class="btn sm wood" data-a="bestNext">More ›</button></div></div><div id="bestInfo"></div></div>
       <div class="row"><button class="btn sm" data-a="close">Done</button></div>
     </div>
   </div>
@@ -203,7 +223,7 @@ body{font:16px/1.4 "Nunito",system-ui,sans-serif;color:#f6e8cc}
     <div class="card" style="width:1100px">
       <button class="x" data-a="close" aria-label="Close">×</button>
       <h2>Awards</h2><p id="achCount" style="text-align:center"></p>
-      <div id="achGrid"></div>
+      <div id="achGrid"></div><div class="pager" id="achPager" hidden><button class="btn sm wood" data-a="achPrev">‹ Back</button><span id="achPg"></span><button class="btn sm wood" data-a="achNext">More ›</button></div>
       <div class="row"><button class="btn sm" data-a="close">Done</button></div>
     </div>
   </div>
@@ -249,6 +269,8 @@ const BIOMES = {
   swamp: { g: '#61793c', gl: '#768f48', gd: '#485c2b', path: '#8f7d51', pe: '#5a4a2c', pd: '#7a6a42', tree: ['#3f5a2a', '#55723a', '#6a8a45'], trunk: '#4a3a26', rock: '#7d7f70', rockd: '#56584c', flower: ['#d4e157', '#a5d6a7'], water: '#4b6e4b', kinds: ['willow', 'deadtree', 'mushroom', 'willow'], sky: '#b5c7a0' },
   snow: { g: '#e6eef4', gl: '#ffffff', gd: '#c3d3df', path: '#b9a896', pe: '#7f6e5e', pd: '#a39280', tree: ['#2f5e4a', '#3e7860', '#4f9073'], trunk: '#5a4030', rock: '#9aa6b0', rockd: '#6c7884', flower: ['#b3e5fc', '#ffffff'], water: '#8fd0f0', kinds: ['snowpine', 'snowpine', 'snowpine', 'rock'], sky: '#dff2ff' },
   volcano: { g: '#4c3c37', gl: '#604c43', gd: '#362a25', path: '#806048', pe: '#3f2a1e', pd: '#6b4f3a', tree: ['#3a2c28', '#4a3a33', '#2a201c'], trunk: '#2a1d16', rock: '#5a4c48', rockd: '#352b28', flower: ['#ff8a3d', '#ffcf5c'], water: '#ff7a1a', kinds: ['deadtree', 'crystal', 'crystal', 'deadtree'], sky: '#3a1d14' },
+  cave: { g: '#4a4552', gl: '#5d5768', gd: '#35313d', path: '#8f8476', pe: '#3f362f', pd: '#776c60', tree: ['#4dd0e1', '#9575cd', '#26a69a'], trunk: '#3a3440', rock: '#6f6878', rockd: '#48424f', flower: ['#80deea', '#b388ff', '#69f0ae'], water: '#2a7f9f', kinds: ['stalagmite', 'crystal', 'mushroom', 'stalagmite', 'rock'], sky: '#120f18', crystal: ['#4dd0e1', '#b388ff'] },
+  coast: { g: '#cfb57a', gl: '#dcc490', gd: '#b49a62', path: '#b4895e', pe: '#6d4c30', pd: '#9c7550', tree: ['#3f8f3a', '#5aa845', '#78c050'], trunk: '#8a6236', rock: '#a39a8c', rockd: '#756c60', flower: ['#ff8a80', '#ffffff', '#ffcc80'], water: '#2ea6cf', kinds: ['palm', 'palm', 'coral', 'rock', 'bush'], sky: '#bfeaff' },
   ruins: { g: '#5f6e4a', gl: '#73835b', gd: '#47543a', path: '#a19581', pe: '#5d5548', pd: '#8a7f6c', tree: ['#3a5a33', '#4d7342', '#2e4a2a'], trunk: '#4a3626', rock: '#958f84', rockd: '#625d55', flower: ['#b39ddb', '#ffffff'], water: '#4a7f9c', kinds: ['pillar', 'deadtree', 'pine', 'pillar', 'round'], sky: '#9aa3b8' },
 };
 
@@ -340,6 +362,37 @@ const LEVELS = [
             [[1320, 560], [1100, 610], [880, 600], [640, 520], [640, 760]],
             [[-40, 500], [180, 520], [320, 420], [480, 480], [640, 520], [640, 760]]],
     ponds: [{ x: 540, y: 360, rx: 60, ry: 35 }, { x: 1160, y: 420, rx: 70, ry: 40 }], roster: [['knight', 0, 2], ['shade', 0, 2], ['wraith', 0, 1], ['drake', 0.1, 1], ['golem', 0.2, 1], ['yeti', 0.2, 1], ['warden', 0.2, 1], ['drummer', 0.3, 1], ['necro', 0.3, 1], ['troll', 0.3, 1]], mid: ['sovereign', 0.8], boss: ['hollowking', 1] , wx: 1000, wy: 160 },
+  // ---- The Sunken Isles and the Deepdark (second map) ----
+  { name: 'Saltspray Shore', biome: 'coast', page: 1, tier: 9, unlockAfter: 9, desc: 'Wreckers have landed on the far shore. Hold the beach road before the tide brings worse.', waves: 16, gold: 560,
+    paths: [[[-40, 560], [200, 560], [330, 440], [520, 400], [650, 480], [800, 540], [960, 440], [1070, 320], [1320, 290]]],
+    ponds: [{ x: 640, y: 40, rx: 560, ry: 110 }, { x: 250, y: 260, rx: 90, ry: 45 }], roster: [['pirate', 0, 2], ['raider', 0, 1], ['crab', 0.1, 1], ['gull', 0.3, 1]], mid: ['saltbeard', 0.8], boss: ['leviathan', 0.45], wx: 150, wy: 590 },
+  { name: "Wreckers' Cove", biome: 'coast', page: 1, tier: 10, desc: 'Two landings, one cove. Tide Callers mend the pirates, and eels slide beneath the water.', waves: 18, gold: 600,
+    paths: [[[-40, 180], [180, 200], [300, 320], [480, 330], [620, 250], [780, 280], [880, 420], [1000, 520], [1320, 540]],
+            [[640, 760], [640, 630], [720, 520], [880, 420], [1000, 520], [1320, 540]]],
+    ponds: [{ x: 110, y: 620, rx: 250, ry: 150 }, { x: 1160, y: 150, rx: 220, ry: 120 }], roster: [['pirate', 0, 2], ['crab', 0, 1], ['tidecaller', 0.2, 1], ['gull', 0.2, 1], ['eel', 0.4, 1]], mid: ['saltbeard', 0.95], boss: ['leviathan', 0.5], wx: 330, wy: 480 },
+  { name: 'Glimmerdeep Caverns', biome: 'cave', page: 1, tier: 11, desc: 'Into the dark beneath the isles. Kobolds pour from every crack and crystals hum with stolen light.', waves: 18, gold: 620,
+    paths: [[[-40, 360], [160, 360], [260, 220], [420, 180], [540, 300], [480, 460], [600, 580], [780, 560], [860, 420], [980, 300], [1100, 360], [1320, 380]]],
+    ponds: [{ x: 760, y: 200, rx: 110, ry: 60 }, { x: 250, y: 570, rx: 120, ry: 60 }], roster: [['kobold', 0, 2], ['spider', 0, 1], ['moth', 0.2, 1], ['burrower', 0.3, 1], ['crystalgolem', 0.5, 1]], mid: ['gloomweaver', 0.85], boss: ['deepwyrm', 0.5], wx: 520, wy: 600 },
+  { name: 'Coral Causeway', biome: 'coast', page: 1, tier: 12, desc: 'A long causeway snakes across the reef. Crabs wall up the road while gulls dive overhead.', waves: 20, gold: 680,
+    paths: [[[640, -40], [640, 90], [360, 150], [200, 260], [360, 360], [700, 360], [960, 300], [1100, 420], [900, 540], [560, 560], [400, 650], [400, 760]]],
+    ponds: [{ x: 1180, y: 120, rx: 200, ry: 100 }, { x: 110, y: 540, rx: 160, ry: 130 }, { x: 760, y: 460, rx: 110, ry: 40 }], roster: [['crab', 0, 2], ['pirate', 0, 1], ['tidecaller', 0.1, 1], ['eel', 0.2, 1], ['gull', 0.2, 1]], mid: ['saltbeard', 1.15], boss: ['leviathan', 0.6], wx: 700, wy: 470 },
+  { name: 'The Echoing Mines', biome: 'cave', page: 1, tier: 13, desc: 'Abandoned mine shafts meet in a great hall. Cave trolls lumber out of the dark, healing as they come.', waves: 20, gold: 720,
+    paths: [[[-40, 150], [200, 150], [320, 260], [520, 240], [640, 360], [640, 520], [780, 620], [1000, 600], [1320, 600]],
+            [[-40, 580], [160, 560], [300, 460], [480, 470], [640, 360], [640, 520], [780, 620], [1000, 600], [1320, 600]]],
+    ponds: [{ x: 960, y: 260, rx: 140, ry: 70 }], roster: [['kobold', 0, 2], ['sapper', 0, 1], ['burrower', 0.1, 1], ['moth', 0.2, 1], ['cavetroll', 0.3, 1], ['crystalgolem', 0.5, 1]], mid: ['gloomweaver', 1.1], boss: ['deepwyrm', 0.6], wx: 880, wy: 590 },
+  { name: 'Tidewrath Lagoon', biome: 'coast', page: 1, tier: 14, desc: 'The lagoon boils. Two war-fleets land at once, and something enormous circles below.', waves: 22, gold: 780,
+    paths: [[[-40, 300], [200, 280], [340, 180], [560, 170], [700, 300], [640, 450], [760, 560], [860, 650], [880, 760]],
+            [[1320, 120], [1100, 140], [900, 220], [700, 300], [640, 450], [760, 560], [860, 650], [880, 760]]],
+    ponds: [{ x: 400, y: 420, rx: 150, ry: 90 }, { x: 1130, y: 560, rx: 190, ry: 110 }], roster: [['pirate', 0, 1], ['crab', 0, 1], ['eel', 0.1, 2], ['tidecaller', 0.1, 1], ['gull', 0.2, 1], ['brute', 0.3, 1]], mid: ['saltbeard', 1.4], boss: ['leviathan', 0.8], wx: 1060, wy: 450 },
+  { name: 'Crystal Heart', biome: 'cave', page: 1, tier: 15, desc: 'The glowing heart of the Deepdark. Crystal golems shatter into shards, and the Gloomweaver spins in the shadows.', waves: 22, gold: 820,
+    paths: [[[-40, 620], [260, 620], [420, 540], [480, 380], [400, 220], [560, 120], [780, 140], [900, 260], [860, 420], [980, 540], [1320, 560]],
+            [[1320, 120], [1100, 160], [900, 260], [860, 420], [980, 540], [1320, 560]]],
+    ponds: [{ x: 660, y: 330, rx: 110, ry: 70 }, { x: 170, y: 330, rx: 110, ry: 60 }], roster: [['kobold', 0, 1], ['crystalgolem', 0, 1], ['shard', 0, 1], ['moth', 0.1, 1], ['burrower', 0.1, 1], ['spider', 0.2, 1], ['cavetroll', 0.2, 1], ['wraith', 0.3, 1]], mid: ['gloomweaver', 1.4], boss: ['deepwyrm', 0.85], wx: 900, wy: 270 },
+  { name: 'Maw of the Deep', biome: 'cave', page: 1, tier: 17, desc: 'A sea cave where the ocean meets the Deepdark. Three tunnels, every foe of the isles, and the Leviathan itself.', waves: 26, gold: 900,
+    paths: [[[-40, 200], [220, 200], [360, 320], [560, 330], [640, 460], [640, 760]],
+            [[1320, 200], [1060, 200], [920, 320], [720, 330], [640, 460], [640, 760]],
+            [[640, -40], [640, 120], [740, 220], [640, 330], [640, 460], [640, 760]]],
+    ponds: [{ x: 210, y: 530, rx: 170, ry: 100 }, { x: 1070, y: 530, rx: 170, ry: 100 }], roster: [['kobold', 0, 1], ['pirate', 0, 1], ['crab', 0, 1], ['eel', 0.1, 1], ['moth', 0.1, 1], ['tidecaller', 0.2, 1], ['burrower', 0.2, 1], ['crystalgolem', 0.3, 1], ['cavetroll', 0.3, 1], ['gull', 0.3, 1]], mid: ['deepwyrm', 0.9], boss: ['leviathan', 1.4], wx: 640, wy: 200 },
 ];
 
 // hp, speed (px/s), armor, magic resist, melee dmg vs soldiers, attack time
@@ -392,6 +445,22 @@ const ENEMIES = {
   lich: { name: 'Lich Lord', hp: 5500, spd: 22, arm: 0.1, mr: 0.7, dmg: [50, 80], atk: 1.4, gold: 280, lives: 10, size: 1.9, boss: true, summon: 'skel', sumN: 4, ward: true, look: { kind: 'hum', skin: '#cfd8dc', shirt: '#1a237e', pants: '#0d1245', hat: 'crown', weapon: 'staff', glow: '#00e5ff', bones: true, cape: '#311b92' }, info: 'Mid-boss. Raises the dead and shields them.' },
   pyraxis: { name: 'Pyraxis the Ashen', hp: 16000, spd: 18, arm: 0.5, mr: 0.4, dmg: [100, 150], atk: 1.8, gold: 700, lives: 20, size: 2.8, boss: true, stomp: true, disable: true, look: { kind: 'drake', c: '#bf360c', d: '#3e2723', belly: '#ffab40' }, info: 'An ancient dragon. Scorches towers and stomps soldiers.' },
   hollowking: { name: 'The Hollow King', hp: 40000, spd: 17, arm: 0.4, mr: 0.5, dmg: [120, 180], atk: 1.6, gold: 1500, lives: 20, size: 2.8, boss: true, summon: 'shade', blink: true, ward: true, disable: true, look: { kind: 'hum', skin: '#263238', shirt: '#0d0d0d', pants: '#000000', hat: 'crown', weapon: 'sword', glow: '#00e5ff', metal: true, cape: '#1a237e' }, info: 'The last foe. Blinks, shields, summons shades and freezes towers.' },
+  // isles and deepdark
+  pirate: { name: 'Bilge Pirate', hp: 170, spd: 46, arm: 0.2, mr: 0, dmg: [6, 10], atk: 1, gold: 12, lives: 1, size: 1, look: { kind: 'hum', skin: '#e0a878', shirt: '#1565c0', pants: '#3e2723', hat: 'hood', weapon: 'sword' }, info: 'Brawlers from the wrecks.' },
+  crab: { name: 'Shellback Crab', hp: 260, spd: 34, arm: 0.65, mr: 0, dmg: [6, 10], atk: 1.1, gold: 16, lives: 1, size: 1.05, look: { kind: 'beetle', c: '#e53935', d: '#7f0000' }, info: 'Thick shell. Bring magic.' },
+  tidecaller: { name: 'Tide Caller', hp: 210, spd: 40, arm: 0, mr: 0.5, dmg: [4, 7], atk: 1.2, gold: 18, lives: 1, size: 1, heals: true, look: { kind: 'hum', skin: '#4fc3f7', shirt: '#00838f', pants: '#006064', hat: 'crown', weapon: 'spear', glow: '#80deea' }, info: 'Merfolk mystic. Heals allies and resists magic.' },
+  gull: { name: 'Storm Gull', hp: 70, spd: 88, arm: 0, mr: 0, gold: 9, lives: 1, size: 0.85, fly: true, look: { kind: 'bat', c: '#eceff1', d: '#607d8b' }, info: 'Very fast flyer.' },
+  eel: { name: 'Shock Eel', hp: 300, spd: 50, arm: 0.1, mr: 0.3, dmg: [7, 12], atk: 1, gold: 20, lives: 1, size: 1.05, burrow: true, look: { kind: 'serpent', c: '#283593', d: '#1a237e', belly: '#ffee58' }, info: 'Dives underwater where towers cannot reach it.' },
+  kobold: { name: 'Tunnel Kobold', hp: 50, spd: 72, arm: 0, mr: 0, dmg: [2, 4], atk: 0.9, gold: 4, lives: 1, size: 0.65, look: { kind: 'hum', skin: '#ff8a65', shirt: '#6d4c41', pants: '#4e342e', hat: 'ears', weapon: 'spear' }, info: 'Swarms out of every crack.' },
+  moth: { name: 'Glowmoth', hp: 110, spd: 58, arm: 0, mr: 0.4, gold: 11, lives: 1, size: 0.9, fly: true, look: { kind: 'wasp', c: '#b2ff59', d: '#33691e' }, info: 'Glowing flyer. Shrugs off some magic.' },
+  crystalgolem: { name: 'Crystal Golem', hp: 1100, spd: 26, arm: 0.3, mr: 0.7, dmg: [30, 45], atk: 1.7, gold: 60, lives: 2, size: 1.5, split: 'shard', look: { kind: 'golem', c: '#5c6bc0', d: '#283593', glow: '#80deea' }, info: 'Turns aside magic. Shatters into shards.' },
+  shard: { name: 'Crystal Shard', hp: 90, spd: 60, arm: 0, mr: 0.6, dmg: [3, 6], atk: 1, gold: 4, lives: 1, size: 0.7, look: { kind: 'golem', c: '#7986cb', d: '#3949ab', glow: '#b2ebf2' }, info: 'A splinter of living crystal.' },
+  burrower: { name: 'Rock Burrower', hp: 340, spd: 42, arm: 0.5, mr: 0, dmg: [8, 12], atk: 1.2, gold: 22, lives: 1, size: 1.05, burrow: true, look: { kind: 'beetle', c: '#8d6e63', d: '#4e342e' }, info: 'Armored digger. Tunnels out of reach.' },
+  cavetroll: { name: 'Cave Troll', hp: 900, spd: 30, arm: 0.3, mr: 0.1, dmg: [25, 40], atk: 1.5, gold: 50, lives: 2, size: 1.5, regen: 14, look: { kind: 'hum', skin: '#78909c', shirt: '#455a64', pants: '#37474f', hat: 'none', weapon: 'club', belly: true, tusks: true }, info: 'Regenerates health. Costs 2 lives.' },
+  saltbeard: { name: 'Captain Saltbeard', hp: 4200, spd: 26, arm: 0.4, mr: 0.2, dmg: [50, 80], atk: 1.3, gold: 220, lives: 10, size: 2.0, boss: true, haste: true, summon: 'pirate', sumN: 3, look: { kind: 'hum', skin: '#e0a878', shirt: '#b71c1c', pants: '#212121', hat: 'helmet', weapon: 'sword', belly: true, cape: '#212121' }, info: 'Calls his crew ashore and drums them faster.' },
+  gloomweaver: { name: 'The Gloomweaver', hp: 4500, spd: 26, arm: 0.3, mr: 0.4, dmg: [45, 70], atk: 1.4, gold: 240, lives: 10, size: 2.2, boss: true, summon: 'spiderling', sumN: 4, blink: true, look: { kind: 'spider', c: '#311b92', d: '#1a0f3c', eye: '#18ffff' }, info: 'Spins through the dark, hatching spiderlings.' },
+  deepwyrm: { name: 'The Deep Wyrm', hp: 11000, spd: 18, arm: 0.5, mr: 0.3, dmg: [90, 130], atk: 1.8, gold: 500, lives: 20, size: 2.6, boss: true, stomp: true, burrow: true, look: { kind: 'drake', c: '#4527a0', d: '#1a0f3c', belly: '#b388ff' }, info: 'It tunnels through stone and shakes the caverns.' },
+  leviathan: { name: 'The Leviathan', hp: 12000, spd: 18, arm: 0.4, mr: 0.4, dmg: [90, 130], atk: 1.8, gold: 600, lives: 20, size: 2.8, boss: true, burrow: true, stomp: true, disable: true, look: { kind: 'serpent', c: '#00695c', d: '#003d33', belly: '#80cbc4', heads: 3 }, info: 'Ancient terror of the deep. Dives, crushes soldiers and drowns your towers.' },
 };
 for (const k in ENEMIES) { const e = ENEMIES[k]; e.id = k; e.threat = e.hp * (1 + e.arm * 0.9 + e.mr * 0.6) * Math.sqrt(e.spd / 45) / 30; if (!e.boss) e.gold = Math.max(e.gold, Math.round(e.threat * BAL.g)); e.abl = ['heals', 'summon', 'stomp', 'haste', 'ward', 'blink', 'burrow', 'disable'].filter(a => e[a]); }
 
@@ -477,12 +546,27 @@ const ULTS = {
   frost: { name: 'Deep Winter', cd: 45, desc: 'Freezes every foe near Vela for 3s; bosses are slowed.' },
 };
 const HERO_PERKS = [
-  { id: 'vig', name: 'Vigor', cost: 2, desc: '+20% health' },
-  { id: 'mig', name: 'Might', cost: 3, desc: '+20% damage' },
-  { id: 'ret', name: 'Swift Return', cost: 3, desc: 'Respawns in 11s instead of 18s' },
-  { id: 'vet', name: 'Veteran', cost: 5, desc: 'Starts every battle at level 3' },
-  { id: 'ult', name: 'Mastered Power', cost: 6, desc: 'Active power: 30% faster recharge, 50% stronger' },
+  { id: 'vig', name: 'Vigor', cost: [2, 4, 6], desc: r => `+${15 * r}% health` },
+  { id: 'mig', name: 'Might', cost: [3, 5, 7], desc: r => `+${15 * r}% damage` },
+  { id: 'arm', name: 'Iron Skin', cost: [3, 6], desc: r => `+${10 * r}% armor` },
+  { id: 'reg', name: 'Regeneration', cost: [2, 4], desc: r => `Heals ${50 * r}% faster out of combat` },
+  { id: 'spd', name: 'Fleet Foot', cost: [2, 4], desc: r => `Moves ${15 * r}% faster` },
+  { id: 'ret', name: 'Swift Return', cost: [3, 5], desc: r => `Respawns in ${18 - 4 * r}s instead of 18s` },
+  { id: 'xp', name: 'Quick Study', cost: [3, 5], desc: r => `Earns ${25 * r}% more experience in battle` },
+  { id: 'vet', name: 'Veteran', cost: [5, 8], desc: r => `Starts every battle at level ${r >= 2 ? 5 : 3}` },
+  { id: 'ult', name: 'Mastered Power', cost: [4, 6, 9], desc: r => `Special power recharges ${15 * r}% faster and is ${25 * r}% stronger` },
+  { id: 'bash', hero: 'knight', name: 'Crushing Bash', cost: [4, 7], desc: r => `Shield Bash hits ${40 * r}% harder, reaches further and stuns ${0.5 * r}s longer` },
+  { id: 'aura', hero: 'knight', name: 'Inspiring Presence', cost: [4, 7], desc: r => `Soldiers near Sir Aldric deal ${20 * r}% more damage` },
+  { id: 'twin', hero: 'ranger', name: 'Twin Shot', cost: [4, 7], desc: r => `${25 * r}% chance to fire a second arrow` },
+  { id: 'eagle', hero: 'ranger', name: 'Eagle Eye', cost: [4, 7], desc: r => `+${12 * r}% attack range` },
+  { id: 'ignite', hero: 'mage', name: 'Ignite', cost: [4, 7], desc: r => `Bolts set foes on fire (${8 * r} damage a second)` },
+  { id: 'bang', hero: 'mage', name: 'Bigger Bang', cost: [4, 7], desc: r => `Fireball is ${25 * r}% wider and ${20 * r}% stronger` },
+  { id: 'thorns', hero: 'stone', name: 'Thorned Hide', cost: [4, 7], desc: r => `Melee attackers take ${20 * r}% of their own damage back` },
+  { id: 'quake', hero: 'stone', name: 'Aftershock', cost: [4, 7], desc: r => `Earthquake is wider and comes ${2 * r}s sooner` },
+  { id: 'shatter', hero: 'frost', name: 'Shatter', cost: [4, 7], desc: r => `Frozen foes take ${15 * r}% more damage from everything` },
+  { id: 'deep', hero: 'frost', name: 'Deep Freeze', cost: [4, 7], desc: r => `Ice Lance is wider and freezes ${(0.6 * r).toFixed(1)}s longer` },
 ];
+const perksFor = k => HERO_PERKS.filter(p => !p.hero || p.hero === k);
 // challenge modes, one per level (cycled), each worth +1 star
 const CHALLENGES = [
   { id: 'iron', name: 'Iron Gate', desc: 'Only 3 lives.' },
@@ -499,7 +583,9 @@ const ACHS = [
   { id: 'perfect', name: 'Untouchable', desc: 'Win a level without losing a single life.' },
   { id: 'vet', name: 'Hardened', desc: 'Win a level on Veteran.' },
   { id: 'half', name: 'Halfway There', desc: 'Clear 11 levels.' },
-  { id: 'all', name: 'Realm Defender', desc: 'Clear all 22 levels.' },
+  { id: 'all', name: 'Realm Defender', desc: 'Clear every level.' },
+  { id: 'isles', name: 'Into the Deep', desc: 'Reach the Sunken Isles.' },
+  { id: 'maw', name: 'Leviathan Slayer', desc: 'Win Maw of the Deep.' },
   { id: 'stars50', name: 'Star Collector', desc: 'Earn 50 stars.' },
   { id: 'boss', name: 'Giant Slayer', desc: 'Defeat a boss.' },
   { id: 'boss25', name: 'Boss Hunter', desc: 'Defeat 25 bosses.' },
@@ -592,7 +678,7 @@ const DIFF = { casual: { name: 'Casual', hp: 0.75, lives: 25 }, normal: { name: 
 
 function genWaves(L) {
   const lv = LEVELS[L], r = rng(1000 + L * 77), waves = [], n = lv.waves;
-  const lm = 1 + Math.min(L, 9) * BAL.lv + Math.max(0, L - 9) * BAL.lv2, span = 6 + L * BAL.sp;
+  const T = lv.tier != null ? lv.tier : L, lm = 1 + Math.min(T, 9) * BAL.lv + Math.max(0, T - 9) * BAL.lv2, span = 6 + T * BAL.sp;
   const mid = lv.mid ? Math.round(n / 2) - 1 : -1;
   for (let w = 0; w < n; w++) {
     const f = n > 1 ? w / (n - 1) : 1, last = w === n - 1 && lv.boss;
@@ -783,7 +869,7 @@ function drawDecor(c, k, x, y, s, B, r) {
     }
     case 'crystal': {
       shadow(c, x + 3, y + 2, 14 * s, 5 * s);
-      const col = r() < 0.5 ? '#ff7043' : '#7e57c2';
+      const col = B.crystal ? B.crystal[Math.floor(r() * B.crystal.length)] : r() < 0.5 ? '#ff7043' : '#7e57c2';
       poly(c, [x - 8 * s, y, x - 10 * s, y - 20 * s, x - 3 * s, y - 34 * s, x + 4 * s, y - 20 * s, x + 2 * s, y], '#2b2024', OL, 2);
       poly(c, [x + 2 * s, y, x + 6 * s, y - 24 * s, x + 12 * s, y - 14 * s, x + 10 * s, y], '#3a2d30', OL, 2);
       poly(c, [x - 6 * s, y - 6 * s, x - 3 * s, y - 28 * s, x, y - 8 * s], col);
@@ -805,6 +891,15 @@ function drawDecor(c, k, x, y, s, B, r) {
       if (B === BIOMES.snow) poly(c, [x - 12 * s, y - 9 * s, x - 2 * s, y - 16 * s, x + 9 * s, y - 11 * s, x - 2 * s, y - 10 * s], '#fff');
       break;
     }
+    case 'stalagmite': {
+      const h = (34 + r() * 26) * s; poly(c, [x - 11 * s, y, x - 2 * s, y - h, x + 3 * s, y - h * 0.9, x + 11 * s, y], B.rock, OL, 2); poly(c, [x + 2 * s, y - h * 0.9, x + 3 * s, y - h * 0.9, x + 11 * s, y, x + 4 * s, y], B.rockd);
+      poly(c, [x + 8 * s, y, x + 13 * s, y - h * 0.45, x + 18 * s, y], B.rockd, OL, 1.6); break;
+    }
+    case 'coral': {
+      const cols = ['#ff7f7f', '#ff8a65', '#f48fb1', '#ffb74d'], col = cols[Math.floor(r() * 4)]; c.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { const a = -1.9 + i * 0.4, l = (12 + r() * 9) * s; c.strokeStyle = OL; c.lineWidth = 7 * s; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke(); c.strokeStyle = col; c.lineWidth = 4.5 * s; c.stroke(); }
+      ell(c, x, y, 10 * s, 4 * s, B.rock, OL, 1.6); break;
+    }
     case 'bush': {
       const col = tc[Math.floor(r() * 3)];
       shadow(c, x + 2, y + 2, 16 * s, 5 * s);
@@ -814,7 +909,7 @@ function drawDecor(c, k, x, y, s, B, r) {
   }
 }
 
-const TALL = { round: 1, pine: 1, snowpine: 1, cactus: 1, palm: 1, willow: 1, deadtree: 1, crystal: 1, pillar: 1 };
+const TALL = { stalagmite: 1, round: 1, pine: 1, snowpine: 1, cactus: 1, palm: 1, willow: 1, deadtree: 1, crystal: 1, pillar: 1 };
 const SWAY = { round: 1, pine: 1, snowpine: 1, palm: 1, willow: 1 };
 const SPRITES = {};
 function decoSprite(k, biome, v) {
@@ -1370,18 +1465,18 @@ function newGame(L, diff, gm = 'camp') {
     gold: lv.gold + (M('s1') ? 60 : 0), lives: DIFF[diff].lives, maxLives: DIFF[diff].lives, waves: genWaves(L), wave: 0,
     spawnQ: [], spawnClock: 0, nextT: null, time: 0, speed: 1, paused: false, sel: null, pend: null, mode: null,
     spells: Object.fromEntries(SPELL_ORDER.filter(spellUnlocked).map(k => [k, { cd: 0, max: SPELLS[k].cd * (M('s5') ? 0.75 : 1) }])), zoom: 1, pan: { x: 0, z: 0 },
-    over: null, eid: 1, decals: [], selHero: false, kills: 0, shake: 0, gm, emul: 1, casts: 0, leaked: 0,
+    over: null, eid: 1, decals: [], selHero: false, kills: 0, shake: 0, gm, emul: 1, casts: 0, leaked: 0, T: lv.tier != null ? lv.tier : L,
   };
   // hero
   const hk = SAVE.hero, HD = HEROES[hk];
   const mid = posAt(paths[0], paths[0].len * 0.55);
   const hp = nearestPathPoint(paths, mid.x, mid.y);
-  const hu = SAVE.hup[hk] || {}, hm = 1 + (hu.vig ? 0.2 : 0), dm = 1 + (hu.mig ? 0.2 : 0);
-  G.hero = mkUnit({ x: hp.x, y: hp.y, hp: HD.hp * hm, dmg: [HD.dmg[0] * dm, HD.dmg[1] * dm], arm: HD.arm, atk: HD.atk, look: HERO_LOOK[hk], hero: hk, range: HD.range, R: 70, spd: HD.spd });
-  G.hero.lvl = 1; G.hero.xp = 0; G.hero.abT = 4; G.hero.regen = HD.regen; G.hero.base = { hp: HD.hp * hm, dmg: [HD.dmg[0] * dm, HD.dmg[1] * dm] };
-  G.hero.ultT = 6; G.hero.ultMax = ULTS[hk].cd * (hu.ult ? 0.7 : 1);
+  const pr = id => HPR({ hero: hk }, id), hm = 1 + 0.15 * pr('vig'), dm = 1 + 0.15 * pr('mig');
+  G.hero = mkUnit({ x: hp.x, y: hp.y, hp: HD.hp * hm, dmg: [HD.dmg[0] * dm, HD.dmg[1] * dm], arm: Math.min(0.85, HD.arm + 0.1 * pr('arm')), atk: HD.atk, look: HERO_LOOK[hk], hero: hk, range: HD.range * (1 + 0.12 * pr('eagle')), R: 70, spd: HD.spd * (1 + 0.15 * pr('spd')) });
+  G.hero.lvl = 1; G.hero.xp = 0; G.hero.abT = 4; G.hero.regen = HD.regen * (1 + 0.5 * pr('reg')); G.hero.base = { hp: HD.hp * hm, dmg: [HD.dmg[0] * dm, HD.dmg[1] * dm] };
+  G.hero.ultT = 6; G.hero.ultMax = ULTS[hk].cd * (1 - 0.15 * pr('ult')); G.hero.xpm = 1 + 0.25 * pr('xp');
   G.units.push(G.hero);
-  if (hu.vet) { G.hero.xp = XPT[2]; heroXP(0); heroXP(0); }
+  if (pr('vet')) { const lv = pr('vet') >= 2 ? 5 : 3; G.hero.xp = XPT[lv - 1]; for (let i = 1; i < lv; i++) heroXP(0); }
   if (typeof afterNewGame === 'function') afterNewGame();
 }
 function mkUnit(o) {
@@ -1615,7 +1710,7 @@ function updateGarrison(T, dt) {
 // ---------- enemies ----------
 function spawnEnemy(type, pi, d = 0, lane, hpm = 1, tag, em) {
   const def = ENEMIES[type], path = G.paths[pi];
-  const mul = DIFF[G.diff].hp * (def.boss ? hpm : 1 + Math.min(G.L, 9) * 0.05 + Math.max(0, G.L - 9) * 0.02) * (em != null ? em : G.emul || 1);
+  const mul = DIFF[G.diff].hp * (def.boss ? hpm : 1 + Math.min(G.T, 9) * 0.05 + Math.max(0, G.T - 9) * 0.02) * (em != null ? em : G.emul || 1);
   const e = { id: G.eid++, def, type, path, pi, d, lane: lane != null ? lane : (Math.random() - 0.5) * (def.fly ? 40 : 26), hp: def.hp * mul, maxhp: def.hp * mul, x: 0, y: 0, dir: 1, ph: Math.random() * 6, atkT: 0, atkAnim: 0,
     blocker: null, slowT: 0, slowF: 1, stunT: 0, freezeT: 0, burnT: 0, burnD: 0, poisonT: 0, poisonD: 0, shredT: 0, shredA: 0, abT: 3 + Math.random() * 3, dead: false, ab: {}, gold: def.boss ? Math.round(def.gold * Math.max(1, hpm)) : def.gold, shield: 0, hasteT: 0, under: 0 };
   for (const a of def.abl) e.ab[a] = a === 'disable' ? 6 + Math.random() * 3 : 2 + Math.random() * 3;
@@ -1632,6 +1727,7 @@ function hurt(e, amt, type, src) {
   if (e.dead) return 0;
   if (type === 'phys') amt *= 1 - clamp(e.def.arm - (e.shredT > 0 ? e.shredA : 0), 0, 1);
   else if (type === 'magic') amt *= 1 - e.def.mr * (M('a3') ? 0.75 : 1);
+  if (e.freezeT > 0 && G.hero && G.hero.hero === 'frost' && HPR(G.hero, 'shatter')) amt *= 1 + 0.15 * HPR(G.hero, 'shatter');
   if (e.shield > 0) { const a = Math.min(e.shield, amt); e.shield -= a; amt -= a; }
   e.hp -= amt; e.hitT = 0.08; if (src) e.killer = src;
   if (src && src.hero) heroXP(amt);
@@ -1693,25 +1789,26 @@ const ABIL = {
   summon(e, d) { if (e.d <= 60 || e.under > 0) return 1; const n = d.sumN || 2; for (let i = 0; i < n; i++) { const s = spawnEnemy(d.summon, e.pi, Math.max(0, e.d + 20 + i * 14)); G.fx.push({ k: 'summon', x: s.x, y: s.y, t: 0, T: 0.6 }); } return d.boss ? 10 : 7; },
   stomp(e) { if (e.under > 0) return 1; G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 100, t: 0, T: 0.5, col: '#a1887f' }); G.shake = 6; for (const u of G.units) if (!u.dead && dist(u, e) < 100) u.stunT = 2; sfx('cannon'); return 8; },
   haste(e, d) { const r = d.boss ? 140 : 100; let any = false; for (const o of enemiesNear(e.x, e.y, r)) if (o !== e || d.boss) { o.hasteT = 3.5; any = true; } if (!any) return 1; G.fx.push({ k: 'ring', x: e.x, y: e.y, r, t: 0, T: 0.6, col: '#ff9800' }); e.atkAnim = 1; return d.boss ? 7 : 6; },
-  ward(e, d) { const r = d.boss ? 130 : 95, amt = (d.boss ? 160 : 60) * DIFF[G.diff].hp * (1 + G.L * 0.04); let any = false; for (const o of enemiesNear(e.x, e.y, r)) if (o.shield < amt * 0.5 && !(o.def.boss && o !== e)) { o.shield = amt; any = true; } if (!any) return 1; G.fx.push({ k: 'ring', x: e.x, y: e.y, r, t: 0, T: 0.6, col: '#40c4ff' }); return d.boss ? 9 : 7; },
+  ward(e, d) { const r = d.boss ? 130 : 95, amt = (d.boss ? 160 : 60) * DIFF[G.diff].hp * (1 + G.T * 0.04); let any = false; for (const o of enemiesNear(e.x, e.y, r)) if (o.shield < amt * 0.5 && !(o.def.boss && o !== e)) { o.shield = amt; any = true; } if (!any) return 1; G.fx.push({ k: 'ring', x: e.x, y: e.y, r, t: 0, T: 0.6, col: '#40c4ff' }); return d.boss ? 9 : 7; },
   blink(e, d) { if (e.d < 40 || e.d > e.path.len - 120) return 1; G.fx.push({ k: 'summon', x: e.x, y: e.y, t: 0, T: 0.5, col: '#7e57c2' }); if (e.blocker) { e.blocker.target = null; e.blocker = null; } e.d += d.boss ? 110 : 80; const p = posAt(e.path, e.d, e.lane); e.x = p.x; e.y = p.y; G.fx.push({ k: 'summon', x: e.x, y: e.y, t: 0, T: 0.5, col: '#7e57c2' }); return d.boss ? 9 : 5 + Math.random() * 2; },
   burrow(e, d) { if (e.d < 30) return 1; if (e.blocker) { e.blocker.target = null; e.blocker = null; } e.under = d.boss ? 3 : 2.2; G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 30 * d.size, t: 0, T: 0.4, col: '#a1887f' }); return d.boss ? 9 : 6.5; },
   disable(e, d) { let best = null, bd = 230; for (const T of G.towers) { const k = Math.hypot(T.x - e.x, T.y - e.y); if (k < bd && !(T.stunT > 0)) { bd = k; best = T; } } if (!best) return 2; best.stunT = 4; G.fx.push({ k: 'ring', x: best.x, y: best.y, r: 50, t: 0, T: 0.6, col: d.look.c === '#bf360c' ? '#ff6d00' : '#80d8ff' }); floatText(best.x, best.y - 70, d.look.c === '#bf360c' ? 'Scorched!' : 'Frozen!', '#80d8ff', 1.4, 18); e.atkAnim = 1; return d.boss ? 10 : 12; },
 };
 function hitUnit(u, dmg, src) {
   if (u.dead) return;
+  if (u.hero === 'stone' && src && src.def && !src.dead && HPR(u, 'thorns')) hurt(src, dmg * 0.2 * HPR(u, 'thorns'), 'true', u);
   u.hp -= dmg * (1 - (u.arm || 0));
   if (u.hp <= 0) {
     u.dead = true; releaseUnit(u); G.fx.push({ k: 'poof', x: u.x, y: u.y - 10, t: 0, T: 0.5, s: 0.8 });
     if (u.militia) G.units = G.units.filter(x => x !== u);
-    else if (u.hero) { u.respawnT = (SAVE.hup[u.hero] || {}).ret ? 11 : 18; floatText(u.x, u.y - 40, u === G.hero ? HEROES[u.hero].name + ' has fallen!' : '', '#ff8a80', 1.5, 18); }
+    else if (u.hero) { u.respawnT = 18 - 4 * HPR(u, 'ret'); floatText(u.x, u.y - 40, u === G.hero ? HEROES[u.hero].name + ' has fallen!' : '', '#ff8a80', 1.5, 18); }
     else u.respawnT = u.tower.s.respawn;
   }
 }
 
 // ---------- soldiers & hero ----------
 function heroXP(a) {
-  const h = G.hero; if (!h || h.lvl >= 10) return; h.xp += a;
+  const h = G.hero; if (!h || h.lvl >= 10) return; h.xp += a * (h.xpm || 1);
   if (h.xp >= XPT[h.lvl]) { h.lvl++; const m = 1 + 0.12 * (h.lvl - 1); h.maxhp = h.base.hp * m; h.hp = h.maxhp; h.dmg = [h.base.dmg[0] * m, h.base.dmg[1] * m]; floatText(h.x, h.y - 50, 'Level ' + h.lvl + '!', '#ffeb3b', 1.4, 18); G.fx.push({ k: 'heal', x: h.x, y: h.y - 20, t: 0, T: 0.9, col: '#ffeb3b' }); sfx('level'); }
 }
 function updateUnit(u, dt) {
@@ -1741,7 +1838,8 @@ function updateUnit(u, dt) {
         if (u.atkT <= 0) {
           u.atkT = u.atk; u.atkAnim = 1;
           const HDx = HEROES[u.hero], mage = !!HDx.magic;
-          G.projs.push({ kind: mage ? 'bolt' : 'arrow', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: best, spd: mage ? 360 : 520, col: HDx.bolt || '#ffab00', hit: e => { hurt(e, rnd(u.dmg), mage ? 'magic' : 'phys', u); if (HDx.chill && !e.dead) slow(e, 0.6, 1.5); } });
+          G.projs.push({ kind: mage ? 'bolt' : 'arrow', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: best, spd: mage ? 360 : 520, col: HDx.bolt || '#ffab00', hit: e => { hurt(e, rnd(u.dmg), mage ? 'magic' : 'phys', u); if (HDx.chill && !e.dead) slow(e, 0.6, 1.5); if (u.hero === 'mage' && HPR(u, 'ignite') && !e.dead) burn(e, 8 * HPR(u, 'ignite') * (1 + 0.12 * (u.lvl - 1)), 3, null); } });
+          if (u.hero === 'ranger' && Math.random() < 0.25 * HPR(u, 'twin')) { const o = G.enemies.find(o => o !== best && !o.dead && !(o.under > 0) && Math.hypot(o.x - u.x, o.y - u.y) < u.range) || best; G.projs.push({ kind: 'arrow', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: o, spd: 520, hit: e => hurt(e, rnd(u.dmg), 'phys', u) }); }
           sfx(mage ? 'magic' : 'arrow');
         }
         moveToward(u, u.home.x, u.home.y, dt); return;
@@ -1768,7 +1866,7 @@ function updateUnit(u, dt) {
       u.dir = t.x > u.x ? 1 : -1; u.atkT -= dt;
       if (u.atkT <= 0) {
         u.atkT = u.atk; u.atkAnim = 1;
-        const dealt = hurt(t, rnd(u.dmg) * (u.blessT > G.time ? 1.5 : 1), 'phys', u.hero ? u : T);
+        const dealt = hurt(t, rnd(u.dmg) * (u.blessT > G.time ? 1.5 : 1) * auraMul(u), 'phys', u.hero ? u : T);
         if (T && T.br === 'berserk' && T.ab[1]) u.hp = Math.min(u.maxhp, u.hp + dealt * (0.05 + 0.1 * T.ab[1]));
         if (T && T.br === 'paladin' && T.ab[1] && Math.random() < (T.ab[1] === 3 ? 0.3 : 0.2)) { G.fx.push({ k: 'ring', x: t.x, y: t.y, r: 50, t: 0, T: 0.35, col: '#ffd54f' }); for (const e of enemiesNear(t.x, t.y, 50, false)) hurt(e, 20 + 20 * T.ab[1], 'magic', T); }
         if (HQ()) G.fx.push({ k: 'spark', x: t.x + rand(-4, 4), y: t.y - 14 * t.def.size, t: 0, T: 0.22, col: '#fff8e1' });
@@ -1785,27 +1883,29 @@ function moveToward(u, x, y, dt) {
   const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d < 0.5) return;
   const st = Math.min(d, u.spd * dt); u.x += dx / d * st; u.y += dy / d * st; u.ph += st * 0.2; if (Math.abs(dx) > 1) u.dir = dx > 0 ? 1 : -1;
 }
+const HPR = (u, id) => +(((SAVE.hup || {})[u.hero] || {})[id] || 0);
+function auraMul(u) { const h = G.hero; if (!h || u === h || h.dead || h.hero !== 'knight' || !HPR(h, 'aura')) return 1; return Math.hypot(u.x - h.x, u.y - h.y) < 130 ? 1 + 0.2 * HPR(h, 'aura') : 1; }
 function heroAbility(u) {
   if (u.abT > 0) return;
   const m = 1 + 0.12 * (u.lvl - 1);
   if (u.hero === 'knight') {
-    const near = enemiesNear(u.x, u.y, 65, false); if (!near.length) return;
-    u.abT = 9; G.fx.push({ k: 'ring', x: u.x, y: u.y, r: 70, t: 0, T: 0.4, col: '#90caf9' }); for (const e of near) { hurt(e, 30 * m, 'phys', u); if (!e.def.boss) e.stunT = 1.5; } sfx('cannon');
+    const b = HPR(u, 'bash'), near = enemiesNear(u.x, u.y, 65 + 10 * b, false); if (!near.length) return;
+    u.abT = 9; G.fx.push({ k: 'ring', x: u.x, y: u.y, r: 70 + 10 * b, t: 0, T: 0.4, col: '#90caf9' }); for (const e of near) { hurt(e, 30 * m * (1 + 0.4 * b), 'phys', u); if (!e.def.boss) e.stunT = 1.5 + 0.5 * b; } sfx('cannon');
   } else if (u.hero === 'ranger') {
     const near = enemiesNear(u.x, u.y, u.range); if (!near.length) return;
     u.abT = 10; for (let i = 0; i < 10; i++) { const e = near[i % near.length]; setTimeout0(i * 0.06, () => { if (!e.dead) G.projs.push({ kind: 'arrow', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: e, spd: 560, hit: en => hurt(en, 14 * m, 'phys', u) }); }); } sfx('volley');
   } else if (u.hero === 'stone') {
-    const near = enemiesNear(u.x, u.y, 80, false); if (!near.length) return;
-    u.abT = 10; G.shake = 6; G.fx.push({ k: 'ring', x: u.x, y: u.y, r: 85, t: 0, T: 0.5, col: '#bcaaa4' }); G.fx.push({ k: 'roots', x: u.x, y: u.y, t: 0, T: 0.6, r: 70 });
+    const q = HPR(u, 'quake'), rq = 80 + 20 * q, near = enemiesNear(u.x, u.y, rq, false); if (!near.length) return;
+    u.abT = 10 - 2 * q; G.shake = 6; G.fx.push({ k: 'ring', x: u.x, y: u.y, r: rq + 5, t: 0, T: 0.5, col: '#bcaaa4' }); G.fx.push({ k: 'roots', x: u.x, y: u.y, t: 0, T: 0.6, r: rq - 10 });
     for (const e of near) { hurt(e, 26 * m, 'phys', u); if (!e.def.boss) e.stunT = Math.max(e.stunT, 1.2); } sfx('cannon');
   } else if (u.hero === 'frost') {
     const near = enemiesNear(u.x, u.y, u.range); if (!near.length) return;
     u.abT = 9; const e = near.sort((a, b) => b.hp - a.hp)[0];
-    G.projs.push({ kind: 'bolt', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: e, spd: 420, col: '#80d8ff', hit: en => { G.fx.push({ k: 'ring', x: en.x, y: en.y, r: 60, t: 0, T: 0.5, col: '#b3e5fc' }); for (const o of enemiesNear(en.x, en.y, 60)) { hurt(o, 45 * m, 'magic', u); if (!o.dead) { if (o.def.boss) slow(o, 0.5, 2); else o.freezeT = Math.max(o.freezeT, 1.6); } } sfx('freeze'); } });
+    G.projs.push({ kind: 'bolt', x: u.x, y: u.y, h: 26, h0: 26, sx: u.x, sy: u.y, tgt: e, spd: 420, col: '#80d8ff', hit: en => { const dp = HPR(u, 'deep'), rr = 60 + 15 * dp; G.fx.push({ k: 'ring', x: en.x, y: en.y, r: rr, t: 0, T: 0.5, col: '#b3e5fc' }); for (const o of enemiesNear(en.x, en.y, rr)) { hurt(o, 45 * m, 'magic', u); if (!o.dead) { if (o.def.boss) slow(o, 0.5, 2); else o.freezeT = Math.max(o.freezeT, 1.6 + 0.6 * dp); } } sfx('freeze'); } });
   } else {
     const near = enemiesNear(u.x, u.y, u.range); if (!near.length) return;
     u.abT = 9; const e = near[0], p = predict(e, 0.7);
-    G.projs.push({ kind: 'meteor', x: u.x, y: u.y, sx: u.x, sy: u.y, tx: p.x, ty: p.y, t: 0, T: 0.7, arc: 60, small: true, hit: (x, y) => { fxExplosion(x, y, 70, '#ff6d00'); for (const en of enemiesNear(x, y, 70)) hurt(en, 70 * m, 'magic', u); } });
+    G.projs.push({ kind: 'meteor', x: u.x, y: u.y, sx: u.x, sy: u.y, tx: p.x, ty: p.y, t: 0, T: 0.7, arc: 60, small: true, hit: (x, y) => { const bg = HPR(u, 'bang'), rr = 70 * (1 + 0.25 * bg); fxExplosion(x, y, rr, '#ff6d00'); for (const en of enemiesNear(x, y, rr)) hurt(en, 70 * m * (1 + 0.2 * bg), 'magic', u); } });
     sfx('fire');
   }
 }
@@ -1818,7 +1918,7 @@ function castSpell(k, x, y) {
   ({ meteor: castMeteor, reinforce: castReinforce, arrows: castArrows, frost: castFrost, thunder: castThunder, sanctuary: castSanctuary })[k](x, y);
 }
 function castArrows(x, y) {
-  const n = M('p2') ? 45 : 30, dur = M('p2') ? 3.6 : 2.4, r = 95, dmg = 10 + G.L * 2.5;
+  const n = M('p2') ? 45 : 30, dur = M('p2') ? 3.6 : 2.4, r = 95, dmg = 10 + G.T * 2.5;
   G.fx.push({ k: 'ring', x, y, r, t: 0, T: 0.6, col: '#ffe082' });
   for (let i = 0; i < n; i++) setTimeout0(i * dur / n, () => {
     const near = enemiesNear(x, y, r); let e;
@@ -1832,11 +1932,11 @@ function castArrows(x, y) {
 function castFrost(x, y) {
   const r = M('p3') ? 145 : 110, dur = M('p3') ? 5 : 3;
   G.fx.push({ k: 'blizzard', x, y, t: 0, T: 1.2, r }); G.fx.push({ k: 'ring', x, y, r, t: 0, T: 0.6, col: '#b3e5fc' }); G.fx.push({ k: 'ring', x, y, r: r * 0.6, t: 0, T: 0.45, col: '#ffffff' });
-  for (const e of enemiesNear(x, y, r)) { hurt(e, 40 + G.L * 8, 'magic'); if (e.dead) continue; if (e.def.boss) slow(e, 0.5, dur); else e.freezeT = Math.max(e.freezeT, dur); }
+  for (const e of enemiesNear(x, y, r)) { hurt(e, 40 + G.T * 8, 'magic'); if (e.dead) continue; if (e.def.boss) slow(e, 0.5, dur); else e.freezeT = Math.max(e.freezeT, dur); }
   sfx('freeze'); G.spells.frost.cd = G.spells.frost.max;
 }
 function castThunder() {
-  const n = M('p4') ? 8 : 5, dmg = 150 + G.L * 25;
+  const n = M('p4') ? 8 : 5, dmg = 150 + G.T * 25;
   const tg = G.enemies.filter(e => !e.dead && !(e.under > 0)).sort((a, b) => b.hp - a.hp);
   if (!tg.length) { floatText(W / 2, 160, 'No foes to strike', '#ff8a80', 1.2, 18, true); return; }
   for (let i = 0; i < n; i++) setTimeout0(i * 0.18, () => {
@@ -1861,14 +1961,14 @@ function castMeteor(x, y) {
     const tx = x + (i ? rand(-55, 55) : 0), ty = y + (i ? rand(-35, 35) : 0);
     setTimeout0(i * 0.22, () => G.projs.push({ kind: 'meteor', x: tx, y: ty, sx: tx, sy: ty, tx, ty, t: 0, T: 0.75, arc: 0, hit: (bx, by) => {
       fxExplosion(bx, by, 75, '#ff6d00'); G.fx.push({ k: 'fire', x: bx, y: by, t: 0, T: fm > 1 ? 6 : 3, r: 40, tick: 0 }); G.shake = 8;
-      for (const e of enemiesNear(bx, by, 65, false)) hurt(e, (60 + G.L * 12 + rand(0, 60)) * fm, 'true');
+      for (const e of enemiesNear(bx, by, 65, false)) hurt(e, (60 + G.T * 12 + rand(0, 60)) * fm, 'true');
       sfx('cannon');
     } }));
   }
   G.spells.meteor.cd = G.spells.meteor.max;
 }
 function castReinforce(x, y) {
-  const kn = M('p7'), m = (M('s3') ? 1.6 : 1) * (kn ? 1.4 : 1), hp = (60 + G.L * 14) * m, d = [(2 + G.L * 0.6) * m, (5 + G.L) * m], n = M('p1') ? 3 : 2;
+  const kn = M('p7'), m = (M('s3') ? 1.6 : 1) * (kn ? 1.4 : 1), hp = (60 + G.T * 14) * m, d = [(2 + G.T * 0.6) * m, (5 + G.T) * m], n = M('p1') ? 3 : 2;
   for (let i = 0; i < n; i++) {
     const ox = (i - (n - 1) / 2) * 22, oy = n > 2 && i === 1 ? -10 : 0;
     const u = mkUnit({ x: x + ox, y: y + oy, hp, dmg: d, arm: kn ? 0.45 : 0.1, atk: 1, look: kn ? SOLDIER_LOOK.base[2] : SOLDIER_LOOK.militia, militia: true, R: 70 });
@@ -2161,9 +2261,11 @@ function addDeco(kind, x, y, z, s, B, r, biome) {
     case 'deadtree': { addI('cone', 0, x, y + 2.2 * s, z, 0.38 * s, 4.4 * s, 0.38 * s, B.trunk);
       for (const b of [[0.6, 2.6, 0, 0.9], [-0.6, 3.1, 0.2, -0.8], [0.3, 3.6, -0.4, 0.6]]) addI('cone', 0, x + b[0] * s, y + b[1] * s, z + b[2] * s, 0.16 * s, 2.0 * s, 0.16 * s, B.trunk, 0, 0, -b[3]); break; }
     case 'mushroom': { const c = r() < 0.5 ? '#e53935' : '#8e6bd6'; addI('cyl', 0, x, y + 0.5 * s, z, 0.25 * s, 1.0 * s, 0.25 * s, '#f3e5c8'); addI('dome', 0, x, y + 0.95 * s, z, 0.9 * s, 0.6 * s, 0.9 * s, c); addI('sph', 0, x + 0.3 * s, y + 1.4 * s, z + 0.4 * s, 0.13 * s, 0.13 * s, 0.13 * s, '#ffffff'); addI('sph', 0, x - 0.35 * s, y + 1.35 * s, z + 0.2 * s, 0.11 * s, 0.11 * s, 0.11 * s, '#ffffff'); break; }
-    case 'crystal': { addI('dode', 0, x, y + 0.3 * s, z, 1.0 * s, 0.55 * s, 0.9 * s, '#2b2024', r(), r(), r()); const c = r() < 0.5 ? '#ff7043' : '#9575cd';
+    case 'crystal': { addI('dode', 0, x, y + 0.3 * s, z, 1.0 * s, 0.55 * s, 0.9 * s, '#2b2024', r(), r(), r()); const c = B.crystal ? B.crystal[Math.floor(r() * B.crystal.length)] : r() < 0.5 ? '#ff7043' : '#9575cd';
       for (let i = 0; i < 3; i++) addI('oct', 0, x + (i - 1) * 0.45 * s, y + (1.2 + (i === 1) * 0.5) * s, z + (r() - 0.5) * 0.4 * s, 0.35 * s, (1.4 + (i === 1)) * s, 0.35 * s, c, 0, 0, (i - 1) * 0.3); break; }
     case 'pillar': { const h = (2.6 + r() * 2.2) * s; addI('box', 0, x, y + 0.25 * s, z, 2.0 * s, 0.5 * s, 2.0 * s, B.rockd, 0, ry); addI('cyl', 0, x, y + 0.5 * s + h / 2, z, 0.75 * s, h, 0.75 * s, B.rock); if (r() < 0.6) addI('box', 0, x, y + 0.6 * s + h, z, 1.8 * s, 0.4 * s, 1.8 * s, B.rock, 0, ry); break; }
+    case 'stalagmite': { const h = (2.4 + r() * 2.6) * s, c = r() < 0.5 ? B.rock : B.rockd; addI('cone', 0, x, y + h / 2, z, 0.9 * s, h, 0.9 * s, c, (r() - 0.5) * 0.15, ry); addI('cone', 0, x + 0.9 * s, y + h * 0.28, z + 0.3 * s, 0.5 * s, h * 0.55, 0.5 * s, shade(c, 0.08), 0, ry, 0.15); if (r() < 0.35) addI('oct', 0, x - 0.7 * s, y + 0.5 * s, z + 0.4 * s, 0.25 * s, 0.9 * s, 0.25 * s, B.crystal[Math.floor(r() * 2)], 0, 0, 0.4); break; }
+    case 'coral': { const cols = ['#ff7f7f', '#ff8a65', '#f48fb1', '#ffb74d', '#ba68c8'], c = cols[Math.floor(r() * cols.length)]; addI('dode', 0, x, y + 0.2 * s, z, 0.9 * s, 0.4 * s, 0.8 * s, B.rock, r(), r(), r()); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + ry, l = (0.9 + r() * 0.9) * s; addI('cyl', 0, x + Math.cos(a) * 0.35 * s, y + 0.4 * s + l / 2, z + Math.sin(a) * 0.35 * s, 0.17 * s, l, 0.17 * s, c, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); addI('sph', 0, x + Math.cos(a) * (0.35 * s + l * 0.24), y + 0.4 * s + l * 0.95, z + Math.sin(a) * (0.35 * s + l * 0.24), 0.22 * s, 0.22 * s, 0.22 * s, c); } break; }
     case 'bush': { const c = tc(); for (const b of [[-0.6, 0.6, 0, 0.75], [0.6, 0.6, 0.1, 0.75], [0, 0.95, -0.1, 0.85]]) addI('sph', 1, x + b[0] * s, y + b[1] * s, z + b[2] * s, b[3] * s, b[3] * s * 0.85, b[3] * s, c); break; }
     default: { const sc = (0.9 + r() * 0.9) * s; addI('dode', 0, x, y + 0.25 * sc, z, 1.2 * sc, 0.75 * sc, 1.0 * sc, B.rock, r() * 0.4, ry, r() * 0.3); if (biome === 'snow') addI('dode', 0, x, y + 0.6 * sc, z, 0.9 * sc, 0.35 * sc, 0.75 * sc, '#ffffff', 0, ry); }
   }
@@ -2177,6 +2279,8 @@ const LIGHT3 = {
   swamp: { sky: '#9fb39a', fog: '#a9bba0', sun: '#f1f5c8', si: 0.7, hs: '#d8e6c4', hg: '#4a5a32', hi: 0.6 },
   snow: { sky: '#cfe9ff', fog: '#e3f2ff', sun: '#ffffff', si: 0.8, hs: '#eef7ff', hg: '#8aa3b8', hi: 0.65 },
   volcano: { sky: '#3a1712', fog: '#4a1f16', sun: '#ffb27a', si: 0.75, hs: '#ff9a6a', hg: '#3a1c14', hi: 0.55 },
+  cave: { sky: '#0e0b14', fog: '#191324', sun: '#a8c0ff', si: 0.6, hs: '#9a8fc4', hg: '#2a2030', hi: 0.55 },
+  coast: { sky: '#8fd6f5', fog: '#b8e6f5', sun: '#fff1d8', si: 0.78, hs: '#dff4ff', hg: '#9a8460', hi: 0.55 },
   ruins: { sky: '#8f9bb8', fog: '#a2abc2', sun: '#ffe8c8', si: 0.8, hs: '#d6dcf0', hg: '#55603f', hi: 0.6 },
 };
 function build3D() {
@@ -2185,8 +2289,8 @@ function build3D() {
   GL.shadows = HQ(); GL.outline = HQ(); GL.res = GQ() === 'high' ? 1 : GQ() === 'med' ? 0.9 : 0.75; resizeGL();
   if (GL.scene) GL.scene.traverse(o => { if (o.geometry && !Object.values(_gc).includes(o.geometry)) o.geometry.dispose(); if (o.material && !Object.values(_mc).includes(o.material)) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.map && ![GL.glowT, GL.smokeT, GL.flameT, GL.scorchT].includes(m.map)) m.map.dispose(); m.dispose(); }); } });
   const sc = GL.scene = new THREE.Scene(); GL.ents = new Map(); GL.tp = [];
-  sc.background = new THREE.Color(LT.sky); RIM_U.value.set(lv.biome === 'volcano' ? '#ff7a30' : lv.biome === 'snow' ? '#9fc8ff' : '#fff2c0').multiplyScalar(lv.biome === 'volcano' ? 0.45 : 0.28);
-  GL.bloomTh = { snow: 0.93, desert: 0.9, meadow: 0.86, ruins: 0.84, forest: 0.84, swamp: 0.82, volcano: 0.72 }[lv.biome]; setupPost(); sc.fog = new THREE.Fog(LT.fog, 190, 330);
+  sc.background = new THREE.Color(LT.sky); RIM_U.value.set(lv.biome === 'volcano' ? '#ff7a30' : lv.biome === 'snow' || lv.biome === 'cave' ? '#9fc8ff' : '#fff2c0').multiplyScalar(lv.biome === 'volcano' ? 0.45 : 0.28);
+  GL.bloomTh = { snow: 0.93, desert: 0.9, meadow: 0.86, ruins: 0.84, forest: 0.84, swamp: 0.82, volcano: 0.72, cave: 0.68, coast: 0.95 }[lv.biome]; setupPost(); sc.fog = new THREE.Fog(LT.fog, 190, 330);
   GL.renderer.shadowMap.enabled = GL.shadows;
   const hemi = new THREE.HemisphereLight(LT.hs, LT.hg, LT.hi * 0.8); sc.add(hemi);
   const sun = GL.sun = new THREE.DirectionalLight(LT.sun, LT.si * 0.85); sun.position.set(-45, 80, 30); sun.target.position.set(0, 0, 0); sc.add(sun, sun.target);
@@ -2206,9 +2310,11 @@ function build3D() {
     if (lv.biome === 'volcano') { if (!GL.lavaT) { GL.lavaT = texCanvas(256, (c, n) => { c.fillStyle = '#ff7a10'; c.fillRect(0, 0, n, n); const r = rng(9); for (let i = 0; i < 70; i++) { const x = r() * n, y = r() * n, rr = 6 + r() * 22; for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { const g = c.createRadialGradient(x + ox, y + oy, 1, x + ox, y + oy, rr); g.addColorStop(0, 'rgba(255,240,140,0.9)'); g.addColorStop(1, 'rgba(255,200,60,0)'); c.fillStyle = g; c.fillRect(x + ox - rr, y + oy - rr, rr * 2, rr * 2); } } c.fillStyle = 'rgba(70,20,8,0.85)'; for (let i = 0; i < 40; i++) { const x = r() * n, y = r() * n; for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { c.beginPath(); c.ellipse(x + ox, y + oy, 5 + r() * 14, 3 + r() * 8, r() * 3, 0, 7); c.fill(); } } }); GL.lavaT.wrapS = GL.lavaT.wrapT = THREE.RepeatWrapping; }
       const m = new THREE.Mesh(GDisc(), new THREE.MeshBasicMaterial({ color: '#ffffff', map: GL.lavaT })); m.scale.set(p.rx * U3, 1, p.ry * U3); m.position.set(X3(p.x), 0.05, Z3(p.y + 2)); sc.add(m); const g = flatGlow('#ffb74d', p.rx * U3 * 1.6, 0.6); g.position.set(X3(p.x), 0.12, Z3(p.y)); sc.add(g); const gs = glow('#ff6d00', p.rx * U3 * 2.6, sc, X3(p.x), 3, Z3(p.y), 0.35); GL.water.push({ lava: true, m, g, gs, p }); }
     else if (lv.biome === 'snow') { const m = new THREE.Mesh(GDisc(), new THREE.MeshPhongMaterial({ color: '#a9d6f0', shininess: 120, specular: 0xffffff })); m.scale.set(p.rx * U3, 1, p.ry * U3); m.position.set(X3(p.x), 0.05, Z3(p.y + 2)); m.receiveShadow = true; sc.add(m); }
-    else { const m = new THREE.Mesh(GDisc(), new THREE.MeshPhongMaterial({ color: B.water, shininess: 110, specular: 0xffffff, transparent: true, opacity: 0.82 })); m.scale.set(p.rx * U3, 1, p.ry * U3); m.position.set(X3(p.x), 0.06, Z3(p.y + 2)); m.receiveShadow = true; sc.add(m);
+    else { if (lv.biome === 'coast') { const f = new THREE.Mesh(GDisc(), new THREE.MeshBasicMaterial({ color: '#e8fbff', transparent: true, opacity: 0.55, depthWrite: false })); f.scale.set(p.rx * U3 * 1.08, 1, p.ry * U3 * 1.1); f.position.set(X3(p.x), 0.04, Z3(p.y + 2)); sc.add(f); }
+      if (lv.biome === 'cave') { const g = flatGlow('#4dd0e1', p.rx * U3 * 1.5, 0.35); g.position.set(X3(p.x), 0.12, Z3(p.y)); sc.add(g); }
+      const m = new THREE.Mesh(GDisc(), new THREE.MeshPhongMaterial({ color: B.water, shininess: 110, specular: 0xffffff, transparent: true, opacity: 0.82 })); m.scale.set(p.rx * U3, 1, p.ry * U3); m.position.set(X3(p.x), 0.06, Z3(p.y + 2)); m.receiveShadow = true; sc.add(m);
       const rings = []; for (let i = 0; i < 3; i++) { const rg = new THREE.Mesh(GRing(0.86, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.3, depthWrite: false })); rg.position.set(X3(p.x + Math.sin(i * 5) * p.rx * 0.3), 0.09, Z3(p.y + Math.cos(i * 3) * p.ry * 0.3)); sc.add(rg); rings.push(rg); }
-      for (let i = 0; i < 5; i++) { const a = i * 1.3; const pad = new THREE.Mesh(GCyl(0.7, 0.7, 0.05, 12), tm('#4caf50')); pad.position.set(X3(p.x + Math.cos(a) * p.rx * 0.6), 0.1, Z3(p.y + Math.sin(a) * p.ry * 0.55)); if (i < 3) sc.add(pad); }
+      if (lv.biome !== 'coast' && lv.biome !== 'cave') for (let i = 0; i < 5; i++) { const a = i * 1.3; const pad = new THREE.Mesh(GCyl(0.7, 0.7, 0.05, 12), tm('#4caf50')); pad.position.set(X3(p.x + Math.cos(a) * p.rx * 0.6), 0.1, Z3(p.y + Math.sin(a) * p.ry * 0.55)); if (i < 3) sc.add(pad); }
       GL.water.push({ m, rings, p }); }
   }
   // spots
@@ -2238,8 +2344,8 @@ function build3D() {
     const k = r() < 0.85 ? B.kinds.filter(q => q !== 'bones' && q !== 'mushroom')[Math.floor(r() * B.kinds.filter(q => q !== 'bones' && q !== 'mushroom').length)] : 'rock';
     decos.push({ x, y, k: k || 'rock', s: 0.95 + r() * 0.6 });
   }
-  if (HQ() && lv.biome !== 'snow') {
-    const gc = lv.biome === 'volcano' ? ['#5d4037', '#4e342e', '#6d4c41'] : lv.biome === 'desert' ? ['#c0a060', '#b5945a', '#a8a060'] : [shade(B.gd, -0.05), B.gd, shade(B.gl, 0.05), B.gl];
+  if (HQ() && lv.biome !== 'snow' && lv.biome !== 'cave') {
+    const gc = lv.biome === 'volcano' ? ['#5d4037', '#4e342e', '#6d4c41'] : lv.biome === 'desert' ? ['#c0a060', '#b5945a', '#a8a060'] : lv.biome === 'coast' ? ['#b5b870', '#a8ad62', '#c6c482'] : [shade(B.gd, -0.05), B.gd, shade(B.gl, 0.05), B.gl];
     for (let i = 0, n = 0; i < 9000 && n < 2600; i++) {
       const x = -60 + r() * (W + 120), y = -40 + r() * (H + 60);
       if (distToPaths(G.paths, x, y) < 42 || inPond(lv.ponds, x, y, 10) || G.spots.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 40 * 40)) continue;
@@ -2250,16 +2356,17 @@ function build3D() {
   }
   for (const d of decos) addDeco(d.k === 'bones' ? 'rock' : d.k, X3(d.x), GL.hAt(d.x, d.y) - 0.1, Z3(d.y), d.s, B, r, lv.biome);
   buildInstances(sc);
+  if (lv.biome === 'cave') { let k = 0; for (const d of decos) { if ((d.k === 'crystal' || d.k === 'mushroom') && k < 14) { k++; glow(d.k === 'mushroom' ? '#69f0ae' : B.crystal[k % 2], 5, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.55); } } }
   if (lv.biome === 'volcano') for (let i = 0; i < 10; i++) { const d = decos[Math.floor(r() * decos.length)]; if (d.k === 'crystal') glow('#ff7043', 4, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.5); }
   // cloud shadows over the battlefield
-  if (HQ()) {
+  if (HQ() && lv.biome !== 'cave') {
     const ct = texCanvas(256, (c, n) => { for (let i = 0; i < 9; i++) { const x = Math.random() * n, y = Math.random() * n, rr = 30 + Math.random() * 40; for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { const g = c.createRadialGradient(x + ox, y + oy, 2, x + ox, y + oy, rr); g.addColorStop(0, 'rgba(0,10,30,0.2)'); g.addColorStop(1, 'rgba(0,10,30,0)'); c.fillStyle = g; c.fillRect(x + ox - rr, y + oy - rr, rr * 2, rr * 2); } } });
     ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(1.2, 0.8);
     const cm = new THREE.Mesh(new THREE.PlaneGeometry(150, 95).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, color: lv.biome === 'volcano' ? '#3a0a00' : '#000000' }));
     cm.position.set(0, 0.2, 0); cm.renderOrder = 1; sc.add(cm); GL.clouds = ct;
   } else GL.clouds = null;
   // ambient particles
-  const ap = { snow: [260, '#ffffff', 0.55, false], volcano: [160, '#ffab40', 0.5, true], forest: [70, '#e6ff8c', 0.7, true], swamp: [90, '#c5ff8a', 0.7, true], ruins: [60, '#fff8e1', 0.5, true], desert: [120, '#fff1cf', 0.35, false], meadow: [70, '#c5e1a5', 0.45, false] }[lv.biome];
+  const ap = { snow: [260, '#ffffff', 0.55, false], volcano: [160, '#ffab40', 0.5, true], forest: [70, '#e6ff8c', 0.7, true], swamp: [90, '#c5ff8a', 0.7, true], ruins: [60, '#fff8e1', 0.5, true], desert: [120, '#fff1cf', 0.35, false], meadow: [70, '#c5e1a5', 0.45, false], cave: [110, '#80deea', 0.45, true], coast: [80, '#ffffff', 0.35, false] }[lv.biome];
   const n = HQ() ? ap[0] : Math.floor(ap[0] / 3), pa = new Float32Array(n * 3), vel = [];
   for (let i = 0; i < n; i++) { pa[i * 3] = rand(-75, 75); pa[i * 3 + 1] = rand(0.5, 16); pa[i * 3 + 2] = rand(-45, 45); vel.push([rand(-1, 1), rand(-1, 1), rand(-1, 1), rand(0, 6)]); }
   const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(pa, 3));
@@ -2741,6 +2848,7 @@ function fit() {
   // bigger touch controls on small screens
   TS = COARSE ? clamp(0.92 / SC, 1, 1.6) : 1;
   cv.width = Math.round(W * SC * DPR); cv.height = Math.round(H * SC * DPR);
+  document.body.classList.toggle('big', TS > 1.05);
   resizeGL(); fitCards();
 }
 function fitCards() {
@@ -3065,7 +3173,7 @@ function newAmb(b, init) {
   else { p.vx = rand(14, 30); p.vy = rand(8, 20); p.leaf = true; p.x = init ? rand(0, W) : -10; p.y = init ? rand(0, H) : rand(-10, H * 0.6); }
   return p;
 }
-const GRADE = { meadow: ['rgba(255,238,190,0.42)', 'rgba(30,60,120,0.38)'], forest: ['rgba(230,255,200,0.36)', 'rgba(10,40,40,0.48)'], desert: ['rgba(255,225,160,0.48)', 'rgba(140,60,20,0.36)'], swamp: ['rgba(225,245,170,0.32)', 'rgba(20,40,35,0.55)'], snow: ['rgba(235,248,255,0.42)', 'rgba(40,70,140,0.42)'], volcano: ['rgba(255,170,90,0.45)', 'rgba(60,0,25,0.55)'], ruins: ['rgba(245,228,200,0.36)', 'rgba(30,30,80,0.46)'] };
+const GRADE = { meadow: ['rgba(255,238,190,0.42)', 'rgba(30,60,120,0.38)'], forest: ['rgba(230,255,200,0.36)', 'rgba(10,40,40,0.48)'], desert: ['rgba(255,225,160,0.48)', 'rgba(140,60,20,0.36)'], swamp: ['rgba(225,245,170,0.32)', 'rgba(20,40,35,0.55)'], snow: ['rgba(235,248,255,0.42)', 'rgba(40,70,140,0.42)'], volcano: ['rgba(255,170,90,0.45)', 'rgba(60,0,25,0.55)'], ruins: ['rgba(245,228,200,0.36)', 'rgba(30,30,80,0.46)'], cave: ['rgba(170,220,255,0.3)', 'rgba(20,5,40,0.6)'], coast: ['rgba(255,245,210,0.42)', 'rgba(10,70,120,0.36)'] };
 function drawGrade(c) { const gr = GRADE[G.biome]; const g = c.createLinearGradient(0, 0, W * 0.8, H * 1.2); g.addColorStop(0, gr[0]); g.addColorStop(1, gr[1]); c.save(); c.globalCompositeOperation = 'soft-light'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore(); }
 function drawAtmos(c, dt, t) {
   for (const cl of G.clouds) {
@@ -3107,9 +3215,11 @@ function drawWater(c, t) {
 }
 
 // ---------- world map ----------
-let WMAP = null, TITLEBG = null;
-const REGION_COL = { meadow: '#8cc152', forest: '#4f8a36', desert: '#e6c27c', swamp: '#768f48', snow: '#eef4f8', volcano: '#5b4038', ruins: '#7d8a62' };
+let WMAP = null, TITLEBG = null, WPAGE = 0; const WMAPS = {};
+const onPage = L => (L.page || 0) === WPAGE;
+const REGION_COL = { meadow: '#8cc152', forest: '#4f8a36', desert: '#e6c27c', swamp: '#768f48', snow: '#eef4f8', volcano: '#5b4038', ruins: '#7d8a62', cave: '#4a4058', coast: '#efdca6' };
 function renderWorldBG() {
+  if (WPAGE === 1) return renderIslesBG();
   const S = 2, cvs = document.createElement('canvas'); cvs.width = W * S; cvs.height = H * S; const c = cvs.getContext('2d'); c.scale(S, S);
   const r = rng(42);
   c.fillStyle = '#5d9fbf'; c.fillRect(0, 0, W, H);
@@ -3118,22 +3228,48 @@ function renderWorldBG() {
   const land = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283; const rr = 1 + Math.sin(a * 3 + 1) * 0.08 + Math.sin(a * 7) * 0.05 + (r() - 0.5) * 0.05; land.push(W / 2 + Math.cos(a) * 590 * rr, H / 2 + 20 + Math.sin(a) * 330 * rr); }
   poly(c, land.map((v, i) => i % 2 ? v + 10 : v + 6), 'rgba(0,0,0,0.25)'); poly(c, land, '#d9c48f', OL, 4);
   c.save(); poly(c, land, null); c.clip();
-  for (const L of LEVELS) { const col = REGION_COL[L.biome]; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.5; ell(c, L.wx + (r() - 0.5) * 220, L.wy + (r() - 0.5) * 160, 60 + r() * 60, 40 + r() * 40, col); } }
+  const PL = LEVELS.filter(L => !L.page);
+  for (const L of PL) { const col = REGION_COL[L.biome]; for (let i = 0; i < 14; i++) { c.globalAlpha = 0.5; ell(c, L.wx + (r() - 0.5) * 220, L.wy + (r() - 0.5) * 160, 60 + r() * 60, 40 + r() * 40, col); } }
   c.globalAlpha = 1;
-  for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H; let best = LEVELS[0], bd = 1e9; for (const L of LEVELS) { const d = (L.wx - x) ** 2 + (L.wy - y) ** 2; if (d < bd) { bd = d; best = L; } } const B = BIOMES[best.biome]; const k = B.kinds[Math.floor(r() * B.kinds.length)]; drawDecor(c, k === 'bones' ? 'cactus' : k, x, y, 0.55, B, r); }
+  for (let i = 0; i < 160; i++) { const x = r() * W, y = r() * H; let best = PL[0], bd = 1e9; for (const L of PL) { const d = (L.wx - x) ** 2 + (L.wy - y) ** 2; if (d < bd) { bd = d; best = L; } } const B = BIOMES[best.biome]; const k = B.kinds[Math.floor(r() * B.kinds.length)]; drawDecor(c, k === 'bones' ? 'cactus' : k, x, y, 0.55, B, r); }
   c.restore();
   // road
-  c.setLineDash([10, 8]); c.strokeStyle = '#6d4c41'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); LEVELS.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
+  c.setLineDash([10, 8]); c.strokeStyle = '#6d4c41'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); PL.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
   // compass
   c.save(); c.translate(1180, 630); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
   return cvs;
 }
-function levelUnlocked(i) { return i === 0 || (SAVE.stars[i - 1] || 0) > 0; }
-function worldNodeAt(x, y) { let best = -1, bd = 34 * Math.min(TS, 1.5); LEVELS.forEach((L, i) => { const d = Math.hypot(L.wx - x, L.wy - y - 10); if (d < bd && levelUnlocked(i)) { bd = d; best = i; } }); return best; }
+function renderIslesBG() {
+  const S = 2, cvs = document.createElement('canvas'); cvs.width = W * S; cvs.height = H * S; const c = cvs.getContext('2d'); c.scale(S, S);
+  const r = rng(77), PL = LEVELS.filter(L => L.page === 1);
+  const sea = c.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, '#1f6f8f'); sea.addColorStop(1, '#2d9cc0'); c.fillStyle = sea; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 110; i++) { c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 2; const x = r() * W, y = r() * H; c.beginPath(); c.arc(x, y, 8, 3.6, 5.8); c.stroke(); }
+  // the Deepdark: a dark mountain over the cave levels
+  const caves = PL.filter(L => L.biome === 'cave'), blob = (cx, cy, rx, ry, n, seed) => { const q = rng(seed), pts = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = 1 + (q() - 0.5) * 0.25; pts.push(cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k); } return pts; };
+  const isl = [];
+  for (const L of PL) isl.push({ L, pts: blob(L.wx, L.wy + 6, L.biome === 'cave' ? 150 : 125, L.biome === 'cave' ? 105 : 88, 26, L.wx * 7 + L.wy) });
+  for (const q of isl) poly(c, q.pts.map((v, i) => v + (i % 2 ? 10 : 6)), 'rgba(0,0,0,0.25)');
+  for (const q of isl) { const sh = q.pts.map((v, i) => i % 2 ? q.L.wy + 6 + (v - q.L.wy - 6) * 1.12 : q.L.wx + (v - q.L.wx) * 1.12); poly(c, sh, 'rgba(180,240,255,0.45)'); }
+  for (const q of isl) poly(c, q.pts, q.L.biome === 'cave' ? '#4a4058' : '#efdca6', OL, 4);
+  for (const q of isl) { c.save(); poly(c, q.pts, null); c.clip(); const B = BIOMES[q.L.biome];
+    if (q.L.biome === 'cave') { for (let i = 0; i < 5; i++) { const x = q.L.wx - 110 + i * 55 + (r() - 0.5) * 20, y = q.L.wy - 30 + (r() - 0.5) * 30, h = 60 + r() * 40; poly(c, [x - 45, y + 40, x, y - h, x + 45, y + 40], '#5d5470', OL, 3); poly(c, [x, y - h, x + 45, y + 40, x + 8, y + 40], '#3d354a'); }
+      ell(c, q.L.wx, q.L.wy + 26, 34, 22, '#120d18', OL, 3); for (let i = 0; i < 10; i++) drawDecor(c, r() < 0.5 ? 'crystal' : 'stalagmite', q.L.wx + (r() - 0.5) * 240, q.L.wy + 30 + r() * 60, 0.55, B, r); }
+    else { c.globalAlpha = 0.5; ell(c, q.L.wx, q.L.wy - 20, 90, 50, '#7cc061'); c.globalAlpha = 1; for (let i = 0; i < 9; i++) drawDecor(c, B.kinds[Math.floor(r() * B.kinds.length)], q.L.wx + (r() - 0.5) * 220, q.L.wy - 50 + r() * 110, 0.55, B, r); }
+    c.restore(); }
+  // sea route
+  c.setLineDash([10, 9]); c.strokeStyle = '#fff6d8'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); PL.forEach((L, i) => i ? c.lineTo(L.wx, L.wy) : c.moveTo(L.wx, L.wy)); c.stroke(); c.setLineDash([]);
+  // a little ship
+  c.save(); c.translate(1228, 610); poly(c, [-34, 0, 34, 0, 24, 16, -24, 16], '#6d4c41', OL, 3); c.strokeStyle = OL; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -50); c.stroke(); poly(c, [2, -48, 30, -20, 2, -14], '#fff8e1', OL, 2); c.restore();
+  c.save(); c.translate(56, 130); circ(c, 0, 0, 36, '#e9d6a8', OL, 3); poly(c, [0, -32, 7, 0, 0, 32, -7, 0], '#c62828', OL, 2); poly(c, [-32, 0, 0, 6, 32, 0, 0, -6], '#5d4037', OL, 2); c.restore();
+  return cvs;
+}
+function levelUnlocked(i) { const L = LEVELS[i]; if (L && L.unlockAfter != null) return (SAVE.stars[L.unlockAfter] || 0) > 0; return i === 0 || (SAVE.stars[i - 1] || 0) > 0; }
+function worldNodeAt(x, y) { let best = -1, bd = 34 * Math.min(TS, 1.5); LEVELS.forEach((L, i) => { const d = Math.hypot(L.wx - x, L.wy - y - 10); if (d < bd && onPage(L) && levelUnlocked(i)) { bd = d; best = i; } }); return best; }
 function renderWorld(c, t) {
-  if (!WMAP) WMAP = renderWorldBG();
-  c.drawImage(WMAP, 0, 0, W, H);
+  if (!WMAPS[WPAGE]) WMAPS[WPAGE] = renderWorldBG();
+  c.drawImage(WMAPS[WPAGE], 0, 0, W, H);
   LEVELS.forEach((L, i) => {
+    if (!onPage(L)) return;
     const un = levelUnlocked(i), st = SAVE.stars[i] || 0, hov = Math.hypot(mouse.x - L.wx, mouse.y - L.wy) < 34 && un;
     const next = un && !st;
     const bob = next ? Math.sin(t * 4) * 4 : 0;
@@ -3420,6 +3556,7 @@ const cleared = () => Object.keys(SAVE.stars).filter(k => SAVE.stars[k] > 0).len
   if (done) { for (const k in HEROES) if (done >= HEROES[k].unlock) SAVE.renown[k] = (SAVE.renown[k] || 0) + done; SAVE.tut = 1; SAVE.stat.wins = done; }
   SAVE.v2 = 1; persist();
 })();
+(function migrate3() { if (SAVE.v3) return; for (const k in SAVE.renown) SAVE.renown[k] *= 2; for (const k in SAVE.hup) for (const p in SAVE.hup[k]) SAVE.hup[k][p] = +SAVE.hup[k][p] || 0; SAVE.v3 = 1; persist(); })();
 
 // ---------- spell aiming circle ----------
 function drawSpellAim(c) {
@@ -3449,7 +3586,7 @@ function heroUlt() {
   const h = G.hero, U = ULTS[h.hero];
   if (h.dead) { floatText(W / 2, 160, HEROES[h.hero].name + ' is down', '#ff8a80', 1, 16, true); return; }
   if (h.ultT > 0) { floatText(W / 2, 160, U.name + ' recharging: ' + Math.ceil(h.ultT) + 's', '#ff8a80', 1, 16, true); return; }
-  const m = (1 + 0.12 * (h.lvl - 1)) * ((SAVE.hup[h.hero] || {}).ult ? 1.5 : 1);
+  const m = (1 + 0.12 * (h.lvl - 1)) * (1 + 0.25 * HPR(h, 'ult'));
   const foes = r => enemiesNear(h.x, h.y, r);
   if (h.hero === 'knight') {
     let n = 0; for (const u of G.units) if (!u.dead && Math.hypot(u.x - h.x, u.y - h.y) < 170) { u.hp = Math.min(u.maxhp, u.hp + u.maxhp * 0.6 * Math.min(m, 1.5)); u.blessT = G.time + 8 * Math.min(m, 1.5); n++; G.fx.push({ k: 'heal', x: u.x, y: u.y - 20, t: 0, T: 0.8, col: '#ffd54f' }); }
@@ -3515,11 +3652,14 @@ function showFoe(type) {
   $('foeTag').textContent = d.boss ? 'New boss!' : 'New foe!';
   foePortrait($('foeCv'), type); show('foe');
 }
-let bestSel = null;
+let bestSel = null, bestPage = 0, achPage = 0, howPage = 0, upgCat = 0, upgPend = null;
+const isBig = () => document.body.classList.contains('big');
 function firstLevelOf(k) { const i = LEVELS.findIndex(L => L.roster.some(r => r[0] === k) || (L.mid && L.mid[0] === k) || (L.boss && L.boss[0] === k)); return i; }
 function renderBest() {
-  const keys = Object.keys(ENEMIES), n = keys.filter(k => SAVE.seen[k]).length;
-  $('bestCount').textContent = `${n} of ${keys.length} foes discovered. Tap one to read about it.`;
+  const all = Object.keys(ENEMIES), n = all.filter(k => SAVE.seen[k]).length, big = isBig(), per = 24, pages = Math.ceil(all.length / per); bestPage = clamp(bestPage, 0, pages - 1);
+  const keys = big ? all.slice(bestPage * per, bestPage * per + per) : all;
+  $('bestPager').hidden = !big; $('bestPg').textContent = `Page ${bestPage + 1} of ${pages}`;
+  $('bestCount').textContent = `${n} of ${all.length} foes discovered. Tap one to read about it.`;
   $('bestGrid').innerHTML = keys.map(k => `<button class="bcell ${bestSel === k ? 'on' : ''}" data-foe="${k}" aria-label="${SAVE.seen[k] ? ENEMIES[k].name : 'Unknown foe'}"><canvas width="96" height="96" data-fc="${k}"></canvas></button>`).join('');
   for (const el of document.querySelectorAll('[data-fc]')) foePortrait(el, el.dataset.fc, !SAVE.seen[el.dataset.fc]);
   const k = bestSel, info = $('bestInfo');
@@ -3540,8 +3680,8 @@ function toast(title, sub) {
 }
 function checkAch() {
   const st = SAVE.stat, cl = cleared(), nChal = Object.keys(SAVE.chal).filter(k => SAVE.chal[k]).length, best = Math.max(0, ...Object.values(SAVE.best));
-  const perks = Object.values(SAVE.hup).reduce((n, h) => n + Object.keys(h).length, 0);
-  const rules = { first: st.wins > 0, three: Object.values(SAVE.stars).some(x => x >= 3), vet: Object.values(SAVE.vet).some(Boolean), half: cl >= 11, all: cl >= LEVELS.length, stars50: totalStars() >= 50, boss: st.bosses >= 1, boss25: st.bosses >= 25, k1000: st.kills >= 1000, k10000: st.kills >= 10000, spells: st.casts >= 100, chal: nChal >= 1, chal10: nChal >= 10, end20: best >= 20, end40: best >= 40, best: Object.keys(SAVE.seen).length >= 30, perks: perks >= 5 };
+  const perks = Object.values(SAVE.hup).reduce((n, h) => n + Object.values(h).reduce((a, v) => a + (+v || 0), 0), 0);
+  const rules = { first: st.wins > 0, three: Object.values(SAVE.stars).some(x => x >= 3), vet: Object.values(SAVE.vet).some(Boolean), half: cl >= 11, all: cl >= LEVELS.length, stars50: totalStars() >= 50, boss: st.bosses >= 1, boss25: st.bosses >= 25, k1000: st.kills >= 1000, k10000: st.kills >= 10000, spells: st.casts >= 100, chal: nChal >= 1, chal10: nChal >= 10, end20: best >= 20, end40: best >= 40, best: Object.keys(SAVE.seen).length >= 30, perks: perks >= 5, isles: levelUnlocked(LEVELS.findIndex(L => L.page === 1)), maw: (SAVE.stars[LEVELS.length - 1] || 0) > 0 };
   for (const k in rules) if (rules[k]) unlock(k);
 }
 function onKill(e) {
@@ -3551,7 +3691,8 @@ function onKill(e) {
 function renderAch() {
   const n = ACHS.filter(a => SAVE.ach[a.id]).length;
   $('achCount').textContent = `${n} of ${ACHS.length} unlocked`;
-  $('achGrid').innerHTML = ACHS.map(a => { const t = SAVE.ach[a.id]; return `<div class="acell ${t ? 'on' : ''}"><i>${t ? '★' : '☆'}</i><b>${a.name}</b><span>${a.desc}</span>${t ? `<em>${new Date(t).toLocaleDateString()}</em>` : ''}</div>`; }).join('');
+  const big = isBig(), pages = Math.ceil(ACHS.length / 8); achPage = clamp(achPage, 0, pages - 1); $('achPager').hidden = !big; $('achPg').textContent = `Page ${achPage + 1} of ${pages}`;
+  $('achGrid').innerHTML = (big ? ACHS.slice(achPage * 8, achPage * 8 + 8) : ACHS).map(a => { const t = SAVE.ach[a.id]; return `<div class="acell ${t ? 'on' : ''}"><i>${t ? '★' : '☆'}</i><b>${a.name}</b><span>${a.desc}</span>${t ? `<em>${new Date(t).toLocaleDateString()}</em>` : ''}</div>`; }).join('');
   fitCards();
 }
 { const _bm = buyMastery; buyMastery = function (T) { _bm(T); if (T.mastery && G && !G.demo) unlock('mastery'); }; }
@@ -3583,7 +3724,17 @@ function setMode(m) {
   const i = pickLevel, C = challengeFor(i);
   $('lvMode').textContent = m === 'chal' ? `Challenge: ${C.name}. ${C.desc} Win to earn a bonus star.${SAVE.chal[i] ? ' (Completed)' : ''}` : m === 'endless' ? `Endless: the waves never stop and keep getting stronger, with a boss every 10 waves. Best here: ${SAVE.best[i] ? 'wave ' + SAVE.best[i] : 'none yet'}.` : '';
 }
+const ISLE0 = LEVELS.findIndex(L => L.page === 1);
+function updPageBar() {
+  const b = $('pageBtn'); if (!b) return;
+  if (WPAGE === 1) { b.disabled = false; b.innerHTML = '‹ Mainland'; }
+  else { const ok = levelUnlocked(ISLE0); b.disabled = !ok; b.innerHTML = ok ? 'Sunken Isles ›' : `Sunken Isles <small>Win level ${LEVELS[ISLE0].unlockAfter + 1} to sail</small>`; }
+}
+new MutationObserver(() => { $('pagebar').hidden = $('worldbar').hidden; if (!$('worldbar').hidden) updPageBar(); }).observe($('worldbar'), { attributes: true, attributeFilter: ['hidden'] });
+function setPage(pg) { WPAGE = pg; updPageBar(); }
+{ const _tw = toWorld; toWorld = function () { _tw(); $('pagebar').hidden = false; updPageBar(); }; }
 { const _ol = openLevel; openLevel = function (i) {
+  if (LEVELS[i]) setPage(LEVELS[i].page || 0);
   _ol(i); const ok = (SAVE.stars[i] || 0) > 0;
   for (const b of document.querySelectorAll('[data-mode]')) b.disabled = b.dataset.mode !== 'camp' && !ok;
   $('chalSm').textContent = SAVE.chal[i] ? 'Done ★' : ok ? '+1 star' : 'Win first';
@@ -3598,7 +3749,7 @@ function setMode(m) {
   let extra = '';
   if (win && g.gm === 'chal') { extra += SAVE.chal[g.L] ? ' Challenge completed again!' : ' Challenge complete: +1 star!'; SAVE.chal[g.L] = 1; }
   if (g.gm === 'endless') SAVE.best[g.L] = Math.max(SAVE.best[g.L] || 0, g.wave);
-  const rn = win ? st + (g.gm === 'chal' ? 1 : 0) : g.gm === 'endless' ? Math.floor(g.wave / 5) : 0;
+  const rn = win ? 2 * st + (g.gm === 'chal' ? 2 : 0) : g.gm === 'endless' ? Math.floor(g.wave / 3) : 0;
   if (rn) { SAVE.renown[hk] = (SAVE.renown[hk] || 0) + rn; extra += ` ${HEROES[hk].name} earns ${rn} renown.`; }
   if (win && g.tut) SAVE.tut = 1;
   persist();
@@ -3665,6 +3816,8 @@ const TRACKS = {
   snow: { root: 57, scale: [0, 2, 4, 7, 9], prog: [0, 3, 1, 4], bpm: 80, dens: 0.4, bass: [0, 8], kick: [0], hat: [8], snare: [], lead: 'sine', seed: 53 },
   volcano: { root: 45, scale: [0, 2, 3, 5, 7, 8, 11], prog: [0, 5, 3, 4, 0, 5, 6, 4], bpm: 118, dens: 0.6, bass: [0, 3, 6, 8, 11, 14], kick: [0, 6, 8], hat: [2, 6, 10, 14], snare: [4, 12], lead: 'sawtooth', seed: 61 },
   ruins: { root: 53, scale: [0, 2, 3, 5, 7, 8, 10], prog: [0, 5, 2, 6, 0, 3, 5, 4], bpm: 90, dens: 0.45, bass: [0, 8, 12], kick: [0, 8], hat: [12], snare: [], lead: 'triangle', seed: 71 },
+  cave: { root: 47, scale: [0, 2, 3, 7, 8], prog: [0, 3, 0, 4, 0, 3, 1, 4], bpm: 78, dens: 0.38, bass: [0, 10], kick: [0, 11], hat: [6], snare: [], lead: 'sine', seed: 97 },
+  coast: { root: 55, scale: [0, 2, 4, 7, 9], prog: [0, 4, 5, 3, 0, 4, 3, 4], bpm: 112, dens: 0.6, bass: [0, 6, 8, 14], kick: [0, 8], hat: [4, 10, 12], snare: [12], lead: 'triangle', seed: 103 },
   boss: { root: 45, scale: [0, 1, 3, 5, 7, 8, 10], prog: [0, 0, 5, 6, 0, 0, 1, 6], bpm: 136, dens: 0.65, bass: [0, 2, 4, 6, 8, 10, 12, 14], kick: [0, 4, 8, 12], hat: [2, 6, 10, 14], snare: [4, 12], lead: 'sawtooth', seed: 89 },
 };
 const MUS = { g: null, pad: null, track: null, fade: 0, next: 0, step: 0, noise: null };
@@ -3724,18 +3877,48 @@ function musTick() {
 setInterval(() => { try { musTick(); } catch (e) {} }, 120);
 
 // ---------- heroes screen with perks ----------
+let heroSel = null, perkSel = null, refundArm = false;
+function heroPortrait(cv, k) { const c = cv.getContext('2d'), S = cv.width; c.setTransform(S / 160, 0, 0, S / 160, 0, 0); const g = c.createRadialGradient(80, 70, 10, 80, 80, 90); g.addColorStop(0, shade(HEROES[k].color, 0.4)); g.addColorStop(1, HEROES[k].color); c.fillStyle = g; c.fillRect(0, 0, 160, 160); shadow(c, 80, 140, 40, 12); hum(c, 80, 140, 3.6, HERO_LOOK[k], 0.6, 1, 0); }
 renderHeroes = function () {
-  const done = cleared();
-  $('heroGrid').innerHTML = Object.entries(HEROES).map(([k, h]) => {
-    const un = done >= h.unlock, hu = SAVE.hup[k] || {}, rn = SAVE.renown[k] || 0, U = ULTS[k];
-    return `<div class="hcard ${SAVE.hero === k ? 'on' : ''} ${un ? '' : 'lock'}"><canvas width="160" height="160" data-hc="${k}"></canvas><b>${h.name}</b><em>${h.title}</em>
-      <span>Health ${h.hp} · Damage ${h.dmg[0]}-${h.dmg[1]} · ${h.range ? 'Ranged' : 'Melee, blocks'}</span><span class="ab">${h.ab}</span><span class="ab"><b>Power: ${U.name}.</b> ${U.desc}</span>
-      ${un ? `<div class="rn">Renown: ${rn}</div><div class="perks">${HERO_PERKS.map(p => { const own = hu[p.id], can = !own && rn >= p.cost; return `<button class="pk ${own ? 'own' : can ? 'can' : 'no'}" data-perk="${k}:${p.id}" ${can ? '' : 'disabled'}><b>${p.name}</b> ${p.desc}<i>${own ? '✓' : p.cost}</i></button>`; }).join('')}</div>
-      <button class="btn sm ${SAVE.hero === k ? '' : 'wood'}" data-h="${k}">${SAVE.hero === k ? 'Selected' : 'Select'}</button>` : `<i class="lk">Clear ${h.unlock} levels to unlock</i>`}</div>`;
-  }).join('');
-  for (const el of document.querySelectorAll('[data-hc]')) { const c = el.getContext('2d'); const k = el.dataset.hc; const g = c.createRadialGradient(80, 70, 10, 80, 80, 90); g.addColorStop(0, shade(HEROES[k].color, 0.4)); g.addColorStop(1, HEROES[k].color); c.fillStyle = g; c.fillRect(0, 0, 160, 160); shadow(c, 80, 140, 40, 12); hum(c, 80, 140, 3.6, HERO_LOOK[k], 0.6, 1, 0); }
+  const done = cleared(); if (!heroSel || !HEROES[heroSel]) heroSel = SAVE.hero;
+  $('heroList').innerHTML = Object.entries(HEROES).map(([k, h]) => { const un = done >= h.unlock; return `<button class="hl ${heroSel === k ? 'on' : ''} ${un ? '' : 'lock'}" data-hsel="${k}"><canvas width="96" height="96" data-hc="${k}"></canvas><span><b>${h.name}</b>${SAVE.hero === k ? '<em>In battle</em>' : un ? '' : '<em>Locked</em>'}</span></button>`; }).join('');
+  const k = heroSel, h = HEROES[k], U = ULTS[k], un = done >= h.unlock, hu = SAVE.hup[k] = SAVE.hup[k] || {}, rn = SAVE.renown[k] || 0;
+  let html = `<div class="htop"><canvas width="160" height="160" data-hc="${k}"></canvas><div><h3>${h.name} <em>${h.title}</em></h3>
+    <p>Health ${h.hp} · Damage ${h.dmg[0]}-${h.dmg[1]} · ${h.range ? 'Ranged' : 'Melee, blocks foes'}</p><p>${h.ab}</p><p><b>Power: ${U.name}.</b> ${U.desc}</p></div></div>`;
+  if (!un) html += `<p class="hlock">Clear ${h.unlock} levels to unlock ${h.name}. (${done} cleared so far.)</p>`;
+  else {
+    const P = perksFor(k), sel = P.find(p => p.id === perkSel);
+    html += `<div class="hren"><span>Renown: <b>${rn}</b></span><small>Win battles with ${h.name} to earn more</small><button class="btn sm wood" data-a="refundPerks">${refundArm ? 'Tap again to refund' : 'Refund perks'}</button></div>`;
+    html += `<div class="pgrid">${P.map(p => { const r = +hu[p.id] || 0, mx = p.cost.length, full = r >= mx, can = !full && rn >= p.cost[r]; return `<button class="pk ${perkSel === p.id ? 'sel' : ''} ${full ? 'own' : can ? 'can' : 'no'} ${p.hero ? 'sig' : ''}" data-perk="${p.id}"><b>${p.name}</b><span class="pips">${'●'.repeat(r)}${'○'.repeat(mx - r)}</span><i class="${full ? '' : 'cst'}">${full ? 'MAX' : p.cost[r]}</i></button>`; }).join('')}</div>`;
+    if (sel) { const r = +hu[sel.id] || 0, mx = sel.cost.length, full = r >= mx, can = !full && rn >= sel.cost[r];
+      html += `<div class="pinfo"><div><b>${sel.name}</b> (rank ${r}/${mx})${sel.hero ? ' · signature perk' : ''}<br>${r ? 'Now: ' + sel.desc(r) + '.' : ''} ${full ? 'Fully upgraded!' : 'Next: ' + sel.desc(r + 1) + '.'}</div>${full ? '' : `<button class="btn sm" data-a="buyPerk" ${can ? '' : 'disabled'}>${can ? 'Buy for ' + sel.cost[r] + ' renown' : 'Need ' + sel.cost[r] + ' renown'}</button>`}</div>`; }
+    else html += `<div class="pinfo"><div>Tap a perk to see what it does. Gold-edged perks belong only to ${h.name}.</div></div>`;
+    html += `<div class="row" style="margin-top:8px"><button class="btn ${SAVE.hero === k ? '' : 'wood'}" data-h="${k}">${SAVE.hero === k ? `${h.name} leads your army` : `Take ${h.name} into battle`}</button></div>`;
+  }
+  $('heroDetail').innerHTML = html;
+  for (const el of document.querySelectorAll('[data-hc]')) heroPortrait(el, el.dataset.hc);
   fitCards();
 };
+// ---------- upgrades: tabbed on phones ----------
+{ const _ru = renderUpg; renderUpg = function () {
+  const card = document.querySelector('#upg .card'), big = isBig();
+  card.style.width = big ? '880px' : '1180px'; card.classList.toggle('tabbed', big);
+  if (!big) { $('upgTabs').innerHTML = ''; return _ru(); }
+  const free = totalStars() - spentStars(), cat = UPG[upgCat];
+  $('upgStars').textContent = `${free} stars to spend (${totalStars()} earned)`;
+  $('upgTabs').innerHTML = UPG.map((c, i) => { const own = c.items.filter(x => M(x.id)).length; return `<button class="${i === upgCat ? 'on' : ''}" data-ucat="${i}">${c.cat}<small>${own}/${c.items.length}</small></button>`; }).join('');
+  $('upgGrid').innerHTML = cat.items.map((x, i) => {
+    const own = M(x.id), prevOk = i === 0 || M(cat.items[i - 1].id), can = !own && prevOk && free >= x.cost, pend = upgPend === x.id;
+    return `<button class="ubtn ${own ? 'own' : can ? 'can' : 'no'} ${pend ? 'pend' : ''}" data-ub="${x.id}" ${own || !can ? 'disabled' : ''}><b>${x.name}</b><span>${x.desc}</span><i>${own ? 'Owned' : pend ? 'Tap again to buy' : !prevOk ? 'Needs the one before' : x.cost + ' ★'}</i></button>`;
+  }).join('');
+  fitCards();
+}; }
+function renderHow() {
+  const ps = [...document.querySelectorAll('#how .how p')], big = isBig(), per = 4, pages = Math.ceil(ps.length / per); howPage = clamp(howPage, 0, pages - 1);
+  ps.forEach((p, i) => p.hidden = big && Math.floor(i / per) !== howPage);
+  $('howPrev').hidden = !big || howPage === 0; $('howNext').hidden = !big || howPage === pages - 1; $('howDone').hidden = big && howPage < pages - 1;
+  fitCards();
+}
 
 // ---------- settings and save transfer ----------
 function saveCode() { return 'TW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(SAVE)))); }
@@ -3752,14 +3935,28 @@ function openSettings(from) {
 }
 function extraClick(b, a) {
   if (b.dataset.mode) { if (!b.disabled) { setMode(b.dataset.mode); sfx('click'); } return true; }
+  if (b.dataset.ucat) { upgCat = +b.dataset.ucat; upgPend = null; renderUpg(); sfx('click'); return true; }
+  if (b.dataset.ub) { const id = b.dataset.ub; if (upgPend !== id) { upgPend = id; sfx('click'); } else { SAVE.upg[id] = true; upgPend = null; persist(); sfx('build'); } renderUpg(); return true; }
   if (b.dataset.foe) { bestSel = b.dataset.foe; renderBest(); sfx('click'); return true; }
-  if (b.dataset.perk) {
-    const [k, id] = b.dataset.perk.split(':'), P = HERO_PERKS.find(p => p.id === id), hu = SAVE.hup[k] = SAVE.hup[k] || {};
-    if (!hu[id] && (SAVE.renown[k] || 0) >= P.cost) { SAVE.renown[k] -= P.cost; hu[id] = 1; persist(); sfx('build'); renderHeroes(); checkAch(); }
-    return true;
-  }
+  if (b.dataset.hsel) { heroSel = b.dataset.hsel; perkSel = null; refundArm = false; renderHeroes(); sfx('click'); return true; }
+  if (b.dataset.perk) { perkSel = b.dataset.perk; refundArm = false; renderHeroes(); sfx('click'); return true; }
   switch (a) {
     case 'go': curGM = pickMode; return false;
+    case 'wpage': sfx('click'); setPage(WPAGE ? 0 : 1); return true;
+    case 'buyPerk': {
+      const k = heroSel, P = HERO_PERKS.find(p => p.id === perkSel), hu = SAVE.hup[k] = SAVE.hup[k] || {}, r = +hu[perkSel] || 0;
+      if (P && r < P.cost.length && (SAVE.renown[k] || 0) >= P.cost[r]) { SAVE.renown[k] -= P.cost[r]; hu[perkSel] = r + 1; persist(); sfx('build'); renderHeroes(); checkAch(); }
+      return true;
+    }
+    case 'refundPerks': {
+      if (!refundArm) { refundArm = true; renderHeroes(); sfx('click'); return true; }
+      const k = heroSel, hu = SAVE.hup[k] || {}; let back = 0; for (const P of HERO_PERKS) for (let i = 0; i < (+hu[P.id] || 0); i++) back += P.cost[i];
+      SAVE.renown[k] = (SAVE.renown[k] || 0) + back; SAVE.hup[k] = {}; refundArm = false; persist(); sfx('sell'); renderHeroes(); return true;
+    }
+    case 'how': sfx('click'); howPage = 0; show('how'); renderHow(); return true;
+    case 'howPrev': case 'howNext': sfx('click'); howPage += a === 'howNext' ? 1 : -1; renderHow(); return true;
+    case 'bestPrev': case 'bestNext': sfx('click'); bestPage += a === 'bestNext' ? 1 : -1; renderBest(); return true;
+    case 'achPrev': case 'achNext': sfx('click'); achPage += a === 'achNext' ? 1 : -1; renderAch(); return true;
     case 'foeOk': sfx('click'); hideAll(); if (G) G.paused = false; return true;
     case 'best': sfx('click'); renderBest(); show('best'); $('worldbar').hidden = true; return true;
     case 'ach': sfx('click'); checkAch(); renderAch(); show('ach'); $('worldbar').hidden = true; return true;
