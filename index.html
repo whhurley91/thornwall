@@ -366,6 +366,8 @@ body.bigtext .card p,body.bigtext .card span,body.bigtext .card small,body.bigte
 <script src="EffectComposer.js"></script>
 <script src="RenderPass.js"></script>
 <script src="ShaderPass.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="SkeletonUtils.js"></script>
 <script src="UnrealBloomPass.js"></script>
 <script>
 'use strict';
@@ -2576,7 +2578,7 @@ function build3D() {
   if (GL.scene) GL.scene.traverse(o => { if (o.geometry && !Object.values(_gc).includes(o.geometry)) o.geometry.dispose(); if (o.material && !Object.values(_mc).includes(o.material)) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.map && ![GL.glowT, GL.smokeT, GL.flameT, GL.scorchT].includes(m.map)) m.map.dispose(); m.dispose(); }); } });
   const sc = GL.scene = new THREE.Scene(); GL.ents = new Map(); GL.tp = [];
   sc.background = new THREE.Color(LT.sky); RIM_U.value.set(lv.biome === 'volcano' ? '#ff7a30' : lv.biome === 'abyss' ? '#69f0ae' : lv.biome === 'snow' || lv.biome === 'cave' ? '#9fc8ff' : '#fff2c0').multiplyScalar(lv.biome === 'volcano' ? 0.45 : 0.28);
-  GL.bloomTh = { snow: 0.93, desert: 0.9, meadow: 0.86, ruins: 0.84, forest: 0.84, swamp: 0.82, volcano: 0.72, cave: 0.68, coast: 0.95, sky: 0.92, abyss: 0.66 }[lv.biome]; setupPost(); sc.fog = new THREE.Fog(LT.fog, 190, 330);
+  GL.bloomTh = { snow: 0.98, desert: 0.96, meadow: 0.94, ruins: 0.92, forest: 0.92, swamp: 0.9, volcano: 0.72, cave: 0.68, coast: 0.97, sky: 0.98, abyss: 0.66 }[lv.biome]; setupPost(); sc.fog = new THREE.Fog(LT.fog, 190, 330);
   GL.renderer.shadowMap.enabled = GL.shadows;
   const hemi = new THREE.HemisphereLight(LT.hs, LT.hg, LT.hi * 0.8); sc.add(hemi);
   const sun = GL.sun = new THREE.DirectionalLight(LT.sun, LT.si * 0.85); sun.position.set(-45, 80, 30); sun.target.position.set(0, 0, 0); sc.add(sun, sun.target);
@@ -2643,6 +2645,7 @@ function build3D() {
   }
   for (const d of decos) addDeco(d.k === 'bones' ? 'rock' : d.k, X3(d.x), GL.hAt(d.x, d.y) - 0.1, Z3(d.y), d.s, B, r, lv.biome);
   buildInstances(sc);
+  GL.fireFx = null; GL._decos = decos; if (typeof mdlProps === 'function') mdlProps(sc, lv, playOK);
   if (lv.biome === 'abyss') { let k = 0; for (const d of decos) { if (d.k === 'crystal' && k < 14) { k++; glow(B.crystal[k % 2], 5, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.55); } } }
   if (lv.biome === 'cave') { let k = 0; for (const d of decos) { if ((d.k === 'crystal' || d.k === 'mushroom') && k < 14) { k++; glow(d.k === 'mushroom' ? '#69f0ae' : B.crystal[k % 2], 5, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.55); } } }
   if (lv.biome === 'volcano') for (let i = 0; i < 10; i++) { const d = decos[Math.floor(r() * decos.length)]; if (d.k === 'crystal') glow('#ff7043', 4, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.5); }
@@ -3061,11 +3064,11 @@ function render3D(rdt) {
   }
   // soldiers, militia, hero
   for (const un of G.units) {
-    const o = syncEnt(un, () => { const g = un.look.treant ? mkTreant() : mkHum(un.look); const inner = new THREE.Group(); inner.add(g); inner.scale.setScalar(un.hero ? 1.35 : un.big ? 1.45 : 1.0); ao(inner, 1.3); const out = new THREE.Group(); out.add(inner); out.userData = { inner, model: g, hd: -1.57 }; return out; }, o => {
+    const o = syncEnt(un, () => { const md = typeof mdlUnit === 'function' ? mdlUnit(un) : null; const g = md || (un.look.treant ? mkTreant() : mkHum(un.look)); const inner = new THREE.Group(); inner.add(g); inner.scale.setScalar(un.hero ? 1.35 : un.big ? 1.45 : 1.0); ao(inner, 1.3); const out = new THREE.Group(); out.add(inner); out.userData = { inner, model: g, hd: -1.57 }; return out; }, o => {
       o.visible = !un.dead; if (un.dead) return; const x = X3(un.x), z = Z3(un.y); o.position.set(x, 0, z);
       const face = un.target && !un.target.dead ? Math.atan2(-(Z3(un.target.y) - z), X3(un.target.x) - x) : null;
       const u = o.userData, moved = u.px !== undefined && Math.hypot(x - u.px, z - u.pz) > 0.002;
-      heading(o, x, z, rdt, face); animHum(u.model, un.ph, un.atkAnim, moved);
+      heading(o, x, z, rdt, face); if (u.model.userData.mix) mdlAnim(u.model, GL._dt || 0, moved, un.atkAnim, false, 1.3); else animHum(u.model, un.ph, un.atkAnim, moved);
     }, seen);
   }
   const h = G.hero; GL.heroRing.visible = !!(G.selHero && h && !h.dead); if (h) { GL.heroRing.position.set(X3(h.x), 0.2, Z3(h.y)); GL.heroRing.rotation.y = t; }
@@ -3138,7 +3141,7 @@ void main(){
       cp.addPass(GL.grade);
     }
     GL.composer.setSize(sz.x, sz.y); GL.grade.uniforms.uRes.value.set(sz.x, sz.y); GL.grade.uniforms.uTilt.value = 5 * sz.y / 720;
-    GL.bloom.threshold = GL.bloomTh || 0.85; GL.bloom.strength = GL.bloomTh < 0.8 ? 0.75 : 0.55;
+    GL.bloom.threshold = GL.bloomTh || 0.85; GL.bloom.strength = GL.bloomTh < 0.8 ? 0.75 : 0.42;
     GL.post = true;
   } catch (err) { console.warn('post-processing off', err); GL.post = null; GL.composer = null; }
 }
@@ -3150,6 +3153,130 @@ function applyGfx() {
   if (GL.sun) GL.sun.castShadow = GL.shadows && q !== 'low';
   resizeGL(); if (q === 'high' && GL.scene && !GL.post) setupPost();
 }
+
+// ---------- real 3D models (CC0: Quaternius, Kenney) ----------
+// [height, minY, width, depth] of each model in its own units, measured offline
+const MDL_META = {"adventurer":[1.75,0.07,0.48,1.28],"armored_bee":[2.11,1.02,4,1.45],"bat":[4.55,0.04,3.82,2.35],"bee":[1.97,0.02,2.86,1.47],"blob_wizard":[2.43,0.16,2.33,2.21],"crab":[1.44,0.28,2.54,1.35],"demon":[2.81,0.28,3.07,3.24],"dragon":[2.96,0.22,4.22,2.37],"dragon_whelp":[2.12,1.04,4.18,2.19],"fluffy_flyer":[2.32,1.02,4,2.25],"ghost":[3.14,0.24,2.79,1.87],"ghost_skull":[3.16,0.21,2.79,2.05],"goblin":[3.03,0.25,2.11,1.96],"hooded_adventurer":[1.8,0.05,0.59,1.28],"husky":[3.03,-0.02,0.99,3.99],"imp":[2.39,0.46,4.24,2.39],"monarch":[1.8,0.07,0.51,1.27],"mushroom_king":[3.34,0.25,2.1,3.3],"ninja_brute":[2.83,0.28,2.45,2.97],"orc_brute":[3.06,0.12,2.01,3.08],"pirate":[1.5,0.32,1.46,1.32],"rogue":[2.6,-0.02,0.95,1.61],"skeleton":[4.49,0.77,2.57,2.83],"skeleton_crew":[1.25,0.28,1.15,1.34],"slime_green":[1.73,0.19,2.25,2.2],"wolf":[2.44,-0.02,1.06,5.27],"wyvern":[3.54,0.1,2.72,4.14],"yeti":[2.49,0.28,1.8,2.89]};
+const MDL_STATIC = ['rock_tall', 'cactus', 'mushroom_red', 'stump', 'log', 'crystal_rock', 'column', 'column_broken', 'fence', 'barrel', 'barrels', 'crate', 'tent', 'campfire', 'chest', 'flower_red', 'obelisk', 'pumpkin', 'crystal'];
+// enemy id -> [model, tint, tint strength, world height per size unit]
+const ENEMY_MDL = {
+  snark: ['goblin', null, 0, 3.4], raider: ['rogue', '#b03a2e', 0.35, 4.0], wolf: ['wolf', null, 0, 2.7], hexer: ['blob_wizard', null, 0, 3.0],
+  brute: ['orc_brute', null, 0, 3.6], ironclad: ['monarch', '#78909c', 0.5, 4.3], bat: ['bat', null, 0, 2.8], scarab: ['crab', '#26a69a', 0.6, 2.0],
+  wasp: ['bee', null, 0, 2.4], troll: ['yeti', '#6d8f5a', 0.6, 3.6], necro: ['hooded_adventurer', '#263238', 0.55, 4.3], skel: ['skeleton', null, 0, 4.0],
+  yeti: ['yeti', null, 0, 3.6], wisp: ['ghost', '#80deea', 0.6, 3.0], imp: ['imp', null, 0, 2.6], wraith: ['ghost', '#b39ddb', 0.5, 3.4],
+  knight: ['monarch', '#263238', 0.6, 4.3], sapper: ['goblin', '#9e7b4f', 0.3, 3.3], drummer: ['orc_brute', '#ef6c00', 0.35, 3.6], warden: ['hooded_adventurer', '#0d47a1', 0.5, 4.3],
+  berserker: ['orc_brute', '#8d3a2e', 0.35, 3.6], shade: ['ghost', '#5e35b1', 0.5, 3.4], bogling: ['slime_green', null, 0, 2.2], frostwolf: ['wolf', '#e3f2fd', 0.6, 2.7],
+  drake: ['dragon_whelp', null, 0, 3.0], ogrechief: ['orc_brute', '#8d9e5a', 0.3, 3.8], banditking: ['rogue', '#6a1b9a', 0.4, 4.2], warlord: ['orc_brute', '#b71c1c', 0.3, 3.8],
+  sovereign: ['monarch', '#1a0f2e', 0.55, 4.4], bogqueen: ['hooded_adventurer', '#33691e', 0.5, 4.4], frostgiant: ['yeti', '#81d4fa', 0.45, 3.8], lich: ['skeleton_crew', '#3949ab', 0.3, 4.0],
+  pyraxis: ['dragon', null, 0, 3.2], hollowking: ['monarch', '#4a148c', 0.55, 4.5], pirate: ['pirate', null, 0, 3.6], crab: ['crab', null, 0, 2.2],
+  tidecaller: ['hooded_adventurer', '#00838f', 0.5, 4.3], gull: ['fluffy_flyer', '#eceff1', 0.5, 2.6], kobold: ['goblin', '#ff8a65', 0.35, 3.1], moth: ['armored_bee', '#b2ff59', 0.45, 2.6],
+  cavetroll: ['yeti', '#78909c', 0.55, 3.6], burrower: ['crab', '#8d6e63', 0.55, 2.2], saltbeard: ['pirate', '#b71c1c', 0.2, 3.8], deepwyrm: ['wyvern', '#4527a0', 0.45, 3.2],
+  harpy: ['imp', '#90caf9', 0.5, 2.6], gargoyle: ['imp', '#90a4ae', 0.55, 2.6], cloudgiant: ['yeti', '#90caf9', 0.35, 3.8], stormcaller: ['hooded_adventurer', '#1a237e', 0.5, 4.3],
+  griffonling: ['wyvern', '#d4a64a', 0.5, 3.0], griffon: ['dragon', '#e0b04a', 0.45, 3.2], stormlord: ['monarch', '#0d47a1', 0.45, 4.5], hellhound: ['husky', '#b71c1c', 0.55, 2.7],
+  soulreaver: ['ghost_skull', '#1de9b6', 0.45, 3.4], giftgob: ['goblin', '#d32f2f', 0.3, 3.3], elfling: ['goblin', '#2e7d32', 0.3, 3.1], infernal: ['demon', null, 0, 3.6],
+};
+const HERO_MDL = { knight: 'monarch', ranger: 'hooded_adventurer', mage: 'hooded_adventurer', stone: 'adventurer', frost: 'hooded_adventurer', captain: 'pirate', storm: 'hooded_adventurer' };
+const MDL_GIRTH = { monarch: 1.3, adventurer: 1.3, hooded_adventurer: 1.35, rogue: 1.1 };
+const HERO_TINT = { mage: ['#6a1b9a', 0.45], frost: ['#4fc3f7', 0.45], storm: ['#283593', 0.45] };
+const MDL_DIR = '', MDL_EXT = '.glb';
+const MDL = { g: {}, mats: {}, want: 0, got: 0, on: true };
+function mdlFiles() { return [...new Set([...Object.values(ENEMY_MDL).map(m => m[0]), ...Object.values(HERO_MDL), 'rogue'])].concat(MDL_STATIC); }
+function loadModels() {
+  if (!R3.ok || !THREE.GLTFLoader || MDL.want || location.protocol === 'file:') return;
+  const ld = new THREE.GLTFLoader(), fs = mdlFiles(); MDL.want = fs.length;
+  const done = f => g => { MDL.g[f] = g; MDL.got++; }, fail = () => { MDL.got++; };
+  for (const f of fs) {
+    if (MDL_EXT === '.glb') { ld.load(MDL_DIR + f + '.glb', done(f), undefined, fail); continue; }
+    // the hosted page keeps each model as base64 text: decode it and hand the bytes to the loader
+    fetch(MDL_DIR + f + MDL_EXT).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(t => { const b = atob(t.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); ld.parse(u.buffer, '', done(f), fail); }).catch(fail);
+  }
+}
+function mdlOk(n) { return MDL.on && GQ() !== 'low' && !!MDL.g[n] && !!GL; }
+function mdlMat(om, key, tint, k, skin) {
+  const ck = key + '|' + om.uuid + '|' + (tint || '') + k + (skin ? 's' : '');
+  if (MDL.mats[ck]) return MDL.mats[ck];
+  const col = om.color ? om.color.clone().convertLinearToSRGB() : new THREE.Color(1, 1, 1);
+  if (tint) { const tc = new THREE.Color(tint); if (om.map) col.lerp(tc, k * 0.8); else { const l = col.getHSL({}).l; col.lerp(tc.clone().offsetHSL(0, 0, (l - 0.45) * 0.5), k); } }
+  if (om.map) om.map.encoding = THREE.LinearEncoding;
+  const m = rimify(new THREE.MeshToonMaterial({ color: col, map: om.map || null, gradientMap: GL.grad, skinning: !!skin, vertexColors: !!om.vertexColors, transparent: !!om.transparent, opacity: om.opacity, side: om.side, alphaTest: om.alphaTest || 0 }));
+  _cachedM.add(m); MDL.mats[ck] = m; return m;
+}
+// a ready-to-place animated copy, feet at y=0, facing +X like the hand-built models
+function mdlInst(name, tint, k, height) {
+  const src = MDL.g[name], meta = MDL_META[name]; if (!src || !meta) return null;
+  const root = THREE.SkeletonUtils.clone(src.scene);
+  root.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = GL.shadows; o.receiveShadow = false;
+    o.material = Array.isArray(o.material) ? o.material.map(m => mdlMat(m, name, tint, k, o.isSkinnedMesh)) : mdlMat(o.material, name, tint, k, o.isSkinnedMesh); });
+  const s = height / meta[0], g = new THREE.Group(); root.scale.multiplyScalar(s); const gi = MDL_GIRTH[name] || 1; root.scale.x *= gi; root.scale.z *= gi; root.position.y = -meta[1] * s; root.rotation.y = Math.PI / 2; g.add(root);
+  const mix = new THREE.AnimationMixer(root), acts = {};
+  for (const c of src.animations) for (const r of c.name.split(',')) { const a = mix.clipAction(c); acts[r] = a; }
+  if (acts.atk) { acts.atk.setLoop(THREE.LoopOnce); acts.atk.clampWhenFinished = false; }
+  g.userData = { mix, acts, cur: null, mdl: name };
+  return g;
+}
+function mdlPlay(u, role, fade = 0.2) {
+  const a = u.acts[role] || u.acts.walk || u.acts.idle; if (!a || u.cur === a) return;
+  a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.play(); if (u.cur) a.crossFadeFrom(u.cur, fade, false); u.cur = a;
+}
+// drive a model: attack when atk rises, else walk or idle
+function mdlAnim(g, dt, moving, atk, fly, spdK = 1) {
+  const u = g.userData; if (!u.mix) return;
+  if (atk > 0.9 && u.acts.atk && (u.cur !== u.acts.atk || !u.acts.atk.isRunning())) { u.acts.atk.timeScale = 1.6; mdlPlay(u, 'atk', 0.1); }
+  else if (!(u.cur === u.acts.atk && u.acts.atk.isRunning())) { const r = fly ? 'fly' : moving ? 'walk' : 'idle'; mdlPlay(u, r); if (u.cur && r === 'walk') u.cur.timeScale = spdK; }
+  u.mix.update(dt);
+}
+// enemies: swap the hand-built body for a model when one is loaded
+{ const _mk = mkCreature; mkCreature = function (def) {
+  const o = _mk(def), M = ENEMY_MDL[def.id]; if (!M || !mdlOk(M[0])) return o;
+  const g = mdlInst(M[0], M[1], M[2], M[3] * (def.boss ? 0.8 : 1)); if (!g) return o;
+  const u = o.userData; u.inner.remove(u.model); u.inner.add(g); u.model = g; u.mdl = true; return o;
+}; }
+{ const _am = animModel; animModel = function (o, e, t, moving, atk) {
+  const u = o.userData; if (!u.mdl) return _am(o, e, t, moving, atk);
+  mdlAnim(u.model, GL._dt || 0, moving, atk, e.def.fly, Math.max(0.6, Math.min(1.8, (e.spd || e.def.spd || 40) / 42)));
+}; }
+// heroes and soldiers
+function mdlUnit(un) {
+  if (un.look && un.look.treant) return null;
+  const hk = un.hero, name = hk ? HERO_MDL[hk] : 'rogue'; if (!name || !mdlOk(name)) return null;
+  let tint = null, k = 0;
+  if (hk) { const ht = HERO_TINT[hk]; if (ht) { tint = ht[0]; k = ht[1]; } if (un.look && un.look !== HERO_LOOK[hk] && un.look.shirt) { tint = un.look.shirt; k = 0.5; } }
+  else { tint = (un.look && un.look.shirt) || '#607d8b'; k = 0.3; }
+  return mdlInst(name, tint, k, hk === 'captain' ? 3.2 : hk ? 4.4 : 3.8);
+}
+{ const _r = render3D; render3D = function (rdt) { if (GL) GL._dt = G.paused || G.over ? 0 : rdt * G.speed; return _r(rdt); }; }
+// ---------- props beside the road ----------
+const PROP_H = { barrel: 1.7, barrels: 1.9, crate: 1.4, tent: 4.6, campfire: 0.7, chest: 1.5, column: 6.5, column_broken: 4.6, fence: 1.7, log: 1.3, stump: 1.3, mushroom_red: 1.8, crystal: 3.2, crystal_rock: 1.7, cactus: 4.6, obelisk: 6.5, pumpkin: 1.3, flower_red: 1.1, rock_tall: 4.2 };
+const PROP_SET = {
+  meadow: ['camp', 'fence', 'log', 'stump', 'pumpkin', 'barrels', 'flower_red'], forest: ['log', 'stump', 'mushroom_red', 'camp', 'fence', 'mushroom_red'],
+  desert: ['cactus', 'column_broken', 'obelisk', 'barrels', 'camp', 'cactus'], swamp: ['mushroom_red', 'log', 'stump', 'column_broken', 'mushroom_red'],
+  snow: ['camp', 'barrels', 'crate', 'log', 'fence'], volcano: ['obelisk', 'column_broken', 'crystal_rock', 'chest', 'rock_tall'],
+  cave: ['crystal', 'crystal_rock', 'barrels', 'crate', 'chest', 'crystal'], coast: ['barrels', 'crate', 'barrel', 'chest', 'log', 'fence', 'camp'],
+  sky: ['column', 'column_broken', 'obelisk', 'chest'], abyss: ['obelisk', 'column_broken', 'crystal', 'crystal_rock'], ruins: ['column', 'column_broken', 'obelisk', 'chest', 'column'],
+};
+function mdlProps(sc, lv, ok) {
+  if (!MDL.on || !GL) return;
+  const B = biomeOf(lv), STONE = ['column', 'column_broken', 'obelisk', 'rock_tall', 'crystal_rock'], r = rng(G.L * 911 + 3), set = PROP_SET[lv.biome] || PROP_SET.meadow, put = {}, used = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3();
+  const add = (name, x, y, ry, k = 1) => { if (!MDL.g[name] || !PROP_H[name]) return; const meta = mdlBox(name); const s = PROP_H[name] * k / meta.h;
+    Q.setFromAxisAngle(V.set(0, 1, 0), ry); M.compose(new THREE.Vector3(X3(x), GL.hAt(x, y) - meta.y0 * s - 0.05, Z3(y)), Q, S.set(s, s, s)); (put[name] || (put[name] = [])).push(M.clone()); };
+  const free = (x, y, rr) => ok(x, y) && !(GL._decos || []).some(d => (d.x - x) ** 2 + (d.y - y) ** 2 < (rr * 0.6 + 18) ** 2) && !used.some(u => (u.x - x) ** 2 + (u.y - y) ** 2 < (u.r + rr) ** 2) && x > 30 && x < W - 30 && y > 40 && y < H - 30;
+  for (let i = 0, n = 0; i < 700 && n < 16; i++) {
+    const x = r() * W, y = r() * H, d = distToPaths(G.paths, x, y); if (d > 130) continue;
+    const k = set[Math.floor(r() * set.length)], rr = k === 'camp' ? 70 : 34; if (!free(x, y, rr)) continue;
+    used.push({ x, y, r: rr }); n++; const ry = r() * 6.28;
+    if (k === 'camp') { add('tent', x, y - 18, ry); add('campfire', x + 26, y + 14, 0); add(r() < 0.5 ? 'barrels' : 'crate', x - 26, y + 12, r() * 6); (GL.fires || (GL.fires = [])).push({ x: x + 26, y: y + 14 }); }
+    else if (k === 'fence') { for (let j = 0; j < 3; j++) add('fence', x + Math.cos(ry) * j * 26, y + Math.sin(ry) * j * 18, -ry); }
+    else if (k === 'mushroom_red' || k === 'crystal' || k === 'cactus') { add(k, x, y, ry); add(k, x + 16, y + 8, ry + 2, 0.6); if (r() < 0.6) add(k, x - 12, y + 10, ry + 4, 0.45); }
+    else add(k, x, y, ry, 0.85 + r() * 0.3);
+  }
+  const T = new THREE.Matrix4();
+  for (const name in put) { const src = MDL.g[name].scene, list = put[name]; src.updateMatrixWorld(true);
+    src.traverse(o => { if (!o.isMesh) return; const im = new THREE.InstancedMesh(o.geometry, STONE.includes(name) ? mdlMat(o.material, name + lv.biome, B.rock, 0.55, false) : mdlMat(o.material, name, null, 0, false), list.length);
+      list.forEach((m, i) => im.setMatrixAt(i, T.multiplyMatrices(m, o.matrixWorld))); im.castShadow = GL.shadows; im.receiveShadow = true; im.instanceMatrix.needsUpdate = true; sc.add(im); }); }
+  GL.fireFx = (GL.fires || []).map(f => { const g = glow('#ff9100', 5, sc, X3(f.x), 1.4, Z3(f.y), 0.7); const fl = glow('#ffffff', 2.2, sc, X3(f.x), 1.1, Z3(f.y), 1, GL.flameT); fl.material.blending = THREE.AdditiveBlending; return { g, fl }; }); GL.fires = null;
+}
+function mdlBox(name) { const c = MDL.box || (MDL.box = {}); if (c[name]) return c[name]; const b = new THREE.Box3().setFromObject(MDL.g[name].scene); return c[name] = { h: Math.max(0.01, b.max.y - b.min.y), y0: b.min.y }; }
+{ const _r = render3D; render3D = function (rdt) { const out = _r(rdt); if (GL && GL.fireFx) { const t = performance.now() / 1000; GL.fireFx.forEach((f, i) => { const k = 1 + Math.sin(t * 13 + i * 3) * 0.12 + Math.sin(t * 7.3 + i) * 0.08; f.fl.scale.set(2.2 * k, 3 * k, 1); f.g.material.opacity = 0.55 + Math.sin(t * 9 + i) * 0.12; }); } return out; }; }
 
 // ---------- Rendering, input, screens ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -3177,7 +3304,7 @@ function fitCards() {
   const wb = document.getElementById('worldbar'); if (wb) { wb.style.transformOrigin = '100% 0'; wb.style.transform = TS > 1 ? `scale(${Math.min(TS, 1.45)})` : ''; }
 }
 addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); if (window.visualViewport) visualViewport.addEventListener('resize', fit);
-fit(); initGL(); resizeGL();
+fit(); initGL(); resizeGL(); if (typeof loadModels === "function") loadModels();
 function zoomAt(c, ax, ay, k) { c.translate(ax, ay); c.scale(k, k); c.translate(-ax, -ay); }
 const glc = document.getElementById('gl');
 function SP(x, y, h = 0) { return G && G.r3 ? prj(x, y, h) : { x, y }; }
