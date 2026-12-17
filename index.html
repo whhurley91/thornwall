@@ -2810,6 +2810,20 @@ function mkCreature(def) {
 function stone3(g, r = 3.1) { part(g, GCyl(r, r + 0.25, 0.6, 18), '#8a8273', 0, 0.3, 0, { recv: true }); part(g, GCyl(r - 0.15, r, 0.12, 18), '#a99f8f', 0, 0.64, 0, { recv: true, ol: false, cast: false }); }
 function banner3(par, x, y, z, col, h = 2.6) { part(par, GCyl(0.08, 0.08, h, 5), '#5d4037', x, y + h / 2, z); const p = piv(par, x, y + h - 0.45, z); part(p, GBox(1.1, 0.75, 0.06), col, 0.55, 0, 0); return p; }
 function archer3(par, x, y, z, col) { const a = mkHum({ skin: '#f0c090', shirt: col, pants: '#5d4037', hat: 'hood', weapon: 'bow' }, { scale: 0.68 }); a.position.set(x, y, z); par.add(a); return a; }
+function towerAccents(g, T, skip) {
+  const u = g.userData, br = T.br;
+  // third-branch accents
+  if (br === 'hunter' && !(skip && skip.hunter)) { u.flags.push(banner3(g, -1.9, 5.0, 1.9, '#558b2f', 2.4)); const hk = piv(g, 1.4, 7.0, 0.6); part(hk, GSph(0.45, 8, 6), '#8d6e63', 0, 0, 0, { s: [1.3, 0.8, 0.9] }); for (const sd of [-1, 1]) part(hk, GBox(0.9, 0.08, 0.5), '#6d4c41', 0, 0.1, sd * 0.7, { r: [sd * 0.3, 0, 0] }); }
+  if (br === 'guard') { for (const sd of [-1, 1]) { const sh = piv(g, sd * 2.0, 1.6, 2.0); part(sh, GBox(1.1, 1.6, 0.18), '#1565c0', 0, 0, 0); part(sh, GBox(0.22, 1.2, 0.2), '#ffd54f', 0, 0, 0.04, { ol: false }); part(sh, GBox(0.8, 0.22, 0.2), '#ffd54f', 0, 0.2, 0.04, { ol: false }); } }
+  if (br === 'rocket' && !(skip && skip.rocket)) { for (const sd of [-1, 1]) { part(g, GBox(0.9, 2.2, 0.9), '#546e7a', sd * 2.6, 2.2, 0); for (let i = 0; i < 2; i++) part(g, GCone(0.3, 0.7, 6), '#e64a19', sd * 2.6 + (i - 0.5) * 0.4, 3.6, 0, { ol: false }); } }
+  if (br === 'moon') { const mp = piv(g, 0, 8.6, 0); part(mp, GSph(0.75, 14, 10), bm('#e3f2fd'), 0, 0, 0, { ol: false }); u.orb = glow('#bbdefb', 4.5, mp, 0, 0, 0, 0.8); u.orbP = mp; }
+  if (br === 'hex') { for (let i = 0; i < 3; i++) { const a = i * 2.1 + 1; part(g, GSph(0.35, 8, 6), bm('#7c4dff'), Math.cos(a) * 2.9, 1.0, Math.sin(a) * 2.9, { ol: false }); } }
+  if (T.mastery) {
+    const cr = piv(g, 0, 0.75, 0); part(cr, geo('mring', () => new THREE.TorusGeometry(3.25, 0.16, 6, 28).rotateX(Math.PI / 2)), '#ffd54f', 0, 0, 0, { ol: false });
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; part(cr, GCone(0.25, 0.8, 5), '#ffca28', Math.cos(a) * 3.25, 0.4, Math.sin(a) * 3.25, { ol: false }); }
+    u.mglow = flatGlow('#ffd54f', 9, 0.25); u.mglow.position.y = 0.8; g.add(u.mglow);
+  }
+}
 function mkTower3D(T) {
   const g = new THREE.Group(), u = g.userData = { archers: [], flags: [] }, lv = T.lv, br = T.br;
   ao(g, 5.2);
@@ -2932,17 +2946,7 @@ function mkTower3D(T) {
     if (lv >= 2 && !br) u.flags.push(banner3(b, 1.9, 2.2, 1.9, '#0277bd'));
     if (td) { const pool = flatGlow('#4fc3f7', 9, 0.3); pool.position.y = 0.7; g.add(pool); }
   }
-  // third-branch accents
-  if (br === 'hunter') { u.flags.push(banner3(g, -1.9, 5.0, 1.9, '#558b2f', 2.4)); const hk = piv(g, 1.4, 7.0, 0.6); part(hk, GSph(0.45, 8, 6), '#8d6e63', 0, 0, 0, { s: [1.3, 0.8, 0.9] }); for (const sd of [-1, 1]) part(hk, GBox(0.9, 0.08, 0.5), '#6d4c41', 0, 0.1, sd * 0.7, { r: [sd * 0.3, 0, 0] }); }
-  if (br === 'guard') { for (const sd of [-1, 1]) { const sh = piv(g, sd * 2.0, 1.6, 2.0); part(sh, GBox(1.1, 1.6, 0.18), '#1565c0', 0, 0, 0); part(sh, GBox(0.22, 1.2, 0.2), '#ffd54f', 0, 0, 0.04, { ol: false }); part(sh, GBox(0.8, 0.22, 0.2), '#ffd54f', 0, 0.2, 0.04, { ol: false }); } }
-  if (br === 'rocket') { for (const sd of [-1, 1]) { part(g, GBox(0.9, 2.2, 0.9), '#546e7a', sd * 2.6, 2.2, 0); for (let i = 0; i < 2; i++) part(g, GCone(0.3, 0.7, 6), '#e64a19', sd * 2.6 + (i - 0.5) * 0.4, 3.6, 0, { ol: false }); } }
-  if (br === 'moon') { const mp = piv(g, 0, 8.6, 0); part(mp, GSph(0.75, 14, 10), bm('#e3f2fd'), 0, 0, 0, { ol: false }); u.orb = glow('#bbdefb', 4.5, mp, 0, 0, 0, 0.8); u.orbP = mp; }
-  if (br === 'hex') { for (let i = 0; i < 3; i++) { const a = i * 2.1 + 1; part(g, GSph(0.35, 8, 6), bm('#7c4dff'), Math.cos(a) * 2.9, 1.0, Math.sin(a) * 2.9, { ol: false }); } }
-  if (T.mastery) {
-    const cr = piv(g, 0, 0.75, 0); part(cr, geo('mring', () => new THREE.TorusGeometry(3.25, 0.16, 6, 28).rotateX(Math.PI / 2)), '#ffd54f', 0, 0, 0, { ol: false });
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; part(cr, GCone(0.25, 0.8, 5), '#ffca28', Math.cos(a) * 3.25, 0.4, Math.sin(a) * 3.25, { ol: false }); }
-    u.mglow = flatGlow('#ffd54f', 9, 0.25); u.mglow.position.y = 0.8; g.add(u.mglow);
-  }
+  towerAccents(g, T);
   return g;
 }
 
@@ -3180,7 +3184,7 @@ const MDL_GIRTH = { monarch: 1.3, adventurer: 1.3, hooded_adventurer: 1.35, rogu
 const HERO_TINT = { mage: ['#6a1b9a', 0.45], frost: ['#4fc3f7', 0.45], storm: ['#283593', 0.45] };
 const MDL_DIR = '', MDL_EXT = '.glb';
 const MDL = { g: {}, mats: {}, want: 0, got: 0, on: true };
-function mdlFiles() { return [...new Set([...Object.values(ENEMY_MDL).map(m => m[0]), ...Object.values(HERO_MDL), 'rogue'])].concat(MDL_STATIC); }
+function mdlFiles() { return [...new Set([...Object.values(ENEMY_MDL).map(m => m[0]), ...Object.values(HERO_MDL), 'rogue'])].concat(MDL_STATIC, ['kit_td', 'kit_ca']); }
 function loadModels() {
   if (!R3.ok || !THREE.GLTFLoader || MDL.want || location.protocol === 'file:') return;
   const ld = new THREE.GLTFLoader(), fs = mdlFiles(); MDL.want = fs.length;
@@ -3277,6 +3281,167 @@ function mdlProps(sc, lv, ok) {
 }
 function mdlBox(name) { const c = MDL.box || (MDL.box = {}); if (c[name]) return c[name]; const b = new THREE.Box3().setFromObject(MDL.g[name].scene); return c[name] = { h: Math.max(0.01, b.max.y - b.min.y), y0: b.min.y }; }
 { const _r = render3D; render3D = function (rdt) { const out = _r(rdt); if (GL && GL.fireFx) { const t = performance.now() / 1000; GL.fireFx.forEach((f, i) => { const k = 1 + Math.sin(t * 13 + i * 3) * 0.12 + Math.sin(t * 7.3 + i) * 0.08; f.fl.scale.set(2.2 * k, 3 * k, 1); f.g.material.opacity = 0.55 + Math.sin(t * 9 + i) * 0.12; }); } return out; }; }
+
+// ===================== towers built from the Kenney tower defense and castle kits (CC0) =====================
+// Each kit file holds one root node per piece. Pieces are 1 kit unit wide; KS turns that into world units.
+const KIT_H = {
+  'tower-round-bottom-a': 0.6, 'tower-round-bottom-b': 0.6, 'tower-round-bottom-c': 0.6,
+  'tower-round-middle-a': 0.6, 'tower-round-middle-b': 0.6, 'tower-round-middle-c': 0.6,
+  'tower-round-top-a': 0.5, 'tower-round-top-b': 0.5, 'tower-round-top-c': 0.53,
+  'tower-round-roof-a': 1.15, 'tower-round-roof-b': 1.29, 'tower-round-roof-c': 1.04, 'tower-round-crystals': 0.82,
+  'tower-square-bottom-a': 0.5, 'tower-square-bottom-b': 0.5, 'tower-square-bottom-c': 0.5,
+  'tower-square-middle-a': 0.5, 'tower-square-middle-b': 0.5, 'tower-square-middle-c': 0.5,
+  'tower-square-top-a': 0.5, 'tower-square-top-b': 0.5, 'tower-square-top-c': 0.5,
+  'tower-hexagon-base': 1.31, 'tower-hexagon-mid': 0.46, 'tower-hexagon-top-wood': 0.46, 'tower-hexagon-roof': 0.83,
+  'tower-square-base-border': 0.45, 'tower-square-mid-door': 1.01, 'tower-square-mid-windows': 1.01,
+  'tower-square-top-roof': 1.0, 'tower-square-top-roof-high': 1.35, 'tower-square-top-roof-high-windows': 1.08, 'tower-square-top-roof-rounded': 0.95,
+};
+// floor height inside an open (crenellated) top piece, in kit units
+const KIT_FLOOR = { 'tower-round-top-a': 0.12, 'tower-round-top-b': 0.12, 'tower-round-top-c': 0.12, 'tower-square-top-a': 0.1, 'tower-square-top-b': 0.1, 'tower-square-top-c': 0.1, 'tower-hexagon-top-wood': 0.06 };
+const KIT_TYPES = { ranger: 1, garrison: 1, arcane: 1, bombard: 1, alchemist: 1, harpoon: 1 };
+function kitOk() { return typeof mdlOk === 'function' && mdlOk('kit_td') && mdlOk('kit_ca'); }
+function kitSrc(name) {
+  const c = MDL.kitIdx || (MDL.kitIdx = {}); if (c[name]) return c[name];
+  for (const k of ['kit_td', 'kit_ca']) { const n = MDL.g[k].scene.children.find(o => o.name === name || o.name === name.replace(/-/g, '_')); if (n) return c[name] = n; }
+  throw new Error('kit piece missing: ' + name);
+}
+// a copy of one kit piece, toon-shaded, optionally tinted
+function kp(par, name, x, y, z, s, tint, k, ry) {
+  // the piece keeps its own transform (it carries the quantization scale); the wrapper places it
+  const o = new THREE.Group(), c = kitSrc(name).clone(true); o.add(c); o.position.set(x, y, z); o.scale.setScalar(s); o.rotation.set(0, ry || 0, 0);
+  o.traverse(n => { if (!n.isMesh) return; n.userData.kit = 1; n.castShadow = GL.shadows; n.receiveShadow = false; n.material = mdlMat(n.material, 'kit', tint || null, tint ? (k == null ? 0.4 : k) : 0, false); });
+  par.add(o); return o;
+}
+// stack pieces bottom to top; returns the height of the top of the last piece
+function kstack(par, names, y, s, tint, k, ry) { let top = y, last = null; for (const n of names) { last = kp(par, n, 0, top, 0, s, tint, k, ry); top += KIT_H[n] * s; } return { top, floor: last && KIT_FLOOR[names[names.length - 1]] != null ? top - (KIT_H[names[names.length - 1]] - KIT_FLOOR[names[names.length - 1]]) * s : top }; }
+// a kit flag whose pole is the pivot, so u.flags can sway it
+function kflag(par, name, x, y, z, s, ry) { const p = piv(par, x, y, z); kp(p, name, 0, 0, 0, s, null, 0, ry || 0); return p; }
+// a kit weapon on a turning mount: the stand turns with u.yaw, the moving part recoils on u.barrel
+function kweapon(g, u, par, name, y, s, tint, k, tipX, tipY) {
+  const yaw = piv(par, 0, y, 0); u.yaw = yaw; u.pitch = yaw;
+  const w = kp(yaw, name, 0, 0, 0, s, tint, k, name === 'siege-ballista' ? 0 : Math.PI / 2); // kit weapons face +Z, the castle ballista faces +X
+  const bp = piv(yaw); u.barrel = bp;
+  const inner = w.children[0], mov = inner.children.find(c => /barrel|arrow|catapult/.test(c.name));
+  if (mov) { const wb = new THREE.Group(), wi = new THREE.Group(); wb.scale.copy(w.scale); wb.rotation.copy(w.rotation); wi.position.copy(inner.position); wi.quaternion.copy(inner.quaternion); wi.scale.copy(inner.scale); bp.add(wb); wb.add(wi); inner.remove(mov); wi.add(mov); }
+  u.tip = piv(bp, tipX * s, tipY * s, 0);
+  return yaw;
+}
+// dark back-face outline, sized in world units like the hand-built parts
+function kitOutline(g) {
+  if (!GL.outline) return;
+  g.updateMatrixWorld(true); const sc = new THREE.Vector3(), sz = new THREE.Vector3(), list = [];
+  g.traverse(n => { if (n.isMesh && n.userData.kit) list.push(n); });
+  for (const n of list) {
+    const geo = n.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); geo.boundingBox.getSize(sz); sc.setFromMatrixScale(n.matrixWorld);
+    // r128 measures quantized (normalized integer) positions in raw integer units
+    const pa = geo.attributes.position, A = pa.array, nk = !pa.normalized ? 1 : A instanceof Int16Array ? 1 / 32767 : A instanceof Uint16Array ? 1 / 65535 : A instanceof Int8Array ? 1 / 127 : A instanceof Uint8Array ? 1 / 255 : 1; sc.multiplyScalar(nk);
+    const f = (d, k) => d * k > 0.05 ? (d * k + 0.14) / (d * k) : 1;
+    const h = new THREE.Mesh(geo, GL.out); h.scale.set(f(sz.x, sc.x), f(sz.y, sc.y), f(sz.z, sc.z));
+    const c = geo.boundingBox.getCenter(new THREE.Vector3()); h.position.copy(c).multiply(new THREE.Vector3(1 - h.scale.x, 1 - h.scale.y, 1 - h.scale.z));
+    n.add(h);
+  }
+}
+function kitTower(T) {
+  const g = new THREE.Group(), u = g.userData = { archers: [], flags: [], kit: true }, lv = T.lv, br = T.br, Y = 0.62;
+  ao(g, 5.2);
+  const skip = {};
+  if (T.type === 'ranger') {
+    stone3(g);
+    if (br === 'volley') {
+      const s = 4.3, r = kstack(g, ['tower-hexagon-base', 'tower-hexagon-top-wood'], Y, s);
+      u.archers.push(archer3(g, 0, r.floor, -0.75, '#c62828'), archer3(g, 0, r.floor, 0.75, '#c62828'));
+      u.flags.push(kflag(g, 'flag', -1.9, Y, 1.7, 2.6), kflag(g, 'flag', 1.9, Y, 1.7, 2.6));
+    } else {
+      const s = br ? 4.7 : 4.4 + lv * 0.12;
+      const set = br === 'sharp' ? ['tower-round-bottom-c', 'tower-round-middle-a', 'tower-round-middle-b', 'tower-round-top-b']
+        : br === 'hunter' ? ['tower-round-bottom-b', 'tower-round-middle-c', 'tower-round-top-c']
+        : lv === 0 ? ['tower-round-bottom-a', 'tower-round-top-a'] : lv === 1 ? ['tower-round-bottom-b', 'tower-round-middle-a', 'tower-round-top-a'] : ['tower-round-bottom-b', 'tower-round-middle-a', 'tower-round-top-b'];
+      const tint = br === 'sharp' ? '#81c784' : br === 'hunter' ? '#a1887f' : null;
+      const r = kstack(g, set, Y, s, tint, 0.35);
+      u.archers.push(archer3(g, 0, r.floor, 0, br === 'hunter' ? '#558b2f' : '#2e7d32'));
+      if (br === 'sharp') u.flags.push(kflag(g, 'flag-pennant', 1.5, r.top - 0.3, -1.2, 3.2));
+      else if (br === 'hunter') {
+        skip.hunter = 1; u.flags.push(kflag(g, 'flag', -1.6, r.top - 0.3, 1.2, 2.8));
+        const hk = piv(g, 1.4, r.top + 1.6, 0.6); part(hk, GSph(0.45, 8, 6), '#8d6e63', 0, 0, 0, { s: [1.3, 0.8, 0.9] }); for (const sd of [-1, 1]) part(hk, GBox(0.9, 0.08, 0.5), '#6d4c41', 0, 0.1, sd * 0.7, { r: [sd * 0.3, 0, 0] });
+      } else if (lv >= 2) u.flags.push(kflag(g, 'flag', 1.6, r.top - 0.3, 1.0, 2.8));
+    }
+  } else if (T.type === 'garrison') {
+    stone3(g, 3.3);
+    const pal = br === 'paladin', ber = br === 'berserk', grd = br === 'guard', s = br ? 4.1 : 3.8 + lv * 0.1;
+    const roof = pal ? 'tower-square-top-roof-high-windows' : ber ? 'tower-square-top-roof-rounded' : (lv >= 2 || grd) ? 'tower-square-top-roof-high' : 'tower-square-top-roof';
+    const set = (lv >= 1 || br ? ['tower-square-base-border'] : []).concat(['tower-square-mid-door', roof]);
+    const tint = ber ? '#c0603a' : grd ? '#7fa0d8' : null;
+    const r = kstack(g, set, Y, s, tint, 0.35, -Math.PI / 2);
+    const wallTop = r.top - KIT_H[roof] * s;
+    if (pal) { part(g, GSph(0.45, 10, 8), bm('#ffd54f'), 0, wallTop - 0.4, s * 0.5 + 0.15, { ol: false }); u.orb = glow('#ffe082', 2.8, g, 0, wallTop - 0.4, s * 0.5 + 0.3, 0.7); }
+    if (ber) { part(g, GSph(0.45, 10, 8), '#efe6d2', 0, wallTop - 0.4, s * 0.5 + 0.1); for (const sd of [-1, 1]) part(g, GCone(0.15, 1.0, 6), '#efe6d2', sd * 0.55, wallTop, s * 0.5 + 0.1, { r: [0, 0, -sd * 0.8] }); }
+    if (lv >= 2 || br) u.flags.push(kflag(g, pal ? 'flag-wide' : 'flag', -2.5, Y, 1.9, 3.2));
+  } else if (T.type === 'arcane') {
+    const storm = br === 'storm', frost = br === 'frost', vd = br === 'void';
+    const orb = storm ? '#64ffda' : frost ? '#e1f5fe' : vd ? '#b388ff' : '#ea80fc';
+    if (vd) for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + 0.4; part(g, GBox(0.5, 3.4, 0.5), '#1a1230', Math.cos(a) * 2.5, 2.2, Math.sin(a) * 2.5, { r: [Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2] }); part(g, GOct ? GOct(0.4) : GSph(0.3, 6, 4), bm('#b388ff'), Math.cos(a) * 2.7, 4.1, Math.sin(a) * 2.7, { ol: false }); }
+    stone3(g, 2.8);
+    const s = br ? 4.2 : 3.9 + lv * 0.12;
+    const tint = storm ? '#5c8ee6' : frost ? '#bfe9ff' : vd ? '#3d2a6e' : '#a57fe0', k = vd ? 0.7 : 0.6;
+    const mids = lv >= 1 || br ? ['tower-round-middle-c', lv >= 2 || br ? 'tower-round-middle-b' : 'tower-round-middle-a'] : ['tower-round-middle-c'];
+    const r = kstack(g, ['tower-round-bottom-c'].concat(mids, [storm ? 'tower-round-roof-b' : 'tower-round-crystals']), Y, s, tint, k);
+    if (frost) for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28 + 0.8; kp(g, 'detail-crystal', Math.cos(a) * 2.4, Y, Math.sin(a) * 2.4, 3.2, '#e1f5fe', 0.6, a); }
+    if (storm) for (const sd of [-1, 1]) { part(g, GCyl(0.09, 0.09, 2.2, 5), '#455a64', sd * 1.5, r.top - 2.2, 0); part(g, GSph(0.22, 8, 6), bm('#ffd54f'), sd * 1.5, r.top - 1.0, 0, { ol: false }); }
+    const op = piv(g, 0, r.top + (storm ? 1.0 : 1.3), 0); part(op, GSph(0.62, 16, 12), bm(orb), 0, 0, 0, { ol: false, cast: false }); u.orb = glow(orb, 5.5, op, 0, 0, 0, 0.9); u.orbP = op;
+    const pool = flatGlow(orb, 9, 0.28); pool.position.y = 0.7; g.add(pool);
+  } else if (T.type === 'bombard') {
+    const siege = br === 'siege', inf = br === 'inferno', rk = br === 'rocket';
+    stone3(g, 3.3);
+    const s = 4.6 + (br ? 0.3 : lv * 0.12);
+    if (inf) {
+      const r = kstack(g, ['tower-round-bottom-b', 'tower-round-top-a'], Y, s, '#c0603a', 0.4);
+      u.orb = glow('#ff9100', 4, g, 0, Y + 1.2, s * 0.5 + 0.2, 0.9);
+      u.flames = []; for (let i = 0; i < 3; i++) { const f = glow('#ffffff', 2.2, g, (i - 1) * 0.6, r.floor + 0.8, 0, 1, GL.flameT); u.flames.push(f); }
+      u.tip = piv(g, 0, r.floor + 1.0, 0);
+      const pool = flatGlow('#ff8f00', 9, 0.3); pool.position.y = 0.7; g.add(pool);
+    } else {
+      const r = kstack(g, [lv >= 1 || br ? 'tower-round-bottom-b' : 'tower-round-bottom-a'], Y, s, siege ? '#9e9e9e' : null, 0.3);
+      if (siege) kweapon(g, u, g, 'weapon-catapult', r.top - 0.1, 6.2, null, 0, 0.3, 0.55);
+      else if (rk) { skip.rocket = 1; kweapon(g, u, g, 'weapon-turret', r.top - 0.1, 5.4, null, 0, 0.4, 0.4); }
+      else kweapon(g, u, g, 'weapon-cannon', r.top - 0.1, 5.2 + lv * 0.4, null, 0, 0.42, 0.42);
+      if (lv >= 2 && !br) for (let i = 0; i < 3; i++) part(g, GSph(0.42, 8, 6), '#212121', 2.2 + i * 0.5, 0.95, 2.1 - (i % 2) * 0.5);
+    }
+  } else if (T.type === 'alchemist') {
+    const pl = br === 'plague', gd = br === 'gold', hx = br === 'hex', col = gd ? '#ffca28' : pl ? '#aeea00' : hx ? '#b388ff' : '#76ff03';
+    stone3(g, 3.0);
+    const s = br ? 4.5 : 4.2 + lv * 0.1;
+    const set = lv === 0 && !br ? ['tower-square-bottom-a', 'tower-square-top-a'] : lv === 1 && !br ? ['tower-square-bottom-b', 'tower-square-middle-c', 'tower-square-top-a'] : ['tower-square-bottom-b', 'tower-square-middle-a', 'tower-square-middle-c', 'tower-square-top-b'];
+    const r = kstack(g, set, Y, s, gd ? '#ffca28' : pl ? '#9ccc65' : hx ? '#7e57c2' : null, 0.4);
+    part(g, GCyl(0.35, 0.45, 2.2, 8), '#78909c', 1.1, r.floor + 1.1, -1.0);
+    const vat = piv(g, 0, r.floor + 0.75, 0.2); part(vat, GSph(0.9, 12, 10), '#37474f', 0, 0, 0, { s: [1, 0.7, 1] }); part(vat, GCyl(0.75, 0.75, 0.1, 12), bm(col), 0, 0.38, 0, { ol: false, cast: false });
+    u.orb = glow(col, 4.2, vat, 0, 0.6, 0, 0.75); u.vat = vat;
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; part(g, GSph(0.32, 8, 6), bm(i === 1 ? '#40c4ff' : col), Math.cos(a) * 2.25, Y + 0.35, Math.sin(a) * 2.25, { ol: false, cast: false }); }
+    u.bub = []; for (let i = 0; i < 3; i++) { const b = puff(pl ? '#c5e1a5' : gd ? '#fff3c4' : '#dcedc8', 0.8, 0.7); b.position.set(1.1, r.floor + 2.3, -1.0); g.add(b); u.bub.push(b); }
+    const pool = flatGlow(col, 8, 0.22); pool.position.y = 0.7; g.add(pool);
+  } else if (T.type === 'harpoon') {
+    const wh = br === 'whaler', td = br === 'tidal';
+    stone3(g, 3.2);
+    const s = 4.6 + (br ? 0.3 : lv * 0.12);
+    const r = kstack(g, lv >= 1 || br ? ['tower-square-bottom-c'] : ['tower-square-bottom-a'], Y, s, td ? '#4f9fc9' : null, 0.4);
+    if (wh) kweapon(g, u, g, 'siege-ballista', r.top - 0.05, 3.6, null, 0, 1.0, 0.45);
+    else kweapon(g, u, g, 'weapon-ballista', r.top - 0.05, 5.0 + lv * 0.3, td ? '#4fc3f7' : null, 0.5, 0.48, 0.42);
+    if (td) { u.orb = glow('#4fc3f7', 3, g, 0, r.top + 0.5, 0, 0.5); const pool = flatGlow('#4fc3f7', 9, 0.3); pool.position.y = 0.7; g.add(pool); }
+    if (wh) u.flags.push(kflag(g, 'flag-wide', -1.8, r.top - 0.1, 1.8, 3.0));
+    else if (lv >= 2) u.flags.push(kflag(g, 'flag', 1.8, r.top - 0.1, 1.8, 2.8));
+  }
+  towerAccents(g, T, skip);
+  kitOutline(g);
+  return g;
+}
+{ const _mk = mkTower3D; mkTower3D = function (T) {
+  if (!KIT_TYPES[T.type] || !kitOk()) { const m = _mk(T); m.userData.kit = false; return m; }
+  try { return kitTower(T); } catch (e) { console.warn('kit tower', e); const m = _mk(T); m.userData.kit = false; return m; }
+}; }
+// when the kit finishes loading (or graphics quality changes), rebuild towers that were made the other way
+{ const _r = render3D; render3D = function (rdt) {
+  if (GL && typeof G !== 'undefined' && G.towers) { const on = kitOk(); if (GL._kitOn !== on) { GL._kitOn = on; for (const T of G.towers) { const o = GL.ents.get(T); if (o && KIT_TYPES[T.type] && !!o.userData.kit !== on) { GL.dyn.remove(o); disposeObj(o); GL.ents.delete(T); } } } }
+  return _r(rdt);
+}; }
 
 // ---------- Rendering, input, screens ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -5690,10 +5855,16 @@ const HERO_SKINS = {
 function heroLook(hk) { const sk = (SAVE.hskin || {})[hk], S = HERO_SKINS[sk]; const L = HERO_LOOK[hk]; if (!S || !S.req()) return L; return Object.assign({}, L, { shirt: S.shirt, cape: S.cape, pants: S.pants }); }
 { const _an = afterNewGame; afterNewGame = function () { _an(); if (G.hero && !G.demo) G.hero.look = heroLook(G.hero.hero); }; }
 function tintHex(hex, to, k) { const a = new THREE.Color(hex), b = new THREE.Color(to); const l = (a.r + a.g + a.b) / 3; b.multiplyScalar(0.55 + l * 0.9); a.lerp(b, k); return '#' + a.getHexString(); }
+// textured kit pieces keep their texture and take the skin color on top
+function kitSkinMat(om, S) {
+  const c = MDL.mats, ck = 'skin|' + om.uuid + '|' + S.col; if (c[ck]) return c[ck];
+  const m = rimify(new THREE.MeshToonMaterial({ color: om.color.clone().lerp(new THREE.Color(S.col), Math.min(0.85, S.k * 1.2)), map: om.map, gradientMap: GL.grad }));
+  _cachedM.add(m); return c[ck] = m;
+}
 { const _mt = mkTower3D; mkTower3D = function (T) {
   const m = _mt(T), S = TOWER_SKINS[(SAVE.tskin || {})[T.type]];
   if (!S || !S.req()) return m;
-  m.traverse(n => { if (!n.isMesh || !n.material || n.material === GL.out || !n.material.isMeshToonMaterial) return; n.material = tm(tintHex('#' + n.material.color.getHexString(), S.col, S.k)); });
+  m.traverse(n => { if (!n.isMesh || !n.material || n.material === GL.out || !n.material.isMeshToonMaterial) return; n.material = n.material.map ? kitSkinMat(n.material, S) : tm(tintHex('#' + n.material.color.getHexString(), S.col, S.k)); });
   return m;
 }; }
 function renderSkins() {
