@@ -981,6 +981,7 @@ function makeSpots(L, paths) {
           if (x < 55 || x > W - 55 || y < 95 || y > H - 45) continue;
           if (inBlocked(x, y, 20) || inPond(lv.ponds, x, y, 34)) continue;
           if (distToPaths(paths, x, y) < 62) continue;
+          if (typeof onSlope === 'function' && onSlope(x, y, 22)) continue;
           if (spots.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < 140 * 140)) continue;
           spots.push({ x: Math.round(x), y: Math.round(y) });
         }
@@ -1204,6 +1205,7 @@ function renderBG(L, paths, spots, bakeAll) {
     for (let i = 0; i < 7 && !lava && lv.biome !== 'snow'; i++) { const a = r() * 6.28; const x = p.x + Math.cos(a) * p.rx, y = p.y + Math.sin(a) * p.ry; for (let j = -1; j <= 1; j++) { c.strokeStyle = OL; c.lineWidth = 3.5; c.beginPath(); c.moveTo(x + j * 3, y); c.lineTo(x + j * 5, y - 16); c.stroke(); c.strokeStyle = '#5c8f2f'; c.lineWidth = 2; c.stroke(); } ell(c, x + 5, y - 17, 2.2, 5.5, '#6d4c41', OL, 1); }
     if (!lava && lv.biome !== 'snow') for (let i = 0; i < 3; i++) { const x = p.x + (r() - 0.5) * p.rx, y = p.y + (r() - 0.5) * p.ry * 0.8; ell(c, x, y, 9, 5, '#4caf50', OL, 1.5); poly(c, [x, y, x + 9, y - 2, x + 8, y + 2], shade(B.water, -0.2)); }
   }
+  if (typeof paintCliffs === 'function') paintCliffs(c, lv, B, -20, -20, W + 20, H + 20);
   // road with soft ambient shadow, ruts and pebbles
   c.lineJoin = 'round'; c.lineCap = 'round';
   const strokeP = (pts, w, col, a = 1) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(pts[0].x, pts[0].y); for (const q of pts) c.lineTo(q.x, q.y); c.stroke(); c.globalAlpha = 1; };
@@ -2428,13 +2430,14 @@ function resizeGL() { if (!GL) return; const k = SC * Math.min(DPR, GQ() === 'hi
 
 function prj(gx, gy, h = 0) {
   if (!GL || !G || !G.r3) return { x: gx, y: gy - h };
-  const v = GL.tmpV || (GL.tmpV = new THREE.Vector3()); v.set(X3(gx), h * U3, Z3(gy)).project(GL.camera);
+  const v = GL.tmpV || (GL.tmpV = new THREE.Vector3()); v.set(X3(gx), (h + EH(gx, gy)) * U3, Z3(gy)).project(GL.camera);
   return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, s: GL.pxs || 1 };
 }
 function unproj(sx, sy) {
   if (!GL || !G || !G.r3) return { x: sx, y: sy };
   GL.ray.setFromCamera({ x: sx / W * 2 - 1, y: -(sy / H * 2 - 1) }, GL.camera);
   const p = new THREE.Vector3(); if (!GL.ray.ray.intersectPlane(GL.plane, p)) return { x: -999, y: -999 };
+  if (TER.on) { const pl = GL.tplane || (GL.tplane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)); for (let k = 0; k < 4; k++) { pl.constant = -EH((p.x + 64) / U3, (p.z + 36) / U3) * U3; if (!GL.ray.ray.intersectPlane(pl, p)) break; } }
   return { x: (p.x + 64) / U3, y: (p.z + 36) / U3 };
 }
 
@@ -2468,6 +2471,7 @@ function paintGround(L, paths, ext) {
   if (lv.biome === 'volcano') { c.shadowColor = '#ff6d00'; c.shadowBlur = 10; for (let i = 0; i < 90; i++) { let x = X0 + r() * EW, y = Y0 + r() * EH; c.strokeStyle = 'rgba(255,120,30,0.75)'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (r() - 0.5) * 50; y += (r() - 0.5) * 30; c.lineTo(x, y); } c.stroke(); } c.shadowBlur = 0; }
   if (lv.biome === 'snow') for (let i = 0; i < 160; i++) { c.globalAlpha = 0.5; ell(c, X0 + r() * EW, Y0 + r() * EH, 20 + r() * 50, 6 + r() * 12, '#ffffff'); c.globalAlpha = 1; }
   for (const p of lv.ponds) { const lava = lv.biome === 'volcano'; ell(c, p.x, p.y, p.rx + 9, p.ry + 8, lava ? '#3a2420' : B.rockd); ell(c, p.x, p.y, p.rx + 4, p.ry + 3, lava ? '#4a2e26' : B.rock); ell(c, p.x, p.y + 2, p.rx, p.ry, lava ? '#e65100' : shade(B.water, -0.25)); }
+  if (typeof paintCliffs === 'function') paintCliffs(c, lv, B, EXT.x0, EXT.y0, EXT.x0 + EXT.w, EXT.y0 + EXT.h);
   // roads
   c.lineJoin = 'round';
   const stroke = (w, col, a = 1, off = 0) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; for (const p of ext) { c.beginPath(); p.forEach((q, i) => { const x = q.x - Math.sin(q.a || 0) * off, y = q.y + Math.cos(q.a || 0) * off; i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); } c.globalAlpha = 1; };
@@ -2586,12 +2590,12 @@ function build3D() {
   // terrain
   const ext = GL.ext = extendPaths(G.paths);
   const tex = paintGround(L, G.paths, ext);
-  const pg = new THREE.PlaneGeometry(220, 150, 132, 90); pg.rotateX(-Math.PI / 2);
+  const pg = TER.on ? new THREE.PlaneGeometry(220, 150, 330, 225) : new THREE.PlaneGeometry(220, 150, 132, 90); pg.rotateX(-Math.PI / 2);
   const pos = pg.attributes.position;
-  for (let i = 0; i < pos.count; i++) { const gx = (pos.getX(i) + 64) / U3, gy = (pos.getZ(i) + 36) / U3; const out = gx < -30 || gx > 1310 || gy < -60 || gy > 780; pos.setY(i, out ? terrainH(gx, gy, distExt(ext, gx, gy)) : 0); }
+  for (let i = 0; i < pos.count; i++) { const gx = (pos.getX(i) + 64) / U3, gy = (pos.getZ(i) + 36) / U3; const out = gx < -30 || gx > 1310 || gy < -60 || gy > 780; pos.setY(i, (out ? terrainH(gx, gy, distExt(ext, gx, gy)) : 0) + EH(gx, gy) * U3); }
   pg.computeVertexNormals();
-  const ground = new THREE.Mesh(pg, new THREE.MeshToonMaterial({ map: tex, gradientMap: GL.grad })); ground.receiveShadow = true; ground.position.set(X3(EXT.x0 + EXT.w / 2), 0, Z3(EXT.y0 + EXT.h / 2)); sc.add(ground);
-  GL.hAt = (gx, gy) => { const out = gx < -30 || gx > 1310 || gy < -60 || gy > 780; return out ? terrainH(gx, gy, distExt(ext, gx, gy)) : 0; };
+  const ground = new THREE.Mesh(pg, new THREE.MeshToonMaterial({ map: tex, gradientMap: GL.grad })); ground.receiveShadow = true; ground.castShadow = TER.on && GL.shadows; ground.position.set(X3(EXT.x0 + EXT.w / 2), 0, Z3(EXT.y0 + EXT.h / 2)); sc.add(ground);
+  GL.hAt = (gx, gy) => { const out = gx < -30 || gx > 1310 || gy < -60 || gy > 780; return (out ? terrainH(gx, gy, distExt(ext, gx, gy)) : 0) + EH(gx, gy) * U3; };
   // water / lava
   GL.water = [];
   for (const p of lv.ponds) {
@@ -2609,16 +2613,16 @@ function build3D() {
   // spots
   GL.spotObj = new Map();
   for (const s of G.spots) {
-    const g = piv(sc, X3(s.x), 0, Z3(s.y)); const mat = new THREE.MeshToonMaterial({ color: '#c9a46a', gradientMap: GL.grad }); mat.userData.own = true;
+    const g = piv(sc, X3(s.x), EH(s.x, s.y) * U3, Z3(s.y)); g.userData.y0 = g.position.y; const mat = new THREE.MeshToonMaterial({ color: '#c9a46a', gradientMap: GL.grad }); mat.userData.own = true;
     part(g, GCyl(2.9, 3.1, 0.22, 24), mat, 0, 0.11, 0, { recv: true, cast: false });
     for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + 0.3; part(g, GDode(0.42), '#9e9584', Math.cos(a) * 3.0, 0.2, Math.sin(a) * 3.0, { r: [a, a * 2, 0], s: [1, 0.7, 1] }); }
-    part(g, GCyl(0.07, 0.07, 2.0, 5), '#6d4c41', 1.9, 1.0, -1.0); const fl = part(g, GBox(1.0, 0.6, 0.06), '#e0b04a', 2.42, 1.65, -1.0);
+    part(g, GCyl(0.07, 0.07, 2.0, 5), '#6d4c41', 1.9, 1.0, -1.0); const fl = part(g, GBox(1.0, 0.6, 0.06), s.hg ? '#4fc3f7' : '#e0b04a', 2.42, 1.65, -1.0); if (s.hg) part(g, GCone(0.32, 0.5, 4), '#e1f5fe', 2.42, 2.25, -1.0, { ol: false });
     GL.spotObj.set(s, { g, mat, fl });
   }
   // scenery
   GL.inst = {};
   const r = rng(L * 577 + 11), decos = [];
-  const playOK = (x, y) => distToPaths(G.paths, x, y) >= 54 && !G.spots.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < 66 * 66) && !inPond(lv.ponds, x, y, 26);
+  const playOK = (x, y) => distToPaths(G.paths, x, y) >= 54 && !onSlope(x, y, 16) && !G.spots.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < 66 * 66) && !inPond(lv.ponds, x, y, 26);
   for (let i = 0; i < 900 && decos.length < 105; i++) {
     const edge = r() < 0.55; let x, y;
     if (edge) { const side = Math.floor(r() * 4); x = side < 2 ? r() * W : (side === 2 ? r() * 90 : W - r() * 90); y = side === 0 ? r() * 90 : side === 1 ? H - r() * 70 : r() * H; } else { x = r() * W; y = r() * H; }
@@ -2637,13 +2641,14 @@ function build3D() {
     const gc = lv.biome === 'volcano' ? ['#5d4037', '#4e342e', '#6d4c41'] : lv.biome === 'desert' ? ['#c0a060', '#b5945a', '#a8a060'] : lv.biome === 'coast' ? ['#b5b870', '#a8ad62', '#c6c482'] : lv.biome === 'abyss' ? ['#3b2f48', '#4a3a5c', '#2e2438'] : [shade(B.gd, -0.05), B.gd, shade(B.gl, 0.05), B.gl];
     for (let i = 0, n = 0; i < 9000 && n < 2600; i++) {
       const x = -60 + r() * (W + 120), y = -40 + r() * (H + 60);
-      if (distToPaths(G.paths, x, y) < 42 || inPond(lv.ponds, x, y, 10) || G.spots.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 40 * 40)) continue;
+      if (distToPaths(G.paths, x, y) < 42 || onSlope(x, y, 8) || inPond(lv.ponds, x, y, 10) || G.spots.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < 40 * 40)) continue;
       n++; const h = (0.55 + r() * 0.7) * (lv.biome === 'volcano' ? 0.7 : 1), col = gc[Math.floor(r() * gc.length)];
-      for (let j = 0; j < 3; j++) addI('blade', 1, X3(x) + (r() - 0.5) * 0.7, 0, Z3(y) + (r() - 0.5) * 0.5, 0.1 + r() * 0.06, h * (0.7 + r() * 0.5), 0.05, col, (r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5);
-      if (r() < 0.05 && B.flower) addI('sph', 1, X3(x), h * 0.9, Z3(y), 0.16, 0.16, 0.16, B.flower[Math.floor(r() * B.flower.length)]);
+      const gy0 = EH(x, y) * U3; for (let j = 0; j < 3; j++) addI('blade', 1, X3(x) + (r() - 0.5) * 0.7, gy0, Z3(y) + (r() - 0.5) * 0.5, 0.1 + r() * 0.06, h * (0.7 + r() * 0.5), 0.05, col, (r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5);
+      if (r() < 0.05 && B.flower) addI('sph', 1, X3(x), gy0 + h * 0.9, Z3(y), 0.16, 0.16, 0.16, B.flower[Math.floor(r() * B.flower.length)]);
     }
   }
   for (const d of decos) addDeco(d.k === 'bones' ? 'rock' : d.k, X3(d.x), GL.hAt(d.x, d.y) - 0.1, Z3(d.y), d.s, B, r, lv.biome);
+  if (TER.on) terrainDeco(B, lv.biome, r);
   buildInstances(sc);
   GL.fireFx = null; GL._decos = decos; if (typeof mdlProps === 'function') mdlProps(sc, lv, playOK);
   if (lv.biome === 'abyss') { let k = 0; for (const d of decos) { if (d.k === 'crystal' && k < 14) { k++; glow(B.crystal[k % 2], 5, sc, X3(d.x), GL.hAt(d.x, d.y) + 1.5, Z3(d.y), 0.55); } } }
@@ -2987,6 +2992,7 @@ function mkProj(p) {
   return g;
 }
 function trail(col, x, y, z, size, life, additive = true) {
+  if (TER.on) y += EH((x + 64) / U3, (z + 36) / U3) * U3;
   if (!HQ()) return;
   const s = additive ? glow(col, size, GL.dyn, x, y, z, 0.8) : puff(col, size, 0.5); if (!additive) { s.position.set(x, y, z); GL.dyn.add(s); }
   GL.tp.push({ s, life, T: life, size });
@@ -3035,6 +3041,7 @@ function syncEnt(key, make, upd, seen) { let o = GL.ents.get(key); if (!o) { o =
 function render3D(rdt) {
   const t = performance.now() / 1000, gt = G.time; TIME_U.value = t;
   const seen = new Set(), dt = G.paused || G.over ? 0 : rdt * G.speed;
+  if (TER.on) terrainLift(-1);
   // towers
   for (const T of G.towers) {
     const key = T.type + T.lv + T.br + (T.mastery ? 'M' : ''); let o = GL.ents.get(T); if (o && o.userData.key !== key) { GL.dyn.remove(o); disposeObj(o); GL.ents.delete(T); }
@@ -3055,7 +3062,7 @@ function render3D(rdt) {
     }, seen);
   }
   // spots
-  for (const [s, so] of GL.spotObj) { so.g.visible = !s.tower; const hl = (G.sel && G.sel.spot === s) || (!pointerTouch && GL.mouseW && Math.hypot(GL.mouseW.x - s.x, GL.mouseW.y - s.y) < 34); so.mat.color.set(hl ? '#f0d394' : '#c9a46a'); so.g.position.y = hl ? 0.15 : 0; so.fl.rotation.y = Math.sin(t * 3 + s.x) * 0.3; }
+  for (const [s, so] of GL.spotObj) { so.g.visible = !s.tower; const hl = (G.sel && G.sel.spot === s) || (!pointerTouch && GL.mouseW && Math.hypot(GL.mouseW.x - s.x, GL.mouseW.y - s.y) < 34); so.mat.color.set(hl ? '#f0d394' : '#c9a46a'); so.g.position.y = (so.g.userData.y0 || 0) + (hl ? 0.15 : 0); so.fl.rotation.y = Math.sin(t * 3 + s.x) * 0.3; }
   // enemies
   for (const e of G.enemies) {
     syncEnt(e, () => mkCreature(e.def), o => {
@@ -3075,7 +3082,7 @@ function render3D(rdt) {
       heading(o, x, z, rdt, face); if (u.model.userData.mix) mdlAnim(u.model, GL._dt || 0, moved, un.atkAnim, false, 1.3); else animHum(u.model, un.ph, un.atkAnim, moved);
     }, seen);
   }
-  const h = G.hero; GL.heroRing.visible = !!(G.selHero && h && !h.dead); if (h) { GL.heroRing.position.set(X3(h.x), 0.2, Z3(h.y)); GL.heroRing.rotation.y = t; }
+  const h = G.hero; GL.heroRing.visible = !!(G.selHero && h && !h.dead); if (h) { GL.heroRing.position.set(X3(h.x), 0.2 + EH(h.x, h.y) * U3, Z3(h.y)); GL.heroRing.rotation.y = t; }
   // projectiles
   for (const p of G.projs) {
     syncEnt(p, () => mkProj(p), o => {
@@ -3097,7 +3104,7 @@ function render3D(rdt) {
   let rg = null;
   if (G.sel && G.sel.kind === 'tower') rg = { x: G.sel.T.x, y: G.sel.T.y, r: G.sel.T.s.range, col: G.mode === 'rally' ? '#ffeb3b' : '#ffffff' };
   if (hoverItem && hoverItem.tower && G.sel) { const st = tstats(hoverItem.tower), p = G.sel.spot || G.sel.T; rg = { x: p.x, y: p.y, r: st.range, col: '#ffffff' }; }
-  GL.range.visible = !!rg; if (rg) { GL.range.position.set(X3(rg.x), 0.25, Z3(rg.y)); GL.range.scale.set(rg.r * U3, 1, rg.r * U3 / 1.15); GL.range.userData.rr.material.color.set(rg.col); }
+  GL.range.visible = !!rg; if (rg) { GL.range.position.set(X3(rg.x), 0.25 + EH(rg.x, rg.y) * U3, Z3(rg.y)); GL.range.scale.set(rg.r * U3, 1, rg.r * U3 / 1.15); GL.range.userData.rr.material.color.set(rg.col); }
   // water, clouds, particles
   for (const w of GL.water) { if (w.lava) { const a = 0.5 + Math.sin(t * 2 + w.p.x) * 0.15; w.g.material.opacity = a; w.gs.material.opacity = a * 0.6; w.m.material.color.setScalar(0.9 + Math.sin(t * 2.2 + w.p.x) * 0.1); GL.lavaT.offset.set(t * 0.01, t * 0.006); } else w.rings.forEach((rg2, i) => { const ph = (t * 0.3 + i / 3) % 1; rg2.scale.set(w.p.rx * U3 * (0.1 + ph * 0.55), 1, w.p.ry * U3 * (0.1 + ph * 0.55)); rg2.material.opacity = 0.35 * (1 - ph); }); }
   if (GL.clouds) { GL.clouds.offset.x -= rdt * 0.006; GL.clouds.offset.y += rdt * 0.002; }
@@ -3111,6 +3118,7 @@ function render3D(rdt) {
     if (y < 0 || y > 18 || x > 78 || x < -78) { x = bi === 'desert' || bi === 'meadow' ? -76 : rand(-75, 75); y = bi === 'snow' || bi === 'meadow' ? rand(10, 17) : bi === 'volcano' ? 0.2 : rand(0.5, 14); z = rand(-45, 45); if (bi === 'desert' || bi === 'meadow') { y = rand(0.5, 16); } }
     ar[i * 3] = x; ar[i * 3 + 1] = y; ar[i * 3 + 2] = z; }
   pa.needsUpdate = true; A.material.opacity = ['forest', 'swamp', 'ruins'].includes(bi) ? 0.6 + Math.sin(t * 2) * 0.3 : 0.9;
+  if (TER.on) terrainLift(1);
   // camera shake
   const cam = GL.camera; cam.position.copy(GL.camBase); const co = GL.camOff; if (co) cam.position.add(co); if (G.shake > 0) { cam.position.x += rand(-1, 1) * G.shake * 0.06; cam.position.y += rand(-1, 1) * G.shake * 0.06; }
   if (co) cam.lookAt(GL.camTgt.x + co.x, 0, GL.camTgt.z + co.z * 0.3 - 4);
@@ -3442,6 +3450,168 @@ function kitTower(T) {
   if (GL && typeof G !== 'undefined' && G.towers) { const on = kitOk(); if (GL._kitOn !== on) { GL._kitOn = on; for (const T of G.towers) { const o = GL.ents.get(T); if (o && KIT_TYPES[T.type] && !!o.userData.kit !== on) { GL.dyn.remove(o); disposeObj(o); GL.ents.delete(T); } } } }
   return _r(rdt);
 }; }
+
+// ===================== terrain: cliffs, plateaus, ramps and high ground =====================
+// A level may list cliffs: { p: [[x,y], ...], h } (a polygon) or { e: [x, y, rx, ry], h } (an oval mesa).
+// h is in map units (10 units = 1 metre-ish in 3D). Overlapping cliffs stack, so a small mesa on a big one
+// makes a second tier. Roads ramp smoothly where they cross a cliff edge; a cliff with cut: true is a canyon
+// rim that the road runs below instead of climbing.
+const TER = { on: false };
+const TG = 6, TX0 = -72, TY0 = -72, TNX = Math.ceil((1352 - TX0) / TG) + 1, TNY = Math.ceil((792 - TY0) / TG) + 1;
+const HIGH_GROUND = 18, HIGH_BONUS = 0.15;
+function smooth01(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+// signed distance to a polygon: positive inside
+function polySD(P, x, y) {
+  let d = 1e9, inside = false;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+    const [ax, ay] = P[j], [bx, by] = P[i], ex = bx - ax, ey = by - ay, wx = x - ax, wy = y - ay;
+    const t = clamp((wx * ex + wy * ey) / (ex * ex + ey * ey || 1), 0, 1), dx = wx - ex * t, dy = wy - ey * t; d = Math.min(d, dx * dx + dy * dy);
+    if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+  }
+  return (inside ? 1 : -1) * Math.sqrt(d);
+}
+function cliffSD(c, x, y) {
+  if (c.e) { const [cx, cy, rx, ry] = c.e, k = Math.hypot((x - cx) / rx, (y - cy) / ry); return (1 - k) * Math.min(rx, ry); }
+  return polySD(c.p, x, y);
+}
+// ---------- shapes placed along the roads (the level's ter list) ----------
+//   ['ridge', pi, f0, f1, side, h, depth, inner]  a cliff beside road pi from f0 to f1 (fractions of its length);
+//                                                side 1 = right of the direction of travel, -1 = left
+//   ['canyon', pi, f0, f1, h, depth]              ridges on both sides
+//   ['rise', pi, f0, f1, h, width]                the road climbs onto a plateau and back down
+//   ['mesa', x, y, rx, ry, h]                     a free-standing table of rock
+// Ridge circles that would crowd any road are dropped, so a ridge never walls off a road.
+function terCircles(f, paths) {
+  const [kind, pi] = f, p = paths[pi]; if (!p) return [];
+  const f0 = f[2], f1 = f[3], out = [];
+  const add = (side, depth, inner) => { for (let d = p.len * f0; d <= p.len * f1; d += 12) { const r = depth / 2, q = posAt(p, d, side * (inner + r)); if (distToPaths(paths, q.x, q.y) >= r + 42) out.push([q.x, q.y, r]); } };
+  if (kind === 'ridge') add(f[4], f[6] || 150, f[7] || 50);
+  else if (kind === 'canyon') { add(1, f[5] || 150, 50); add(-1, f[5] || 150, 50); }
+  else if (kind === 'rise') { const w = f[5] || 170; for (let d = p.len * f0; d <= p.len * f1; d += 12) { const q = posAt(p, d); out.push([q.x, q.y, w]); } }
+  return out;
+}
+function terFeatures(lv, paths) {
+  const out = (lv.cliffs || []).slice();
+  for (const f of lv.ter || []) {
+    if (f[0] === 'mesa') out.push({ e: [f[1], f[2], f[3], f[4]], h: f[5] });
+    else { const c = terCircles(f, paths); if (c.length) out.push({ c, h: f[0] === 'ridge' ? f[5] : f[4] }); }
+  }
+  return out;
+}
+function featSD(c, grid) {
+  // signed distance (positive inside) on the terrain grid
+  if (!c.c) { for (let j = 0; j < TNY; j++) for (let i = 0; i < TNX; i++) grid[j * TNX + i] = cliffSD(c, TX0 + i * TG, TY0 + j * TG); return; }
+  grid.fill(-60);
+  for (const [cx, cy, r] of c.c) { const R = r + 60, i0 = Math.max(0, Math.floor((cx - R - TX0) / TG)), i1 = Math.min(TNX - 1, Math.ceil((cx + R - TX0) / TG)), j0 = Math.max(0, Math.floor((cy - R - TY0) / TG)), j1 = Math.min(TNY - 1, Math.ceil((cy + R - TY0) / TG));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const id = j * TNX + i, v = r - Math.hypot(TX0 + i * TG - cx, TY0 + j * TG - cy); if (v > grid[id]) grid[id] = v; } }
+}
+function gridAt(G2, x, y) { const fx = clamp((x - TX0) / TG, 0, TNX - 1.001), fy = clamp((y - TY0) / TG, 0, TNY - 1.001), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, k = j * TNX + i; return lerp(lerp(G2[k], G2[k + 1], u), lerp(G2[k + TNX], G2[k + TNX + 1], u), v); }
+function buildTerrain(L, paths) {
+  const lv = LEVELS[L], cl = terFeatures(lv, paths);
+  TER.on = cl.length > 0; TER.L = L; TER.paths = paths; if (!TER.on) return;
+  const n = TNX * TNY, raw = new Float32Array(n), rawR = new Float32Array(n), sd = new Float32Array(n), E = new Float32Array(n), dmin = new Float32Array(n).fill(1e9), ph = new Float32Array(n);
+  const jit = new Float32Array(n); for (let j = 0; j < TNY; j++) for (let i = 0; i < TNX; i++) jit[j * TNX + i] = (vnoise((TX0 + i * TG) / 38, (TY0 + j * TG) / 38) - 0.5) * 14;
+  for (const c of cl) { featSD(c, sd); for (let id = 0; id < n; id++) { const v = c.h * smooth01(-9, 9, sd[id] + jit[id]); raw[id] += v; if (!c.cut) rawR[id] += v; } }
+  // road heights: the ground height along the road (canyon rims ignored), smoothed into ramps
+  for (const p of paths) {
+    let hs = p.pts.map(q => gridAt(rawR, q.x, q.y));
+    for (let pass = 0; pass < 3; pass++) { const R = 11, o = []; for (let k = 0; k < hs.length; k++) { let s = 0, m = 0; for (let q = Math.max(0, k - R); q <= Math.min(hs.length - 1, k + R); q++) { s += hs[q]; m++; } o.push(s / m); } hs = o; }
+    p.pts.forEach((q, k) => q.h = hs[k]); p.hs = hs;
+  }
+  // stamp the roads into the ground: flat on the road, blending back to the cliffs beside it
+  const RB = 58;
+  for (const p of paths) for (let k = 0; k < p.pts.length; k += 2) {
+    const q = p.pts[k], i0 = Math.max(0, Math.floor((q.x - RB - TX0) / TG)), i1 = Math.min(TNX - 1, Math.ceil((q.x + RB - TX0) / TG)), j0 = Math.max(0, Math.floor((q.y - RB - TY0) / TG)), j1 = Math.min(TNY - 1, Math.ceil((q.y + RB - TY0) / TG));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const id = j * TNX + i, d = Math.hypot(TX0 + i * TG - q.x, TY0 + j * TG - q.y); if (d < dmin[id]) { dmin[id] = d; ph[id] = q.h; } }
+  }
+  for (let id = 0; id < n; id++) { const d = dmin[id]; E[id] = d >= RB ? raw[id] : lerp(ph[id], raw[id], smooth01(42, RB, d)); }
+  TER.E = E; TER.raw = raw;
+}
+function EH(x, y) {
+  if (!TER.on) return 0;
+  const fx = clamp((x - TX0) / TG, 0, TNX - 1.001), fy = clamp((y - TY0) / TG, 0, TNY - 1.001), i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j, E = TER.E, k = j * TNX + i;
+  return lerp(lerp(E[k], E[k + 1], u), lerp(E[k + TNX], E[k + TNX + 1], u), v);
+}
+// how much the ground rises or falls within r of a point (cliff faces and steep ramps)
+function slopeAt(x, y, r = 14) { if (!TER.on) return 0; const h = EH(x, y); let m = 0; for (let a = 0; a < 8; a++) m = Math.max(m, Math.abs(EH(x + Math.cos(a * 0.785) * r, y + Math.sin(a * 0.785) * r) - h)); return m; }
+function onSlope(x, y, r = 14) { return TER.on && slopeAt(x, y, r) > 5; }
+// height of the road nearest a point
+function roadHAt(x, y) { if (!TER.on) return 0; const n = nearestPathPoint(TER.paths, x, y); return n ? (TER.paths[n.pi].pts[n.idx].h || 0) : 0; }
+function isHighGround(x, y) { return TER.on && EH(x, y) - roadHAt(x, y) >= HIGH_GROUND; }
+
+// build the terrain before the build spots are placed, and keep spots off cliff faces
+{ const _ms = makeSpots; makeSpots = function (L, paths) { buildTerrain(L, paths); const s = _ms(L, paths); if (TER.on) { s.forEach(p => { p.hg = isHighGround(p.x, p.y); }); addHighSpots(L, paths, s); } return s; }; }
+// extra build spots up on the cliff tops, a little further from the road than the normal ones
+function addHighSpots(L, paths, spots) {
+  const lv = LEVELS[L]; let added = 0;
+  for (const off of [104, 130]) for (const p of paths) for (let d = 60; d < p.len && added < 7; d += 30) {
+    const q = posAt(p, d);
+    for (const side of [1, -1]) {
+      const x = q.x - Math.sin(q.a) * off * side, y = q.y + Math.cos(q.a) * off * side;
+      if (x < 55 || x > W - 55 || y < 95 || y > H - 45) continue;
+      if (inBlocked(x, y, 20) || inPond(lv.ponds, x, y, 34) || distToPaths(paths, x, y) < 62) continue;
+      if (!isHighGround(x, y) || onSlope(x, y, 20)) continue;
+      if (spots.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < 118 * 118)) continue;
+      spots.push({ x: Math.round(x), y: Math.round(y), hg: true }); added++;
+    }
+  }
+}
+// towers on high ground see further
+{ const _ts = tstats; tstats = function (T) { const s = _ts(T); if (T.hg === undefined) T.hg = !!(T.spot && T.spot.hg) || isHighGround(T.x, T.y); if (T.hg && s.range) s.range *= 1 + HIGH_BONUS; return s; }; }
+{ const _bt = buildTower; buildTower = function (spot, type) { const ok = _bt(spot, type); if (ok && spot.tower && spot.tower.hg && !G.demo) floatText(spot.x, spot.y - 60, 'High ground: +15% range', '#80d8ff', 1.6, 18); return ok; }; }
+
+// ---------- painting the cliff faces into the ground textures ----------
+function paintCliffs(c, lv, B, x0, y0, x1, y1) {
+  if (!TER.on) return;
+  const E = TER.E, cv = document.createElement('canvas'); cv.width = TNX; cv.height = TNY;
+  const x = cv.getContext('2d'), id = x.createImageData(TNX, TNY), D = id.data;
+  const rk = hexRGB(B.rock), rd = hexRGB(B.rockd), gd = hexRGB(shade(B.gd, -0.3)), lt = [255, 246, 216];
+  for (let j = 1; j < TNY - 1; j++) for (let i = 1; i < TNX - 1; i++) {
+    const k = j * TNX + i, h = E[k], gx = (E[k + 1] - E[k - 1]) / (2 * TG), gy = (E[k + TNX] - E[k - TNX]) / (2 * TG), g = Math.hypot(gx, gy), o = k * 4;
+    if (g > 0.3) { // rock face, banded by height
+      const band = (Math.sin(h / 4.2) + 1) / 2, a = smooth01(0.3, 0.75, g);
+      for (let q = 0; q < 3; q++) D[o + q] = rk[q] + (rd[q] - rk[q]) * band;
+      D[o + 3] = 255 * a;
+    } else if (g > 0.12) { for (let q = 0; q < 3; q++) D[o + q] = gd[q]; D[o + 3] = 255 * (g - 0.12) * 2.2; }
+    else if (h > 4) { for (let q = 0; q < 3; q++) D[o + q] = lt[q]; D[o + 3] = 255 * Math.min(0.2, h / 280); }
+  }
+  x.putImageData(id, 0, 0);
+  c.save(); c.imageSmoothingEnabled = true; c.drawImage(cv, TX0 - TG / 2, TY0 - TG / 2, TNX * TG, TNY * TG);
+  // cracks and ledges on the faces
+  const r = rng(TER.L * 31 + 5); c.lineCap = 'round';
+  for (let n = 0; n < 2600; n++) {
+    const px = TX0 + r() * (TNX - 1) * TG, py = TY0 + r() * (TNY - 1) * TG; if (px < x0 || px > x1 || py < y0 || py > y1) continue;
+    const s = slopeAt(px, py, 6); if (s < 3.5) continue;
+    c.strokeStyle = r() < 0.6 ? shade(B.rockd, -0.25) : shade(B.rock, 0.18); c.lineWidth = 1 + r() * 1.4; c.globalAlpha = 0.55;
+    c.beginPath(); c.moveTo(px, py); c.lineTo(px + (r() - 0.5) * 10, py + 2 + r() * 6); c.stroke();
+  }
+  c.restore();
+}
+
+// ---------- 3D: lift everything that moves onto the ground under it ----------
+// render3D places objects as if the ground were flat; this runs before (-1) and after (+1) it to add the height.
+function terrainLift(dir) {
+  if (!GL || !GL.ents) return;
+  const now = performance.now(), fdt = Math.min(0.1, (now - (TER.lt || now)) / 1000); if (dir > 0) TER.lt = now;
+  for (const [k, o] of GL.ents) {
+    const u = o.userData;
+    if (dir < 0) { if (u._eh) o.position.y -= u._eh; u._eh = 0; continue; }
+    const tgt = EH((o.position.x + 64) / U3, (o.position.z + 36) / U3) * U3;
+    u._ehs = u._ehs === undefined ? tgt : u._ehs + (tgt - u._ehs) * Math.min(1, fdt * 14);
+    u._eh = u._ehs; o.position.y += u._eh;
+  }
+}
+// boulders and scree at the foot of the cliffs
+function terrainDeco(B, biome, r) {
+  if (!TER.on) return; let n = 0;
+  for (let i = 0; i < 6000 && n < 90; i++) {
+    let x = -40 + r() * 1360, y = -40 + r() * 800; if (slopeAt(x, y, 10) < 7) continue;
+    // slide down to the foot of the face
+    for (let s = 0; s < 3; s++) { let bx = x, by = y, bh = EH(x, y); for (let a = 0; a < 8; a++) { const qx = x + Math.cos(a * 0.785) * 9, qy = y + Math.sin(a * 0.785) * 9, h = EH(qx, qy); if (h < bh) { bh = h; bx = qx; by = qy; } } x = bx; y = by; }
+    if (distToPaths(G.paths, x, y) < 50 || G.spots.some(s => (s.x - x) ** 2 + (s.y - y) ** 2 < 52 * 52)) continue;
+    n++; addDeco('rock', X3(x), EH(x, y) * U3 - 0.2, Z3(y), 0.7 + r() * 0.9, B, r, biome);
+  }
+}
 
 // ---------- Rendering, input, screens ----------
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
@@ -4173,6 +4343,122 @@ document.addEventListener('click', ev => {
 show('title');
 document.fonts && document.fonts.ready.then(() => { WMAP = null; });
 requestAnimationFrame(frame);
+
+// ===================== forks and paths that open part-way through a level =====================
+// Level options:
+//   forks: [[0, 1], ...]  paths that share a start; each enemy sent down one of them takes the next branch in turn
+//   opens: [[pi, f], ...] path pi starts barricaded and breaks open at wave round(f * waves)
+function pathOpen(pi) { return !G.closed || !G.closed.has(pi); }
+function routePi(pi) {
+  const lv = LEVELS[G.L], n = G.paths.length; pi = ((pi % n) + n) % n;
+  const grp = (lv.forks || []).find(f => f.includes(pi));
+  if (grp) { const open = grp.filter(pathOpen); if (open.length) { G.forkN = (G.forkN || 0) + 1; return open[G.forkN % open.length]; } }
+  if (pathOpen(pi)) return pi;
+  for (let k = 0; k < n; k++) if (pathOpen(k)) return k;
+  return 0;
+}
+// where the barricade stands: the first point of the path that is on screen and clear of every other path
+function gatePoint(pi) {
+  const p = G.paths[pi], others = G.paths.filter((_, i) => i !== pi);
+  for (let k = 0; k < p.pts.length; k += 2) {
+    const q = p.pts[k]; if (q.x < 80 || q.x > W - 80 || q.y < 110 || q.y > H - 70) continue;
+    if (others.length && distToPaths(others, q.x, q.y) < 70) continue;
+    const g = p.pts[Math.min(p.pts.length - 1, k + 10)]; return { x: g.x, y: g.y, a: g.a, k: k + 10 };
+  }
+  const q = p.pts[p.entry]; return { x: q.x, y: q.y, a: q.a, k: p.entry };
+}
+function setupRoutes() {
+  const lv = LEVELS[G.L]; G.closed = new Set(); G.gates = []; G.forkN = 0;
+  if (G.gm === 'endless' || G.gm === 'rush' || !lv.opens) return;
+  for (const [pi, f] of lv.opens) {
+    if (pi >= G.paths.length) continue;
+    const at = clamp(Math.round(G.waves.length * f), 1, G.waves.length - 1);
+    G.closed.add(pi); G.gates.push(Object.assign({ pi, f, at, open: false }, gatePoint(pi)));
+  }
+}
+{ const _an = afterNewGame; afterNewGame = function () { _an(); setupRoutes(); }; }
+function openPath(gt) {
+  gt.open = true; G.closed.delete(gt.pi); G.opened = gt; gt.t = 0;
+  if (G.demo) return;
+  G.shake = Math.max(G.shake || 0, 16); sfx('boss');
+  floatText(W / 2, 170, 'THE BARRICADE HAS FALLEN! A new path is open', '#ffab40', 3.2, 30);
+  for (let i = 0; i < 5; i++) G.fx.push({ k: 'boom', x: gt.x + rand(-34, 34), y: gt.y + rand(-20, 20), t: -i * 0.12, T: 0.6, r: 55, col: '#ffca28' });
+  fxPuff(gt.x, gt.y, 24, '#bcaaa4');
+  if (GL && gt.o) { gt.o.parent && gt.o.parent.remove(gt.o); disposeObj(gt.o); gt.o = null; }
+}
+{ const _sw = sendWave; sendWave = function (early) {
+  if (!G.closed) setupRoutes();
+  if (G.wave === 0) for (const g of G.gates) g.at = clamp(Math.round(G.waves.length * g.f), 1, G.waves.length - 1); // other modes may have changed the wave count
+  const opening = G.gates.filter(g => !g.open && g.at === G.wave);
+  opening.forEach(openPath);
+  const before = new Set(G.spawnQ), w0 = G.wave;
+  _sw(early);
+  if (G.wave === w0) return;
+  const fresh = G.spawnQ.filter(q => !before.has(q));
+  fresh.forEach((q, i) => { q.pi = routePi(q.pi); });
+  // the wave that breaks a barricade sends a share of its troops straight down the new road
+  for (const gt of opening) fresh.forEach((q, i) => { if (i % 2 === 0 && !q.tag) q.pi = gt.pi; });
+  // warn one wave ahead
+  for (const gt of G.gates) if (!gt.open && gt.at === G.wave && !G.demo && !G.hideGates) { floatText(gt.x, gt.y - 70, 'The barricade is cracking!', '#ffab40', 3, 20); G.shake = Math.max(G.shake || 0, 5); }
+}; }
+// entrance buttons only for roads that are open (or open with the coming wave), one per entrance
+{ const _eb = entranceButtons; entranceButtons = function () {
+  const r = _eb(); if (!G || !G.closed) return r;
+  const out = [];
+  for (const b of r) { const willOpen = G.gates.some(g => g.pi === b.pi && !g.open && g.at === G.wave); if (!pathOpen(b.pi) && !willOpen) continue; if (out.some(o => Math.hypot(o.x - b.x, o.y - b.y) < 30)) continue; out.push(b); }
+  if (!out.length && r.length) out.push(r[0]);
+  return out;
+}; }
+// ---------- the barricade itself ----------
+function mkGate3D(gt) {
+  const B = biomeOf(LEVELS[G.L]), g = new THREE.Group();
+  for (let i = -3; i <= 3; i++) { const z = i * 1.05; part(g, GDode(0.75 + (i % 2) * 0.25), i % 2 ? B.rock : B.rockd, (i % 2) * 0.5, 0.45, z, { r: [i, i * 2, 0] }); }
+  for (const sd of [-0.9, 0.9]) { part(g, GCyl(0.32, 0.32, 7.6, 7), '#6d4c41', sd, 1.15 + (sd > 0 ? 0.5 : 0), 0, { r: [Math.PI / 2, 0, 0] });
+    for (let i = -3; i <= 3; i++) part(g, GCone(0.18, 1.3, 5), '#cfd8dc', sd - 0.6, 1.15 + (sd > 0 ? 0.5 : 0), i * 1.1, { r: [0, 0, Math.PI / 2], ol: false }); }
+  part(g, GCyl(0.1, 0.1, 3.4, 5), '#5d4037', -1.8, 1.7, 3.8); const sg = part(g, GBox(0.12, 1.1, 1.8), '#8d6e63', -1.8, 3.2, 3.8); part(g, GBox(0.14, 0.18, 1.2), '#c62828', -1.72, 3.25, 3.8, { ol: false });
+  g.position.set(X3(gt.x), EH(gt.x, gt.y) * U3, Z3(gt.y)); g.rotation.y = -gt.a; return g;
+}
+{ const _b3 = build3D; build3D = function () { const ok = _b3(); if (ok && G.gates) for (const gt of G.gates) { gt.o = null; if (!gt.open) { gt.o = mkGate3D(gt); GL.scene.add(gt.o); } } return ok; }; }
+// labels and warning rings, drawn over both the 2D and 3D views
+function drawGates(c) {
+  if (!G || !G.gates || !G.gates.length) return;
+  const t = G.time;
+  for (const gt of G.gates) {
+    const p = SP(gt.x, gt.y, 40);
+    if (!gt.open) {
+      if (!G.r3) { c.save(); c.translate(gt.x, gt.y); c.rotate(gt.a + Math.PI / 2); for (let i = -3; i <= 3; i++) circ(c, i * 10, 0, 7, i % 2 ? '#8d8173' : '#6d6459', OL, 2); rrect(c, -38, -4, 76, 8, 3, '#6d4c41', OL, 2); c.restore(); }
+      if (G.hideGates) { const q = SP(gt.x, gt.y, 40); txt(c, '?', q.x, q.y - 30 * TS, 22, '#ffab40', 'center'); continue; }
+      const n = gt.at - G.wave, soon = n <= 1, s = soon ? 'Breaks next wave!' : 'Breaks on wave ' + (gt.at + 1);
+      c.save(); c.font = `bold ${Math.round(15 * TS)}px sans-serif`; c.textAlign = 'center'; const w = c.measureText(s).width + 18;
+      const y = p.y - 34 * TS; rrect(c, p.x - w / 2, y - 14 * TS, w, 24 * TS, 8, soon ? 'rgba(160,40,20,0.9)' : 'rgba(40,25,10,0.82)', soon ? '#ffab40' : '#c9a46a', 2);
+      c.fillStyle = '#fff'; c.fillText(s, p.x, y + 4 * TS); c.restore();
+      if (soon) { c.save(); c.globalAlpha = 0.4 + Math.sin(t * 6) * 0.3; ell(c, p.x, p.y + 30, 60 * TS, 24 * TS, null, '#ff6d00', 4); c.restore(); }
+    } else if (gt.t < 5) { gt.t += 1 / 60; c.save(); c.globalAlpha = Math.max(0, 1 - gt.t / 5) * (0.6 + Math.sin(t * 8) * 0.4); c.fillStyle = '#ff6d00'; c.font = `bold ${Math.round(34 * TS)}px sans-serif`; c.textAlign = 'center'; c.fillText('▼', p.x, p.y - 40 * TS); c.restore(); }
+  }
+}
+// 2D view: mark empty high-ground spots with a small blue up-arrow badge
+function drawHighSpots(c) {
+  if (!TER.on) return;
+  for (const s of G.spots) { if (!s.hg || s.tower) continue; const x = s.x + 20, y = s.y - 16;
+    circ(c, x, y, 9, '#4fc3f7', OL, 2); poly(c, [x - 5, y + 3, x, y - 4, x + 5, y + 3], '#e1f5fe'); }
+}
+{ const _rg = renderGame; renderGame = function (c) { _rg(c); drawHighSpots(c); drawGates(c); }; }
+{ const _r3 = renderGame3D; renderGame3D = function (c) { _r3(c); drawGates(c); }; }
+// ---------- extra roads built from a level's existing ones ----------
+//   alt:  [[pi, f0, f1, side, off], ...]  a branch that leaves road pi at f0, swings off to one side and rejoins at f1;
+//                                         it is added as a new road and forked with pi
+//   join: [[[[x, y], ...], pi, f], ...]   a road from new points that merges into road pi at f
+function samplePath(P, d0, d1, step = 36) { const out = []; for (let d = d0; d <= d1; d += step) { const q = posAt(P, d); out.push([Math.round(q.x), Math.round(q.y)]); } return out; }
+function applyRoads(lv) {
+  if (lv._roads) return; lv._roads = true;
+  for (const [pi, f0, f1, side, off] of lv.alt || []) {
+    const P = buildPath(lv.paths[pi]), a = P.len * f0, b = P.len * f1, raw = samplePath(P, 0, a);
+    for (let d = a; d <= b; d += 30) { const t = (d - a) / (b - a), q = posAt(P, d, side * off * Math.pow(Math.sin(Math.PI * t), 0.7)); raw.push([Math.round(q.x), Math.round(q.y)]); }
+    raw.push(...samplePath(P, b + 36, P.len - 1), lv.paths[pi][lv.paths[pi].length - 1]);
+    lv.forks = (lv.forks || []).concat([[pi, lv.paths.length]]); lv.paths.push(raw);
+  }
+  for (const [pts, pi, f] of lv.join || []) { const P = buildPath(lv.paths[pi]); lv.paths.push(pts.concat(samplePath(P, P.len * f, P.len - 1), [lv.paths[pi][lv.paths[pi].length - 1]])); }
+}
 
 // ---------- extras: bestiary, spell aiming, targeting, music, tutorial, modes, hero powers, achievements, settings ----------
 const PRIO = {
@@ -5957,6 +6243,1086 @@ function drawEliteBadges(c) {
   return _ec(b, a);
 }; }
 applyComfort();
+
+// ===================== terrain and routes for each level =====================
+// ter: cliff shapes (see terrain.js); alt / join: extra roads (see routes.js);
+// opens: [road, fraction of the waves] barricaded roads that break open mid-battle; note: added to the briefing
+const TERRAIN = {
+  'Greenmeadow Crossing': { ter: [['ridge', 0, 0.22, 0.45, -1, 45, 150], ['mesa', 1150, 140, 120, 60, 40]], note: 'Towers on the ridge above the road get high ground: +15% range.' },
+  'Millbrook Fields': { ter: [['rise', 0, 0.56, 0.82, 45, 150], ['ridge', 0, 0.08, 0.3, 1, 40, 120]], note: 'The road climbs over Millbrook Hill.' },
+  'Whisperwood': { ter: [['ridge', 0, 0.08, 0.35, -1, 50, 150], ['ridge', 1, 0.1, 0.4, 1, 40, 120]], opens: [[1, 0.35]], note: 'The southern trail is blocked by fallen trees, for now.' },
+  'Old Quarry': { ter: [['canyon', 0, 0.36, 0.6, 60, 130], ['mesa', 1180, 120, 110, 70, 55], ['ridge', 0, 0.62, 0.86, -1, 45, 140]], alt: [[0, 0.06, 0.3, -1, 170]], note: 'The road splits at the quarry gate and runs through a cutting in the rock.' },
+  'Sunscorch Dunes': { ter: [['mesa', 470, 150, 120, 75, 60], ['mesa', 200, 560, 130, 80, 50], ['mesa', 470, 150, 60, 36, 40]], opens: [[1, 0.3]], note: 'Sand blocks the northern pass until the wind shifts.' },
+  'Mirefen Bog': { ter: [['ridge', 0, 0.3, 0.5, 1, 35, 120], ['ridge', 0, 0.62, 0.85, -1, 35, 120]], alt: [[0, 0.04, 0.3, -1, 190]], note: 'The bog road forks around a hummock.' },
+  'Frostpeak Pass': { ter: [['rise', 0, 0.0, 0.62, 55, 160], ['ridge', 0, 0.05, 0.55, -1, 45, 130]], opens: [[1, 0.4]], note: 'One column marches along the high ledge. The low road is snowed in until mid-battle.' },
+  'Ashen Wastes': { ter: [['canyon', 0, 0.12, 0.34, 55, 130], ['mesa', 150, 160, 120, 70, 50]], join: [[[[-40, 470], [140, 450], [250, 420]], 0, 0.63]], opens: [[1, 0.5]], note: 'A lava flow seals the western road. It will not hold forever.' },
+  'Ruined Citadel': { ter: [['ridge', 0, 0.2, 0.55, 1, 50, 140], ['ridge', 1, 0.2, 0.55, -1, 50, 140], ['mesa', 1150, 560, 120, 80, 45]], opens: [[2, 0.45]], note: 'The north gate is barred. Watch it.' },
+  'The Shattered Throne': { ter: [['rise', 0, 0.36, 0.62, 50, 150], ['mesa', 220, 600, 130, 70, 45], ['ridge', 0, 0.05, 0.3, -1, 45, 130]], opens: [[1, 0.5]], note: 'The Throne stands on a plateau. A second host breaks through from the east mid-battle.' },
+  'Thornveil Hollow': { ter: [['ridge', 0, 0.12, 0.4, 1, 50, 150], ['mesa', 1150, 150, 110, 70, 45]], opens: [[1, 0.4]], note: 'Briars choke the northern trail, but not for long.' },
+  'Saltmarsh Delta': { ter: [['ridge', 0, 0.1, 0.45, -1, 35, 120], ['ridge', 1, 0.1, 0.45, 1, 35, 120]], opens: [[2, 0.5]], note: 'The northern channel floods open halfway through.' },
+  'Hollowsand Canyon': { ter: [['canyon', 0, 0.04, 0.27, 65, 100], ['ridge', 0, 0.62, 0.92, 1, 55, 130], ['mesa', 1180, 600, 100, 60, 50]], join: [[[[1320, 470], [1160, 470], [1000, 450]], 0, 0.5]], opens: [[1, 0.45]], note: 'A canyon road with walls to stand on. A rockslide opens a shortcut from the east.' },
+  'Wyrmrest Glacier': { ter: [['ridge', 0, 0.2, 0.75, 1, 60, 150], ['ridge', 0, 0.35, 0.6, 1, 40, 90, 90]], opens: [[1, 0.4]], note: 'An ice shelf rises between the two trails. The southern trail thaws mid-battle.' },
+  'Gloomhaven Ruins': { ter: [['rise', 0, 0.42, 0.76, 50, 130], ['mesa', 160, 160, 110, 70, 45], ['ridge', 0, 0.78, 0.98, -1, 45, 130]], alt: [[0, 0.06, 0.32, 1, 150]], note: 'The spiral road climbs through the dead city, and splits at its edge.' },
+  'Emberfall Caldera': { ter: [['ridge', 0, 0.08, 0.42, -1, 55, 140], ['ridge', 1, 0.08, 0.42, 1, 55, 140]], opens: [[1, 0.35]], note: 'The caldera rim towers over the roads. The southern road opens when the lava cools.' },
+  'Kingsroad Siege': { ter: [['mesa', 460, 120, 130, 70, 50], ['ridge', 0, 0.05, 0.3, 1, 40, 130], ['mesa', 1180, 600, 90, 60, 45]], opens: [[1, 0.35], [2, 0.65]], note: 'Two more roads are barricaded. Both will fall before the end.' },
+  'Shroudpine Depths': { ter: [['ridge', 0, 0.62, 0.92, -1, 50, 140], ['ridge', 1, 0.62, 0.92, 1, 50, 140], ['mesa', 160, 380, 100, 80, 40]], opens: [[1, 0.4]], note: 'The second trail is overgrown until mid-battle.' },
+  'The Drowned Crown': { ter: [['ridge', 0, 0.1, 0.3, 1, 35, 120], ['rise', 0, 0.62, 0.8, 40, 130]], join: [[[[1320, 140], [1180, 260], [1080, 330]], 0, 0.75]], opens: [[1, 0.6]], note: 'Late in the battle the Hag Queen opens a shortcut through the reeds.' },
+  'Starfall Summit': { ter: [['rise', 0, 0.36, 1, 45, 170], ['rise', 0, 0.66, 1, 45, 150], ['ridge', 0, 0.04, 0.3, 1, 45, 130]], opens: [[1, 0.4]], note: 'The road climbs two great steps to the summit. The southern ascent opens mid-battle.' },
+  'Obsidian Gate': { ter: [['canyon', 0, 0.6, 0.85, 55, 110], ['mesa', 1150, 450, 100, 60, 45]], opens: [[2, 0.5]], note: 'The final stretch runs through a black-glass gorge. The northern road opens mid-battle.' },
+  'The Hollow Throne': { ter: [['rise', 0, 0.78, 1, 45, 150], ['ridge', 0, 0.05, 0.35, 1, 45, 130]], opens: [[1, 0.3], [2, 0.6]], note: 'Two of the three roads are sealed. Both will open.' },
+  'Saltspray Shore': { ter: [['ridge', 0, 0.45, 0.85, 1, 45, 140], ['mesa', 1150, 600, 110, 70, 40]], alt: [[0, 0.08, 0.42, 1, 120]], note: 'The beach road splits around the dunes.' },
+  "Wreckers' Cove": { ter: [['ridge', 0, 0.1, 0.45, -1, 45, 130], ['mesa', 980, 200, 90, 60, 45]], opens: [[1, 0.4]], note: 'The southern landing is blocked by wreckage until mid-battle.' },
+  'Glimmerdeep Caverns': { ter: [['canyon', 0, 0.06, 0.3, 60, 110], ['ridge', 0, 0.75, 0.96, -1, 50, 130]], alt: [[0, 0.44, 0.78, -1, 170]], note: 'Tunnels split around a crystal pillar.' },
+  'Coral Causeway': { ter: [['rise', 0, 0.28, 0.72, 35, 110], ['ridge', 0, 0.75, 0.97, 1, 40, 120]], note: 'A raised causeway crosses the reef.' },
+  'The Echoing Mines': { ter: [['canyon', 0, 0.04, 0.33, 60, 110], ['mesa', 1180, 180, 90, 60, 45]], opens: [[1, 0.45]], note: 'The second shaft is boarded up. The kobolds are digging.' },
+  'Tidewrath Lagoon': { ter: [['ridge', 0, 0.1, 0.4, 1, 45, 130], ['ridge', 1, 0.05, 0.35, -1, 40, 120]], opens: [[1, 0.4]], note: 'The second fleet lands mid-battle.' },
+  'Crystal Heart': { ter: [['mesa', 660, 330, 150, 100, 55], ['mesa', 660, 330, 80, 55, 45], ['ridge', 0, 0.05, 0.3, -1, 45, 120]], opens: [[1, 0.35]], note: 'Two tiers of crystal rise from the cavern floor. The eastern tunnel collapses open mid-battle.' },
+  'Maw of the Deep': { ter: [['canyon', 2, 0.15, 0.5, 60, 110]], opens: [[2, 0.5]], note: 'The northern tunnel is sealed until the tide turns.' },
+  'Skyreach Steps': { ter: [['rise', 0, 0.24, 1, 40, 170], ['rise', 0, 0.48, 1, 40, 160], ['rise', 0, 0.72, 1, 40, 150], ['ridge', 0, 0.02, 0.2, 1, 50, 130]], alt: [[0, 0.1, 0.44, -1, 150]], note: 'Three great steps of cloud-stone, and a fork at the bottom.' },
+  'Thunderhead Bastion': { ter: [['rise', 0, 0.56, 1, 50, 160], ['mesa', 160, 560, 110, 70, 45], ['ridge', 0, 0.05, 0.45, -1, 45, 130]], opens: [[1, 0.4]], note: 'The bastion stands high. The northern bridge is raised until mid-battle.' },
+  'Halls of the Gale': { ter: [['ridge', 0, 0.55, 0.85, -1, 50, 130], ['mesa', 1150, 150, 90, 50, 40]], alt: [[0, 0.12, 0.45, -1, 160]], note: 'The halls split into two galleries.' },
+  "Storm King's Spire": { ter: [['rise', 0, 0.22, 0.5, 55, 140], ['ridge', 1, 0.05, 0.4, -1, 45, 120]], opens: [[1, 0.45]], note: 'The road climbs the spire. A second host arrives from the south mid-battle.' },
+  'The Falling Gate': { ter: [['canyon', 0, 0.05, 0.3, 60, 110], ['ridge', 0, 0.6, 0.9, -1, 50, 140]], alt: [[0, 0.32, 0.6, 1, 140]], note: 'A gorge, then a fork around a fallen gate.' },
+  'Bonefield Hollow': { ter: [['canyon', 0, 0.3, 0.55, 55, 110], ['mesa', 1150, 150, 100, 60, 45]], opens: [[1, 0.4]], note: 'The bone hollow is a sunken road. The northern bridge falls open mid-battle.' },
+  'River of Souls': { ter: [['ridge', 0, 0.05, 0.3, 1, 50, 130], ['rise', 0, 0.38, 0.6, 45, 130]], join: [[[[640, 760], [640, 640], [560, 540]], 0, 0.78]], opens: [[1, 0.5]], note: 'The river path climbs a bluff. A second host rises from the south mid-battle.' },
+  'Throne of the Hollow King': { ter: [['rise', 0, 0.8, 1, 45, 150], ['ridge', 0, 0.05, 0.4, 1, 50, 130], ['ridge', 1, 0.05, 0.4, -1, 50, 130]], opens: [[1, 0.3], [2, 0.6]], note: 'Two roads are sealed by the King\'s magic. Both will break.' },
+  'Frostbell Village': { ter: [['mesa', 300, 150, 120, 60, 40], ['ridge', 0, 0.45, 0.75, 1, 40, 130]], alt: [[0, 0.06, 0.34, 1, 130]], note: 'The village road splits around the green.' },
+  'Candlewick Market': { ter: [['ridge', 0, 0.1, 0.4, -1, 40, 130], ['mesa', 1150, 600, 100, 60, 40]], opens: [[1, 0.5]], note: 'The market road is closed until mid-battle.' },
+  'The Yule Throne': { ter: [['rise', 1, 0.55, 1, 45, 150], ['ridge', 0, 0.2, 0.5, -1, 45, 130]], opens: [[1, 0.4]], note: 'The Yule Throne sits on a snowy rise. The southern road opens mid-battle.' },
+};
+for (const L of LEVELS) {
+  const T = TERRAIN[L.name]; if (!T || L.custom) continue;
+  Object.assign(L, { ter: T.ter, opens: T.opens, alt: T.alt, join: T.join });
+  applyRoads(L);
+  if (T.note && !L.desc.includes(T.note)) L.desc += ' ' + T.note;
+}
+
+// ===================== fixes: rally point, early-wave button =====================
+
+// ---- rally point ----
+// While choosing a rally point the tower's button ring is hidden (it used to swallow taps on the road
+// near the tower), the tap snaps to the nearest road point inside the tower's range, and a miss keeps
+// rally mode on instead of quietly cancelling it.
+{ const _mi = menuItems; menuItems = function () { if (G && G.mode === 'rally') return []; return _mi(); }; }
+function rallyTarget(T, x, y) {
+  let best = null, m = 1e9;
+  for (const p of G.paths) { if (typeof pathOpen === 'function' && G.closed && !pathOpen(G.paths.indexOf(p))) continue;
+    for (const q of p.pts) { if (!inRange(T, q, T.s.range * 0.98)) continue; const d = Math.hypot(q.x - x, q.y - y); if (d < m) { m = d; best = q; } } }
+  return best && m < 130 ? best : null;
+}
+{ const _cl = click; click = function (x, y) {
+  if (screen === 'game' && G && !G.over && !G.paused && G.mode === 'rally' && G.sel && G.sel.T) {
+    if (hudButtons().some(b => Math.hypot(x - b.x, y - b.y) < b.r)) { G.mode = null; return _cl(x, y); }
+    const T = G.sel.T, a = SP(T.x, T.y, 0);
+    const w0 = WP(x, y); if (Math.hypot(w0.x - T.x, w0.y - T.y) < 26 && !rallyTarget(T, w0.x, w0.y)) { G.mode = null; sfx('click'); return; } // tap the tower's own spot: cancel
+    const w = WP(x, y), q = rallyTarget(T, w.x, w.y);
+    if (q) { setRally(T, q.x, q.y); G.fx.push({ k: 'ring', x: q.x, y: q.y, r: 24, t: 0, T: 0.5, col: '#ffeb3b' }); sfx('click'); G.mode = null; G.sel = null; }
+    else floatText(w.x, w.y, 'Tap the road inside the circle', '#ff8a80', 1, 14);
+    return;
+  }
+  return _cl(x, y);
+}; }
+
+// ---- early-wave button ----
+// It no longer pops up the instant a wave finishes spawning, hides while a menu, spell or hero move is
+// active, steps aside from build spots, towers and the HUD, and loses to a tower or spot under the finger.
+const EB = { since: 0, lock: 0, had: false };
+function ebBlockers() {
+  const out = hudButtons().map(b => ({ x: b.x, y: b.y, r: b.r + 6 }));
+  out.push({ box: [0, 0, 400 * TS, 100 * TS] });
+  for (const s of G.spots) { const p = SP(s.x, s.y, 0); out.push({ x: p.x, y: p.y, r: (s.tower ? 44 : 34) * Math.min(TS, 1.3) }); }
+  if (G.hero && !G.hero.dead) { const p = SP(G.hero.x, G.hero.y, 24); out.push({ x: p.x, y: p.y, r: 26 }); }
+  return out;
+}
+function ebHits(bl, x, y, r) { return bl.some(o => o.box ? (x + r > o.box[0] && x - r < o.box[0] + o.box[2] && y + r > o.box[1] && y - r < o.box[1] + o.box[3]) : Math.hypot(o.x - x, o.y - y) < o.r + r); }
+{ const _eb = entranceButtons; entranceButtons = function () {
+  const r = _eb(); const now = performance.now();
+  if (!r.length) { EB.had = false; return r; }
+  if (!EB.had) { EB.had = true; EB.since = now; }
+  if (G.wave > 0 && (now - EB.since < 1500 || now < EB.lock)) return [];
+  if (G.sel || G.mode || G.selHero || G._noEB) return [];
+  const bl = ebBlockers();
+  for (const b of r) {
+    if (!ebHits(bl, b.x, b.y, b.r)) continue;
+    // slide along the road into the map until it is clear
+    const p = G.paths[b.pi]; let placed = false;
+    for (let k = 1; k < 14 && !placed; k++) { const q = p.pts[Math.min(p.pts.length - 1, p.entry + k * 6)], a = SP(q.x, q.y, 20), x = clamp(a.x, 40 * TS, W - 40 * TS), y = clamp(a.y, 110, H - 40 * TS);
+      if (!ebHits(bl, x, y, b.r)) { b.x = x; b.y = y; placed = true; } }
+    if (!placed) { // walk along the screen edge from where it was pinned
+      const x0 = b.x, y0 = b.y, onX = x0 <= 41 * TS || x0 >= W - 41 * TS;
+      for (let k = 1; k < 30 && !placed; k++) for (const sg of [-1, 1]) { const x = onX ? x0 : clamp(x0 + sg * k * 28, 40 * TS, W - 40 * TS), y = onX ? clamp(y0 + sg * k * 28, 110, H - 40 * TS) : y0;
+        if (!ebHits(bl, x, y, b.r)) { b.x = x; b.y = y; placed = true; break; } }
+    }
+  }
+  return r;
+}; }
+// a tap that lands on a tower, an empty spot or the hero goes to them, not the wave button
+function tapOnThing(x, y) {
+  if (!G) return false;
+  const h = G.hero; if (h && !h.dead) { const p = SP(h.x, h.y, 24), hb = G.r3 ? p : { x: h.x, y: h.y - 18 }; if (Math.hypot(x - hb.x, y - hb.y) < 26) return true; }
+  for (const T of G.towers) { const a = SP(T.x, T.y, 0); if (Math.abs(x - a.x) < 36 && y < a.y + 22 && y > a.y - (G.r3 ? 110 : 70)) return true; }
+  const w = WP(x, y); return G.spots.some(s => !s.tower && Math.hypot(w.x - s.x, w.y - s.y) < 30 * Math.min(TS, 1.3));
+}
+{ const _cl = click; click = function (x, y) {
+  if (screen === 'game' && G && !G.over) G._noEB = tapOnThing(x, y);
+  try { return _cl(x, y); } finally { if (G) G._noEB = false; }
+}; }
+{ const _sw = sendWave; sendWave = function (early) { const r = _sw.apply(this, arguments); EB.lock = performance.now() + 1200; EB.had = false; return r; }; }
+
+// ===================== road barriers: things you build on the road =====================
+// Tap an empty stretch of road to open the barrier menu. Fliers and burrowing enemies ignore barriers;
+// bosses smash through blocking ones twice as fast.
+const BARRIERS = {
+  spikes: { name: 'Spike Trap', cost: 60, desc: 'Hits every walker that crosses it. Wears out after 30 hits.', hits: 30, dmg: 38, col: '#90a4ae' },
+  tar: { name: 'Tar Pit', cost: 55, desc: 'Walkers wade through at half speed. Dries up after 60 seconds.', life: 60, slowF: 0.5, r: 34, col: '#3e2723' },
+  wood: { name: 'Wooden Barricade', cost: 90, desc: 'Stops walkers until they smash it down. 450 health.', hp: 450, arm: 0, block: true, col: '#8d6e63' },
+  wall: { name: 'Stone Wall', cost: 190, desc: 'A heavy wall that holds a whole wave. 1400 health and 30% armor.', hp: 1400, arm: 0.3, block: true, col: '#9e9e9e', need: 6 },
+};
+const BAR_ORDER = ['spikes', 'tar', 'wood', 'wall'], BAR_MAX = 4;
+function barUnlocked(k) { const n = BARRIERS[k].need; return !n || G.L >= n || Object.keys(SAVE.stars || {}).length >= n || G.L === undefined; }
+function barMax() { return BAR_MAX + (G.barBonus || 0); }
+// where a barrier sits on each road it touches: { pi: distance along that road }
+function barMarks(x, y) { const m = {}; G.paths.forEach((p, pi) => { let best = 1e9, bi = -1; for (let i = 0; i < p.pts.length; i++) { const q = p.pts[i], d = (q.x - x) ** 2 + (q.y - y) ** 2; if (d < best) { best = d; bi = i; } } if (best < 26 * 26) m[pi] = bi * STEP; }); return m; }
+function roadSpotAt(x, y) {
+  const n = nearestPathPoint(G.paths, x, y); if (!n || n.d > 30) return null;
+  if (G.closed && G.closed.has && G.closed.has(n.pi)) return null;
+  const p = G.paths[n.pi], d = n.idx * STEP;
+  if (n.idx < p.entry + 8 || d > p.len - 90) return { bad: 'Too close to the edge of the map' };
+  if (n.x < 30 || n.x > W - 30 || n.y < 90 || n.y > H - 25) return { bad: 'Too close to the edge of the map' };
+  if ((G.bars || []).some(B => Math.hypot(B.x - n.x, B.y - n.y) < 48)) return { bad: 'Too close to another barrier' };
+  if (G.ev && G.ev.traps && G.ev.traps.some(t => Math.hypot(t.x - n.x, t.y - n.y) < 50)) return { bad: 'Something is already built here' };
+  if (G.gates && G.gates.some(g => !g.open && Math.hypot(g.x - n.x, g.y - n.y) < 60)) return { bad: 'Something is already built here' };
+  return { x: n.x, y: n.y, a: p.pts[n.idx].a, pi: n.pi };
+}
+function buildBarrier(k, at) {
+  const D = BARRIERS[k]; if (G.gold < D.cost) return false;
+  if (G.bars.length >= barMax()) { floatText(at.x, at.y - 30, 'Barrier limit reached (' + barMax() + ')', '#ff8a80', 1.2, 15); return false; }
+  G.gold -= D.cost;
+  const B = { k, x: at.x, y: at.y, a: at.a, marks: barMarks(at.x, at.y), hp: D.hp || 0, max: D.hp || 0, hits: D.hits || 0, life: D.life || 0, spent: D.cost, born: G.time, hitT: 0 };
+  hoverItem = null; G.bars.push(B); fxPuff(B.x, B.y, 10, '#bcaaa4'); sfx('build'); if (G.r3 && GL && GL.scene) bar3D(B);
+  if (typeof onBarrier === 'function') onBarrier(B);
+  return true;
+}
+function removeBarrier(B, why) {
+  G.bars = G.bars.filter(b => b !== B); if (B.o && GL && GL.scene) GL.scene.remove(B.o); B.o = null;
+  for (const e of G.enemies) if (e.wall === B) e.wall = null;
+  fxPuff(B.x, B.y, 16, BARRIERS[B.k].col);
+  if (why === 'broken') { G.fx.push({ k: 'ring', x: B.x, y: B.y, r: 40, t: 0, T: 0.4, col: '#ffab40' }); floatText(B.x, B.y - 40, BARRIERS[B.k].name + ' destroyed!', '#ffab40', 1.2, 15); sfx('cannon'); }
+  if (G.sel && G.sel.B === B) G.sel = null;
+}
+function repairCost(B) { const D = BARRIERS[B.k]; if (D.block) return Math.max(10, Math.ceil((1 - B.hp / B.max) * D.cost * 0.6)); if (D.hits) return Math.max(10, Math.ceil((1 - B.hits / D.hits) * D.cost * 0.6)); return Math.max(10, Math.ceil((1 - B.life / D.life) * D.cost * 0.6)); }
+function repairBarrier(B) { const c = repairCost(B); if (G.gold < c) return false; G.gold -= c; B.spent += c; const D = BARRIERS[B.k]; B.hp = B.max; B.hits = D.hits || 0; B.life = D.life || 0; fxPuff(B.x, B.y, 8, '#a5d6a7'); sfx('build'); return true; }
+
+// ---- effect on enemies ----
+function walker(e) { return !e.dead && !e.def.fly && !(e.under > 0) && !e.climbT; }
+{ const _ue = updateEnemy; updateEnemy = function (e, dt) {
+  if (!G.bars || !G.bars.length) return _ue(e, dt);
+  const d0 = e.d; let w = e.wall;
+  if (w && (!G.bars.includes(w) || !walker(e))) { w = e.wall = null; }
+  if (w) { // held at a barricade: still affected by burns, stuns and so on, but attacks the barrier instead of walking
+    const sp = e.def.spd; e.def.spd = 0; try { _ue(e, dt); } finally { e.def.spd = sp; }
+    if (e.dead || e.stunT > 0 || e.freezeT > 0 || e.blocker) return;
+    e.wallT = (e.wallT || 0) - dt;
+    if (e.wallT <= 0) { e.wallT = e.def.atk || 1; e.atkAnim = 1; const dmg = (e.def.wallDmg || rnd(e.def.dmg || [5, 8])) * (e.def.boss ? 2 : 1) * (e.rage ? 1.5 : 1) * (1 - BARRIERS[w.k].arm); w.hp -= dmg; w.hitT = 0.15;
+      if (e.def.blast) { fxExplosion(e.x, e.y, 55, '#ff9100'); w.hp -= e.def.blast * 4; e.hp = 0; kill(e); }
+      if (w.hp <= 0) removeBarrier(w, 'broken'); }
+    return;
+  }
+  _ue(e, dt); if (e.dead || !walker(e)) return;
+  for (const B of G.bars) {
+    const bd = B.marks[e.pi]; if (bd === undefined) continue; const D = BARRIERS[B.k];
+    if (D.block) { const stop = bd - 16 - (e.qo || (e.qo = Math.random() * 16)) - e.def.size * 4; if (d0 <= stop + 1 && e.d > stop) { e.d = stop; const p = posAt(e.path, e.d, e.lane); e.x = p.x; e.y = p.y; e.wall = B; e.wallT = 0.3; break; } }
+    else if (D.hits) { if (d0 < bd && e.d >= bd) { hurt(e, D.dmg, 'phys'); B.hits--; B.hitT = 0.15; G.fx.push({ k: 'part', x: B.x, y: B.y - 6, vx: 0, vy: -30, g: 40, t: 0, T: 0.3, r: 4, col: '#cfd8dc' }); if (B.hits <= 0) { removeBarrier(B, 'worn'); break; } if (e.dead) return; } }
+    else if (D.slowF && Math.abs(e.d - bd) < D.r) slow(e, D.slowF, 0.3);
+  }
+}; }
+{ const _u = update; update = function (dt) {
+  const r = _u.apply(this, arguments);
+  if (G && G.bars && !G.over && screen === 'game') for (const B of G.bars.slice()) { B.hitT -= dt; if (BARRIERS[B.k].life) { B.life -= dt * (G.spawnQ.length || G.enemies.length ? 1 : 0.25); if (B.life <= 0) removeBarrier(B, 'dried'); } }
+  return r;
+}; }
+{ const _ang = afterNewGame; afterNewGame = function () { _ang.apply(this, arguments); G.bars = []; }; }
+
+// ---- menus ----
+{ const _mi = menuItems; menuItems = function () {
+  const s = G && G.sel; if (!s || (s.kind !== 'road' && s.kind !== 'bar')) return _mi();
+  const items = [];
+  if (s.kind === 'road') {
+    const a = SP(s.x, s.y, 10), x = clamp(a.x, 115 * TS, W - 115 * TS), cy = clamp(a.y - 10, 70 + 100 * TS, H - 120 * TS); items.cx = x; items.cy = cy; items.ring = [86, 70];
+    const P = [[-70, -26], [-24, -64], [24, -64], [70, -26]];
+    BAR_ORDER.forEach((k, i) => { const D = BARRIERS[k], ok = barUnlocked(k), full = G.bars.length >= barMax();
+      items.push({ id: 'bar_' + k, x: x + P[i][0], y: cy + P[i][1], cost: D.cost, glyph: 'bar_' + k, locked: !ok || full, lockMsg: !ok ? 'Unlocks after level ' + D.need : 'Barrier limit reached (' + barMax() + ')', title: D.name + ' (' + G.bars.length + '/' + barMax() + ' built)', desc: ok ? D.desc : 'Unlocks after level ' + D.need + '.', lines: [], act: () => { buildBarrier(k, s); G.sel = null; } }); });
+  } else {
+    const B = s.B, D = BARRIERS[B.k], a = SP(B.x, B.y, 10), x = clamp(a.x, 90 * TS, W - 90 * TS), cy = clamp(a.y - 10, 70 + 80 * TS, H - 120 * TS); items.cx = x; items.cy = cy; items.ring = [70, 64];
+    const worn = D.block ? B.hp < B.max : D.hits ? B.hits < D.hits : B.life < D.life - 1;
+    if (worn) items.push({ id: 'bar_fix', x: x - 40, y: cy - 50, cost: repairCost(B), glyph: 'bar_fix', title: 'Repair ' + D.name, desc: 'Back to full strength.', lines: [], act: () => { repairBarrier(B); G.sel = null; } });
+    const refund = Math.floor(B.spent * 0.5);
+    items.push({ id: 'sell', x: x + (worn ? 40 : 0), y: cy - 50, glyph: 'sell', title: 'Remove ' + D.name, desc: 'Refund ' + refund + ' gold', lines: [], act: () => { G.gold += refund; floatText(B.x, B.y - 30, '+' + refund, '#ffd54f'); removeBarrier(B); sfx('sell'); G.sel = null; } });
+  }
+  return items;
+}; }
+function barAt(x, y) { return (G.bars || []).find(B => Math.hypot(B.x - x, B.y - y) < 26); }
+// tapping road: select a barrier there, or open the build menu on empty road
+{ const _cl = click; click = function (x, y) {
+  if (screen !== 'game' || !G || G.over || G.paused || G.demo) return _cl(x, y);
+  const was = { sel: G.sel, mode: G.mode, hero: G.selHero, wave: G.wave, q: G.spawnQ.length, gold: G.gold, units: G.units.length };
+  if (was.sel || was.mode || was.hero) return _cl(x, y);
+  _cl(x, y);
+  if (G.sel || G.mode || G.selHero || G.wave !== was.wave || G.spawnQ.length !== was.q || G.gold !== was.gold || G.units.length !== was.units || G.over) return;
+  if (hudButtons().some(b => Math.hypot(x - b.x, y - b.y) < b.r)) return;
+  const w = WP(x, y), B = barAt(w.x, w.y);
+  if (B) { G.sel = { kind: 'bar', B }; sfx('click'); return; }
+  const at = roadSpotAt(w.x, w.y); if (!at) return;
+  if (at.bad) { floatText(w.x, w.y - 20, at.bad, '#ff8a80', 1, 14); return; }
+  G.sel = Object.assign({ kind: 'road' }, at); sfx('click');
+}; }
+
+// ---- icons ----
+{ const _g = glyph; glyph = function (c, id, x, y, s = 1) {
+  if (!id || !id.startsWith('bar_')) return _g(c, id, x, y, s);
+  c.save(); c.translate(x, y); c.scale(s, s); c.lineJoin = 'round';
+  if (id === 'bar_spikes') { rrect(c, -13, 4, 26, 6, 2, '#6d4c41', OL, 2); for (let i = -2; i <= 2; i++) poly(c, [i * 5 - 3, 5, i * 5, -10, i * 5 + 3, 5], '#cfd8dc', OL, 1.5); }
+  else if (id === 'bar_tar') { ell(c, 0, 3, 14, 8, '#3e2723', OL, 2); circ(c, -4, 1, 3, '#6d4c41'); circ(c, 5, 4, 2, '#6d4c41'); }
+  else if (id === 'bar_wood') { for (let i = -1; i <= 1; i++) rrect(c, i * 8 - 3, -10, 6, 20, 2, '#8d6e63', OL, 1.5); rrect(c, -13, -3, 26, 5, 2, '#5d4037', OL, 1.5); }
+  else if (id === 'bar_wall') { for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++) rrect(c, -13 + i * 9 - (r % 2) * 4, -10 + r * 7, 8, 6, 1, '#bdbdbd', OL, 1.4); }
+  else if (id === 'bar_fix') { c.rotate(-0.7); rrect(c, -3, -4, 6, 16, 2, '#8d6e63', OL, 2); rrect(c, -9, -12, 18, 8, 2, '#90a4ae', OL, 2); }
+  c.restore();
+}; }
+
+// ---- drawing: 2D ----
+function drawBarrier2D(c, B) {
+  const D = BARRIERS[B.k], sh = B.hitT > 0 ? Math.sin(G.time * 80) * 2 : 0;
+  c.save(); c.translate(B.x + sh, B.y); c.rotate(B.a + Math.PI / 2);
+  if (B.k === 'spikes') { rrect(c, -24, -7, 48, 14, 3, '#6d4c41', OL, 2); for (let i = -3; i <= 3; i++) poly(c, [i * 6.5 - 3, 0, i * 6.5, -12, i * 6.5 + 3, 0], '#cfd8dc', OL, 1.4); }
+  else if (B.k === 'tar') { c.globalAlpha = Math.min(1, 0.4 + B.life / D.life); ell(c, 0, 0, 30, 18, '#2b1a12', 'rgba(0,0,0,0.5)', 2); for (let i = 0; i < 4; i++) circ(c, Math.cos(G.time * 1.3 + i * 1.7) * 14, Math.sin(G.time + i) * 7, 2.5 + (i % 2), '#5d4037'); }
+  else if (B.k === 'wood') { for (let i = -3; i <= 3; i++) rrect(c, i * 8 - 3.5, -16, 7, 22, 2, i % 2 ? '#8d6e63' : '#795548', OL, 1.6); rrect(c, -30, -8, 60, 7, 2, '#5d4037', OL, 1.6); }
+  else { for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) rrect(c, -30 + i * 12 - (r % 2) * 6, -18 + r * 8, 11, 7, 1.5, r === 2 ? '#9e9e9e' : '#bdbdbd', OL, 1.4); }
+  c.restore();
+}
+function barBars(c) { // health / wear bars, both views
+  if (!G.bars) return;
+  for (const B of G.bars) { const D = BARRIERS[B.k], f = D.block ? B.hp / B.max : D.hits ? B.hits / D.hits : B.life / D.life; if (f > 0.999) continue;
+    const p = SP(B.x, B.y, 34), w = 36; rrect(c, p.x - w / 2 - 1, p.y - 1, w + 2, 7, 3, '#2b1a0e'); rrect(c, p.x - w / 2, p.y, w * Math.max(0, f), 5, 2, f > 0.5 ? '#7cd941' : f > 0.25 ? '#ffca28' : '#ff5252'); }
+  const s = G.sel; if (s && s.kind === 'road') { const p = SP(s.x, s.y, 0); c.save(); c.globalAlpha = 0.6 + Math.sin(G.time * 6) * 0.3; ell(c, p.x, p.y, 26, 14, 'rgba(255,235,59,0.15)', '#ffeb3b', 3); c.restore(); }
+  if (s && s.kind === 'bar') { const p = SP(s.B.x, s.B.y, 0); ell(c, p.x, p.y, 30, 16, null, '#ffeb3b', 3); }
+}
+{ const _rg = renderGame; renderGame = function (c) {
+  const extra = (G.bars || []).map(B => ({ bar: B, x: B.x, y: B.y - 2 }));
+  if (extra.length) G.decos.push(...extra);
+  try { _rg(c); } finally { if (extra.length) G.decos = G.decos.filter(d => !d.bar); }
+}; }
+{ const _dd = drawDeco; drawDeco = function (c, d, t) { if (d.bar) return drawBarrier2D(c, d.bar); return _dd(c, d, t); }; }
+{ const _ro = renderOverlay; renderOverlay = function (c, items, t) { try { barBars(c); } catch (e) {} return _ro(c, items, t); }; }
+
+// ---- drawing: 3D ----
+function bar3D(B) {
+  const g = new THREE.Group();
+  if (B.k === 'spikes') { part(g, GBox(0.9, 0.18, 4.6), '#6d4c41', 0, 0.1, 0); for (let i = -4; i <= 4; i++) for (const x of [-0.25, 0.25]) part(g, GCone(0.14, 0.7, 5), '#cfd8dc', x, 0.5, i * 0.5, { ol: false }); }
+  else if (B.k === 'tar') { part(g, GCyl(2.6, 2.6, 0.08, 18), '#21140d', 0, 0.05, 0, { s: [1, 1, 0.7], recv: true, cast: false, ol: false }); for (let i = 0; i < 5; i++) part(g, GSph(0.22, 8, 6), '#4e342e', Math.cos(i * 1.3) * 1.2, 0.1, Math.sin(i * 1.3) * 0.9, { ol: false, cast: false }); }
+  else if (B.k === 'wood') { for (let i = -3; i <= 3; i++) part(g, GCyl(0.26, 0.3, 2.2, 7), i % 2 ? '#8d6e63' : '#795548', 0, 1.1, i * 0.66); part(g, GBox(0.4, 0.4, 5), '#5d4037', 0.3, 0.9, 0); for (let i = -3; i <= 3; i += 2) part(g, GCone(0.26, 0.6, 6), '#a1887f', 0, 2.5, i * 0.66, { ol: false }); }
+  else { for (let r = 0; r < 3; r++) for (let i = 0; i < 5; i++) part(g, GBox(0.9, 0.62, 1.05), r === 2 ? '#bdbdbd' : '#9e9e9e', 0, 0.32 + r * 0.64, -2.1 + i * 1.05 + (r % 2) * 0.5 - 0.25); }
+  g.position.set(X3(B.x), EH(B.x, B.y) * U3, Z3(B.y)); g.rotation.y = -B.a; B.o = g; GL.scene.add(g); return g;
+}
+{ const _b3 = build3D; build3D = function () { const ok = _b3(); if (ok && G.bars) for (const B of G.bars) bar3D(B); return ok; }; }
+{ const _r3d = render3D; render3D = function (dt) { if (G && G.bars) for (const B of G.bars) if (B.o) { B.o.position.x = X3(B.x) + (B.hitT > 0 ? Math.sin(G.time * 80) * 0.08 : 0); if (BARRIERS[B.k].life) B.o.scale.setScalar(0.6 + 0.4 * Math.min(1, B.life / BARRIERS[B.k].life * 2)); } return _r3d(dt); }; }
+
+// ===================== battlefield: weather, tides, rockslides, rope bridges, fork levers, terrain bonuses =====================
+
+// ---------- weather: one kind per attempt, for the whole level ----------
+const WEATHER = {
+  clear: { name: 'Clear skies', desc: 'No weather effects.' },
+  rain: { name: 'Thunderstorm', desc: 'Flyers 20% slower. Lightning strikes enemies.' },
+  fog: { name: 'Thick fog', desc: 'Tower range -10%.' },
+  snow: { name: 'Snowfall', desc: 'All enemies 10% slower.' },
+  heat: { name: 'Scorching sun', desc: 'Enemies 6% faster, kills give 10% more gold.' },
+  gale: { name: 'Gale', desc: 'Flyers 25% slower, Ranger range +10%.' },
+};
+const WX_FOR = { meadow: ['clear', 'clear', 'rain', 'fog', 'gale'], forest: ['clear', 'rain', 'fog', 'rain'], desert: ['clear', 'heat', 'heat', 'gale'], swamp: ['fog', 'rain', 'clear'], snow: ['snow', 'snow', 'clear', 'gale'], volcano: ['heat', 'clear', 'heat'], cave: ['clear'], coast: ['clear', 'rain', 'gale', 'fog'], sky: ['gale', 'rain', 'clear', 'fog'], abyss: ['clear', 'fog'], ruins: ['clear', 'rain', 'fog'] };
+function pickWeather() {
+  const lv = LEVELS[G.L]; if (G.demo || !lv) return 'clear';
+  if (lv.festive) return Math.random() < 0.7 ? 'snow' : 'clear';
+  const o = WX_FOR[lv.biome] || ['clear']; return o[Math.floor(Math.random() * o.length)];
+}
+function wxRangeMul(T) { const w = G.wx; return (w === 'fog' ? 0.9 : 1) * (w === 'gale' && T && T.type === 'ranger' ? 1.1 : 1); }
+function wxSpeedMul(e) { const w = G.wx, fly = e.def.fly; return w === 'rain' && fly ? 0.8 : w === 'gale' && fly ? 0.75 : w === 'snow' ? 0.9 : w === 'heat' ? 1.06 : 1; }
+{ const _pt = pickTarget; pickTarget = function (T, r, air, ex) { return _pt(T, r * wxRangeMul(T), air, ex); }; }
+{ const _k = kill; kill = function (e) { const r = _k(e); if (G.wx === 'heat' && !G.demo) { const b = Math.round(e.gold * 0.1); if (b) G.gold += b; } return r; }; }
+function lightning(dt) {
+  if (G.wx !== 'rain' || G.demo || !G.enemies.length) return;
+  G.boltT = (G.boltT == null ? 14 : G.boltT) - dt; if (G.boltT > 0) return; G.boltT = 16 + Math.random() * 8;
+  const vis = G.enemies.filter(e => !e.dead && e.x > 20 && e.x < W - 20 && e.y > 90 && e.y < H - 10); if (!vis.length) return;
+  vis.sort((a, b) => b.hp - a.hp); const e = vis[Math.floor(Math.random() * Math.min(3, vis.length))];
+  hurt(e, 110 + 14 * G.wave, 'magic'); if (!e.def.boss) e.stunT = Math.max(e.stunT, 0.8);
+  G.bolt = { x: e.x, y: e.y, t: 0 }; G.flash = 0.35; fxExplosion(e.x, e.y, 30, '#b3e5fc'); sfx('zap'); if (typeof haptic === 'function') haptic(20);
+}
+
+// ---------- terrain bonuses ----------
+function spotBonus(type, x, y) {
+  const lv = LEVELS[G.L], out = [];
+  const hg = typeof isHighGround === 'function' && isHighGround(x, y);
+  if (type === 'bombard' && hg) out.push({ k: 'dmg', f: 1.15, why: 'High ground: shells roll downhill, +15% damage' });
+  const wet = (lv.ponds || []).some(p => ((x - p.x) / (p.rx + 110)) ** 2 + ((y - p.y) / (p.ry + 110)) ** 2 < 1) || lv.biome === 'coast' || (G.flood && G.flood.pts.some(q => Math.hypot(q.x - x, q.y - y) < 150));
+  if (type === 'harpoon' && wet) out.push({ k: 'range', f: 1.2, why: 'Waterside: +20% range' });
+  const near = (re, r) => (G.decos || []).filter(d => d.k && re.test(d.k) && Math.hypot(d.x - x, d.y - y) < r).length;
+  if (type === 'ranger' && near(/tree|pine|oak|palm|birch|willow|dead/, 95) >= 2) out.push({ k: 'rate', f: 1.12, why: 'Hidden in the trees: +12% fire rate' });
+  if (type === 'arcane' && (near(/crystal/, 130) >= 1 || lv.biome === 'cave' || lv.biome === 'abyss')) out.push({ k: 'dmg', f: 1.15, why: 'Crystal power: +15% damage' });
+  if (type === 'grove' && (lv.biome === 'snow' || lv.festive)) out.push({ k: 'slow', f: 1, why: 'Frozen ground: slows 10% more' });
+  if (type === 'alchemist' && lv.biome === 'volcano') out.push({ k: 'dmg', f: 1.12, why: 'Volcanic heat: +12% damage' });
+  return out;
+}
+{ const _ts = tstats; tstats = function (T) {
+  const s = _ts(T); if (!G || T.x == null || !T.type || !G.paths) return s;
+  if (T._tb === undefined || T._tbL !== G.L) { T._tb = spotBonus(T.type, T.x, T.y); T._tbL = G.L; }
+  for (const b of T._tb) { if (b.k === 'dmg' && s.dmg) { s.dmg[0] *= b.f; s.dmg[1] *= b.f; } else if (b.k === 'range' && s.range) s.range *= b.f; else if (b.k === 'rate' && s.rate) s.rate /= b.f; else if (b.k === 'slow' && s.slow) s.slow = Math.max(0.2, s.slow - 0.1); }
+  return s;
+}; }
+{ const _bt = buildTower; buildTower = function (spot, type) { const r = _bt.apply(this, arguments); const T = spot.tower; if (T && T.type === type && !G.demo) { const b = spotBonus(type, T.x, T.y); b.forEach((x, i) => floatText(T.x, T.y - 96 - i * 18, x.why, '#80deea', 2.2, 14)); } return r; }; }
+{ const _mi = menuItems; menuItems = function () {
+  const items = _mi(); const s = G && G.sel;
+  if (s && s.kind === 'spot') for (const it of items) if (it.tower) { const b = spotBonus(it.tower.type, s.spot.x, s.spot.y); if (b.length) it.desc = it.desc + ' Bonus here: ' + b.map(x => x.why).join('; ') + '.'; }
+  return items;
+}; }
+
+// ---------- tides: a low stretch of road floods every few waves ----------
+const FLOOD_LV = ['Mirefen Bog', 'Saltmarsh Delta', 'Saltspray Shore', "Wreckers' Cove", 'Coral Causeway', 'Tidewrath Lagoon', 'The Drowned Crown', 'River of Souls', 'Maw of the Deep'];
+function setupFlood() {
+  const lv = LEVELS[G.L]; G.flood = null; if (!FLOOD_LV.includes(lv.name) || G.demo) return;
+  const P = G.paths[0]; let c = Math.floor(P.pts.length * 0.45);
+  const pond = (lv.ponds || []).slice().sort((a, b) => b.rx * b.ry - a.rx * a.ry)[0];
+  if (pond) { let m = 1e9; P.pts.forEach((q, i) => { if (i < P.entry + 30 || i > P.pts.length - 40) return; const d = Math.hypot(q.x - pond.x, q.y - pond.y); if (d < m) { m = d; c = i; } }); }
+  const i0 = Math.max(P.entry + 10, c - 40), i1 = Math.min(P.pts.length - 30, c + 40);
+  G.flood = { pi: 0, i0, i1, pts: P.pts.slice(i0, i1 + 1).filter((_, k) => k % 2 === 0), on: false, t: 0, lvl: 0, every: 4 };
+}
+function inFlood(e) { const F = G.flood; if (!F || F.lvl < 0.5 || e.def.fly) return false; for (const q of F.pts) if (Math.abs(q.x - e.x) < 32 && Math.abs(q.y - e.y) < 32) return true; return false; }
+function floodWave() { const F = G.flood; if (!F || G.wave < 2 || (G.wave - 2) % F.every) return; F.on = true; F.t = 24; floatText(W / 2, 190, 'The tide is rising! Walkers in the water are slowed, and harpoons hit them harder.', '#4fc3f7', 3, 19, true); sfx('horn'); }
+{ const _h = hurt; hurt = function (e, amt, type, src) { if (src && src.type === 'harpoon' && e.wet) amt *= 1.25; return _h(e, amt, type, src); }; }
+
+// ---------- rockslides: tap the boulders on a cliff top to drop them on the road below ----------
+function setupSlides() {
+  const lv = LEVELS[G.L]; G.slides = []; if (G.demo || !TER.on) return;
+  for (const f of lv.ter || []) {
+    if (f[0] !== 'ridge' && f[0] !== 'canyon') continue; const P = G.paths[f[1]]; if (!P) continue;
+    const mid = P.len * (f[2] + f[3]) / 2, sides = f[0] === 'ridge' ? [f[4]] : [1, -1];
+    for (const sd of sides) {
+      const inner = f[0] === 'ridge' ? (f[7] || 50) : 50;
+      for (const off of [70, 90, 110, 130, 150]) {
+        const top = posAt(P, mid, sd * (inner + off)), road = posAt(P, mid, 0);
+        if (top.x < 60 || top.x > W - 60 || top.y < 110 || top.y > H - 50 || inBlocked(top.x, top.y, 20) || inPond(lv.ponds || [], top.x, top.y, 24)) continue;
+        if (!isHighGround(top.x, top.y) || G.spots.some(s => Math.hypot(s.x - top.x, s.y - top.y) < 48) || G.slides.some(o => Math.hypot(o.x - top.x, o.y - top.y) < 200)) continue;
+        G.slides.push({ x: top.x, y: top.y, tx: road.x, ty: road.y, cd: 0, roll: -1 }); break;
+      }
+      if (G.slides.length >= 2) return;
+    }
+  }
+}
+function triggerSlide(S) {
+  if (S.cd > 0) { floatText(S.x, S.y - 30, 'Boulders are being stacked: ' + Math.ceil(S.cd) + 's', '#ff8a80', 1, 14); return; }
+  S.cd = 40; S.roll = 0; sfx('cannon'); floatText(S.x, S.y - 40, 'Rockslide!', '#ffcc80', 1.2, 18);
+}
+function slideHit(S) {
+  G.shake = Math.max(G.shake, 10); fxExplosion(S.tx, S.ty, 70, '#a1887f'); for (let i = 0; i < 3; i++) fxPuff(S.tx + rand(-30, 30), S.ty + rand(-10, 10), 6, '#bcaaa4');
+  for (const e of G.enemies) if (!e.dead && !e.def.fly && !(e.under > 0) && Math.hypot(e.x - S.tx, e.y - S.ty) < 78) { hurt(e, 200 + 22 * G.wave, 'phys'); if (!e.def.boss && !e.dead) e.stunT = Math.max(e.stunT, 1.4); }
+  if (typeof haptic === 'function') haptic(40);
+}
+
+// ---------- rope bridges: the enemy cuts one branch of a fork partway through ----------
+const BRIDGE_LV = ['Mirefen Bog', 'Gloomhaven Ruins', 'Saltspray Shore', 'Glimmerdeep Caverns', 'Skyreach Steps', 'Halls of the Gale', 'The Falling Gate', 'Frostbell Village'];
+function setupForks() {
+  const lv = LEVELS[G.L]; G.levers = []; G.bridge = null; if (G.demo || !lv.forks || !lv.alt) return;
+  G.closed = G.closed || new Set();
+  lv.alt.forEach((a, k) => {
+    const fk = lv.forks[k]; if (!fk) return; const [pi, f0, f1, side] = a, idx = fk[1], P = G.paths[pi], A = G.paths[idx]; if (!P || !A) return;
+    let lp = null;
+    const DD = []; for (let k = 10; k <= 200; k += 14) DD.push(k); for (let k = -10; k >= -150; k -= 14) DD.push(k);
+    for (const dd of DD) for (const off of [46, 54, 120, 135]) for (const sd of [-side, side]) { if (lp) break; const d = P.len * f0 - dd; if (d < P.entry * STEP + 10) continue; const q = posAt(P, d, sd * off);
+      if (q.x > 50 && q.x < W - 50 && q.y > 105 && q.y < H - 45 && !inBlocked(q.x, q.y, 10) && !inPond(lv.ponds || [], q.x, q.y, 20) && distToPaths(G.paths, q.x, q.y) > 38 && !G.spots.some(s => Math.hypot(s.x - q.x, s.y - q.y) < 40) && !onSlope(q.x, q.y, 12)) lp = q; }
+    if (lp) G.levers.push({ x: lp.x, y: lp.y, grp: [pi, idx], st: 0, cd: 0 });
+    if (BRIDGE_LV.includes(lv.name) && k === 0) {
+      let best = -1, bi = 0; A.pts.forEach((q, i) => { if (q.x < 60 || q.x > W - 60 || q.y < 100 || q.y > H - 40) return; const d = distToPaths([P], q.x, q.y); if (d > best) { best = d; bi = i; } });
+      if (best > 50) G.bridge = { pi: idx, main: pi, i: bi, d: bi * STEP, x: A.pts[bi].x, y: A.pts[bi].y, a: A.pts[bi].a, at: Math.max(3, Math.floor(G.waves.length * 0.6)), cut: false };
+    }
+  });
+}
+const LEVER_ST = ['Both roads', 'Main road', 'Side road'];
+function pullLever(L) {
+  if (G.bridge && G.bridge.cut && L.grp.includes(G.bridge.pi)) { floatText(L.x, L.y - 40, 'The side road is gone!', '#ff8a80', 1.2, 14); return; }
+  if (L.cd > 0) { floatText(L.x, L.y - 40, 'Lever stuck: ' + Math.ceil(L.cd) + 's', '#ff8a80', 1, 14); return; }
+  L.st = (L.st + 1) % 3; L.cd = 5; L.pullT = 0.4; sfx('click'); floatText(L.x, L.y - 46, 'Enemies take: ' + LEVER_ST[L.st], '#ffeb3b', 1.4, 16);
+}
+{ const _se = spawnEnemy; spawnEnemy = function (type, pi, d = 0, lane, hpm, tag, em) {
+  if (!d && G && G.levers) for (const L of G.levers) if (L.st && L.grp.includes(pi)) { const want = L.grp[L.st - 1]; if (!G.closed || !G.closed.has(want)) pi = want; }
+  if (!d && G && G.bridge && G.bridge.cut && pi === G.bridge.pi) pi = G.bridge.main;
+  return _se(type, pi, d, lane, hpm, tag, em);
+}; }
+function cutBridge() {
+  const B = G.bridge; B.cut = true; G.closed.add(B.pi); G.shake = 14; sfx('boss');
+  floatText(W / 2, 170, 'The rope bridge has been cut! Every enemy now takes the main road.', '#ffab40', 3, 22, true);
+  fxPuff(B.x, B.y, 24, '#8d6e63'); G.fx.push({ k: 'ring', x: B.x, y: B.y, r: 60, t: 0, T: 0.6, col: '#4fc3f7' });
+  for (const e of G.enemies) if (!e.dead && e.pi === B.pi && !e.def.fly && Math.abs(e.d - B.d) < 44) { e.hp = 0; kill(e); }
+  for (const L of G.levers) if (L.grp.includes(B.pi)) L.st = 0;
+  if (B.o && GL.scene) { GL.scene.remove(B.o); B.o = null; if (G.r3) bridge3D(B); }
+  if (typeof haptic === 'function') haptic([30, 40, 60]);
+}
+// enemies already on the side road before the bridge fall back to the main road where the roads still overlap
+{ const _sw = sendWave; sendWave = function (early) {
+  const r = _sw.apply(this, arguments);
+  if (G.demo) return r;
+  floodWave();
+  const B = G.bridge; if (B && !B.cut) { if (G.wave === B.at - 1 && !G.hideGates) floatText(B.x, B.y - 60, 'Enemy sappers are sawing at the rope bridge!', '#ffab40', 3, 17); if (G.wave >= B.at) cutBridge(); }
+  return r;
+}; }
+
+// ---------- setup and per-frame update ----------
+{ const _ang = afterNewGame; afterNewGame = function () {
+  _ang.apply(this, arguments);
+  try { G.wx = pickWeather(); G.boltT = null; G.flash = 0; setupFlood(); setupSlides(); setupForks();
+    if (!G.demo && G.wx !== 'clear') setTimeout0(1.2, () => floatText(W / 2, 150, 'Weather: ' + WEATHER[G.wx].name + '. ' + WEATHER[G.wx].desc, '#b3e5fc', 3.5, 18, true));
+  } catch (e) { console.warn(e); G.slides = []; G.levers = []; G.flood = null; G.bridge = null; }
+}; }
+{ const _ue = updateEnemy; updateEnemy = function (e, dt) {
+  const m = (G.wx ? wxSpeedMul(e) : 1) * ((e.wet = inFlood(e)) ? 0.6 : 1);
+  if (m === 1) return _ue(e, dt);
+  const s = G.spdMul; G.spdMul = (s || 1) * m; try { return _ue(e, dt); } finally { G.spdMul = s; }
+}; }
+{ const _u = update; update = function (dt) {
+  const r = _u.apply(this, arguments);
+  if (!G || G.over || screen !== 'game' || G.demo) return r;
+  lightning(dt); if (G.flash > 0) G.flash -= dt; if (G.bolt) { G.bolt.t += dt; if (G.bolt.t > 0.3) G.bolt = null; }
+  const F = G.flood; if (F) { if (F.on) { F.t -= dt; if (F.t <= 0) F.on = false; } F.lvl += ((F.on ? 1 : 0) - F.lvl) * Math.min(1, dt * 0.8); }
+  for (const S of G.slides || []) { if (S.cd > 0) S.cd -= dt; if (S.roll >= 0) { S.roll += dt / 0.7; if (S.roll >= 1) { S.roll = -1; slideHit(S); } } }
+  for (const L of G.levers || []) { if (L.cd > 0) L.cd -= dt; if (L.pullT > 0) L.pullT -= dt; }
+  return r;
+}; }
+{ const _cl = click; click = function (x, y) {
+  if (screen === 'game' && G && !G.over && !G.paused && !G.demo && !G.sel && !G.mode && !G.selHero) {
+    const w = WP(x, y), rr = 30 * Math.min(TS, 1.5);
+    const S = (G.slides || []).find(o => Math.hypot(o.x - w.x, o.y - 8 - w.y) < rr); if (S) { triggerSlide(S); return; }
+    const L = (G.levers || []).find(o => Math.hypot(o.x - w.x, o.y - 10 - w.y) < rr); if (L) { pullLever(L); return; }
+  }
+  return _cl(x, y);
+}; }
+
+// ---------- drawing: 2D ground layer (sorted under everything) ----------
+function floodPoly(c, F, y = 0) {
+  const P = G.paths[F.pi], L = [], R = [];
+  for (let i = F.i0; i <= F.i1; i += 2) { const q = P.pts[i], w = 36 + Math.sin(G.time * 2 + i * 0.3) * 2; L.push([q.x - Math.sin(q.a) * w, q.y + Math.cos(q.a) * w]); R.push([q.x + Math.sin(q.a) * w, q.y - Math.cos(q.a) * w]); }
+  const pts = L.concat(R.reverse()); c.beginPath(); pts.forEach((p, k) => k ? c.lineTo(p[0], p[1] - y) : c.moveTo(p[0], p[1] - y)); c.closePath();
+}
+function drawGround2D(c) {
+  const F = G.flood; if (F && F.lvl > 0.02) { c.save(); c.globalAlpha = 0.6 * F.lvl; floodPoly(c, F); c.fillStyle = '#4fa8d8'; c.fill(); c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2; c.stroke(); c.restore(); }
+  const B = G.bridge; if (B) { c.save(); c.translate(B.x, B.y); c.rotate(B.a); if (B.cut) { rrect(c, -14, -34, 28, 68, 6, '#2b2b3a'); } else { for (let i = -3; i <= 3; i++) rrect(c, i * 8 - 3.5, -32, 7, 64, 2, i % 2 ? '#a1887f' : '#8d6e63', OL, 1.4); } for (const sd of [-1, 1]) for (const ex of [-30, 30]) circ(c, ex, sd * 34, 4, '#5d4037', OL, 1.5); c.restore(); }
+}
+function drawProps2D(c, o) {
+  if (o.slide) { const S = o.slide; for (let i = 0; i < 4; i++) circ(c, S.x - 12 + (i % 3) * 12, S.y - 4 - Math.floor(i / 3) * 10, 8, S.cd > 0 && S.roll < 0 ? '#8d8173' : '#a1887f', OL, 2); rrect(c, S.x + 14, S.y - 22, 4, 24, 2, '#6d4c41', OL, 1.5);
+    if (S.roll >= 0) { const k = S.roll; for (let i = 0; i < 3; i++) circ(c, lerp(S.x, S.tx, k) + (i - 1) * 14, lerp(S.y, S.ty, k) - Math.sin(k * Math.PI) * 30 - i * 4, 9, '#a1887f', OL, 2); } }
+  if (o.lever) { const L = o.lever, a = [-0.6, 0, 0.6][L.st]; rrect(c, L.x - 10, L.y - 4, 20, 8, 3, '#5d4037', OL, 2); c.save(); c.translate(L.x, L.y - 2); c.rotate(a); rrect(c, -2.5, -26, 5, 26, 2, '#8d6e63', OL, 1.5); circ(c, 0, -27, 5, '#e53935', OL, 1.5); c.restore(); }
+}
+{ const _rg = renderGame; renderGame = function (c) {
+  const ex = [{ ground: 1, x: 0, y: -1e5 }]; for (const S of G.slides || []) ex.push({ prop: 1, slide: S, x: S.x, y: S.y }); for (const L of G.levers || []) ex.push({ prop: 1, lever: L, x: L.x, y: L.y });
+  G.decos.push(...ex); try { _rg(c); } finally { G.decos = G.decos.filter(d => !d.ground && !d.prop); }
+}; }
+{ const _dd = drawDeco; drawDeco = function (c, d, t) { if (d.ground) return drawGround2D(c); if (d.prop) return drawProps2D(c, d); return _dd(c, d, t); }; }
+
+// ---------- drawing: overlay (both views) ----------
+function drawWeather(c) {
+  const w = G.wx, t = performance.now() / 1000; if (!w || w === 'clear') return;
+  c.save();
+  if (w === 'rain') { c.fillStyle = 'rgba(20,30,60,0.14)'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(200,220,255,0.45)'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 110; i++) { const x = (i * 97.3 + t * 260) % (W + 100) - 50, y = (i * 53.7 + t * 900) % (H + 40) - 20; c.moveTo(x, y); c.lineTo(x - 6, y + 18); } c.stroke(); }
+  else if (w === 'fog') { c.fillStyle = 'rgba(225,232,235,0.12)'; c.fillRect(0, 0, W, H); for (let i = 0; i < 7; i++) { const x = ((i * 233 + t * 14) % (W + 500)) - 250, y = 140 + (i * 97) % (H - 160); const g = c.createRadialGradient(x, y, 10, x, y, 260); g.addColorStop(0, 'rgba(235,240,240,0.42)'); g.addColorStop(1, 'rgba(235,240,240,0)'); c.fillStyle = g; c.fillRect(x - 260, y - 260, 520, 520); } }
+  else if (w === 'snow') { c.fillStyle = 'rgba(255,255,255,0.85)'; for (let i = 0; i < 90; i++) { const x = (i * 131.7 + Math.sin(t + i) * 30 + t * 20) % W, y = (i * 61.3 + t * (40 + (i % 5) * 12)) % H; c.beginPath(); c.arc(x, y, 1.4 + (i % 3), 0, 7); c.fill(); } }
+  else if (w === 'heat') { c.fillStyle = 'rgba(255,170,60,0.08)'; c.fillRect(0, 0, W, H); }
+  else if (w === 'gale') { c.strokeStyle = 'rgba(255,255,255,0.35)'; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 26; i++) { const x = (i * 173 + t * 700) % (W + 300) - 150, y = (i * 89) % H; c.moveTo(x, y); c.quadraticCurveTo(x + 40, y - 6, x + 90, y); } c.stroke(); }
+  if (G.flash > 0) { c.fillStyle = `rgba(230,240,255,${G.flash})`; c.fillRect(0, 0, W, H); }
+  if (G.bolt) { const p = SP(G.bolt.x, G.bolt.y, 10); c.strokeStyle = '#e1f5fe'; c.lineWidth = 4; c.beginPath(); let x = p.x + 40, y = 0; c.moveTo(x, y); while (y < p.y) { y += 40; x += rand(-22, 22); c.lineTo(y >= p.y ? p.x : x, Math.min(y, p.y)); } c.stroke(); }
+  c.restore();
+  // weather chip, top centre
+  const s = WEATHER[w].name; c.save(); c.font = `bold ${Math.round(14 * TS)}px sans-serif`; const tw = c.measureText(s).width + 20; rrect(c, W / 2 - tw / 2, 8, tw, 24 * TS, 10, 'rgba(30,20,10,0.6)'); c.fillStyle = '#e1f5fe'; c.textAlign = 'center'; c.fillText(s, W / 2, 8 + 17 * TS); c.restore();
+}
+function drawHazardUI(c) {
+  for (const S of G.slides || []) { const p = SP(S.x, S.y, 30); if (S.cd > 0) { c.save(); c.strokeStyle = '#ffcc80'; c.lineWidth = 4; c.beginPath(); c.arc(p.x, p.y - 14, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - S.cd / 40)); c.stroke(); c.restore(); } else { const a = 0.5 + Math.sin(G.time * 4) * 0.3; c.save(); c.globalAlpha = a; txt(c, 'Tap!', p.x, p.y - 18, 14, '#ffcc80', 'center'); c.restore(); } }
+  for (const L of G.levers || []) { const p = SP(L.x, L.y, 40), s = LEVER_ST[L.st]; c.save(); c.font = `bold ${Math.round(12 * TS)}px sans-serif`; const tw = c.measureText(s).width + 14; rrect(c, p.x - tw / 2, p.y - 20 * TS, tw, 18 * TS, 7, 'rgba(30,20,10,0.75)', '#c9a46a', 1.5); c.fillStyle = '#ffeb3b'; c.textAlign = 'center'; c.fillText(s, p.x, p.y - 7 * TS); c.restore(); }
+  const B = G.bridge; if (B && !B.cut && G.wave >= B.at - 1 && !G.hideGates) { const p = SP(B.x, B.y, 40); c.save(); c.globalAlpha = 0.5 + Math.sin(G.time * 6) * 0.4; txt(c, '✂ Bridge cut next wave!', p.x, p.y - 20, 15, '#ffab40', 'center'); c.restore(); }
+}
+{ const _ro = renderOverlay; renderOverlay = function (c, items, t) { try { drawWeather(c); drawHazardUI(c); } catch (e) {} return _ro(c, items, t); }; }
+
+// ---------- drawing: 3D ----------
+function flood3D(F) {
+  const P = G.paths[F.pi], pos = [], idx = []; let n = 0;
+  for (let i = F.i0; i <= F.i1; i += 2) { const q = P.pts[i], h = (EH(q.x, q.y) + 1.2) * U3; for (const sd of [-1, 1]) { const w = 38 * sd; pos.push(X3(q.x - Math.sin(q.a) * w), h, Z3(q.y + Math.cos(q.a) * w)); } if (n) idx.push(2 * n - 2, 2 * n - 1, 2 * n, 2 * n - 1, 2 * n + 1, 2 * n); n++; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#4fa8d8', transparent: true, opacity: 0, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = 2; F.o = m; GL.scene.add(m);
+}
+function slide3D(S) {
+  const g = new THREE.Group(); for (let i = 0; i < 4; i++) part(g, GDode(0.55 + (i % 2) * 0.15), '#a1887f', (i % 3 - 1) * 0.9, 0.5 + Math.floor(i / 3) * 0.8, (i % 2) * 0.4);
+  part(g, GCyl(0.08, 0.08, 1.8, 5), '#6d4c41', 1.4, 0.9, 0); part(g, GBox(0.06, 0.5, 0.8), '#ffcc80', 1.4, 1.6, 0.4, { ol: false });
+  g.position.set(X3(S.x), EH(S.x, S.y) * U3, Z3(S.y)); S.o = g; GL.scene.add(g);
+  S.rocks = []; for (let i = 0; i < 3; i++) { const r = part(GL.scene, GDode(0.6), '#a1887f', 0, -50, 0); S.rocks.push(r); }
+}
+function lever3D(L) {
+  const g = new THREE.Group(); part(g, GBox(1.4, 0.5, 0.9), '#5d4037', 0, 0.25, 0); const arm = new THREE.Group(); arm.position.y = 0.4; g.add(arm);
+  part(arm, GCyl(0.09, 0.09, 1.6, 6), '#8d6e63', 0, 0.8, 0); part(arm, GSph(0.22, 8, 6), '#e53935', 0, 1.65, 0);
+  g.position.set(X3(L.x), EH(L.x, L.y) * U3, Z3(L.y)); L.o = g; L.arm = arm; GL.scene.add(g);
+}
+function bridge3D(B) {
+  const g = new THREE.Group(), h = 0.15;
+  if (!B.cut) { for (let i = -3; i <= 3; i++) part(g, GBox(0.7, 0.14, 6.2), i % 2 ? '#a1887f' : '#8d6e63', i * 0.78, h, 0); }
+  else { part(g, GBox(1.6, 0.05, 6.4), '#1d1d28', 0, 0.06, 0, { ol: false, cast: false }); for (const sd of [-1, 1]) part(g, GBox(0.7, 0.14, 1.4), '#8d6e63', sd * 2.2, h, sd * 2.6, { r: [0.3 * sd, 0, 0] }); }
+  for (const sx of [-2.8, 2.8]) for (const sz of [-3.4, 3.4]) part(g, GCyl(0.14, 0.16, 1.5, 6), '#5d4037', sx, 0.7, sz);
+  g.position.set(X3(B.x), EH(B.x, B.y) * U3, Z3(B.y)); g.rotation.y = -B.a; B.o = g; GL.scene.add(g);
+}
+{ const _b3 = build3D; build3D = function () {
+  const ok = _b3(); if (!ok || G.demo) return ok;
+  try { if (G.flood) flood3D(G.flood); for (const S of G.slides || []) slide3D(S); for (const L of G.levers || []) lever3D(L); if (G.bridge) bridge3D(G.bridge); } catch (e) { console.warn(e); }
+  return ok;
+}; }
+{ const _r3d = render3D; render3D = function (dt) {
+  if (G && !G.demo) {
+    const F = G.flood; if (F && F.o) { F.o.material.opacity = 0.62 * F.lvl; F.o.visible = F.lvl > 0.02; F.o.position.y = Math.sin(G.time * 2) * 0.03 + (F.lvl - 1) * 0.1; }
+    for (const S of G.slides || []) if (S.rocks) S.rocks.forEach((r, i) => { if (S.roll < 0) { r.position.y = -50; return; } const k = S.roll, x = lerp(S.x, S.tx, k) + (i - 1) * 12, y = lerp(S.y, S.ty, k) + (i - 1) * 6; r.position.set(X3(x), (lerp(EH(S.x, S.y), EH(S.tx, S.ty), k) + 10 + Math.sin(k * Math.PI) * 30) * U3, Z3(y)); r.rotation.x += 0.3; r.rotation.z += 0.2; });
+    for (const L of G.levers || []) if (L.arm) { const want = [-0.6, 0, 0.6][L.st]; L.arm.rotation.z += (want - L.arm.rotation.z) * Math.min(1, dt * 10); }
+  }
+  return _r3d(dt);
+}; }
+
+// ===================== challenge: new enemies, level twists, weekly tournament =====================
+
+// ---------- new enemies ----------
+Object.assign(ENEMIES, {
+  demolisher: { name: 'Demolisher', hp: 420, spd: 34, arm: 0.25, mr: 0, dmg: [18, 28], atk: 1.4, gold: 24, lives: 2, size: 1.3, wallDmg: 170, demo: true, look: { kind: 'hum', skin: '#8d6e63', shirt: '#37474f', pants: '#263238', hat: 'greathelm', weapon: 'club', belly: true }, info: 'Smashes barriers fast. When one marches, a sealed road is blasted open a wave early.' },
+  climber: { name: 'Cliff Climber', hp: 160, spd: 50, arm: 0.1, mr: 0.1, dmg: [5, 9], atk: 1, gold: 12, lives: 1, size: 0.9, climb: true, look: { kind: 'hum', skin: '#d7a17a', shirt: '#2e7d32', pants: '#3e2723', hat: 'hood', weapon: 'dagger' }, info: 'Scales cliffs to cut between loops of the road. Ignores barriers while climbing.' },
+  tunneler: { name: 'Tunneler', hp: 280, spd: 40, arm: 0.35, mr: 0, dmg: [8, 12], atk: 1.2, gold: 18, lives: 1, size: 1.0, burrow: true, tunnel: true, look: { kind: 'beetle', c: '#6d4c41', d: '#3e2723' }, info: 'Digs under the ground and can pop up on a different road.' },
+});
+for (const k of ['demolisher', 'climber', 'tunneler']) { const e = ENEMIES[k]; e.id = k; e.threat = e.hp * (1 + e.arm * 0.9 + e.mr * 0.6) * Math.sqrt(e.spd / 45) / 30; e.gold = Math.max(e.gold, Math.round(e.threat * BAL.g)); e.abl = ['heals', 'summon', 'stomp', 'haste', 'ward', 'blink', 'burrow', 'disable'].filter(a => e[a]); }
+Object.assign(ENEMY_MDL, { demolisher: ['orc_brute', '#455a64', 0.45, 3.7], climber: ['rogue', '#2e7d32', 0.45, 3.9], tunneler: ['crab', '#5d4037', 0.6, 2.2] });
+
+// put them in the campaign where the map suits them
+LEVELS.forEach((lv, i) => {
+  if (i < 6 || i >= CAMP_N || lv.custom) return;
+  const ter = lv.ter || [], has = r => lv.roster.some(x => x[0] === r);
+  if (ter.some(f => f[0] === 'ridge' || f[0] === 'canyon' || f[0] === 'rise') && !has('climber')) lv.roster.push(['climber', 0.3, 0.8]);
+  if (lv.paths.length > 1 && i >= 9 && !has('tunneler')) lv.roster.push(['tunneler', 0.4, 0.7]);
+  if (lv.opens && lv.opens.length && i >= 8 && !has('demolisher')) lv.roster.push(['demolisher', 0.2, 0.6]);
+});
+
+// climbers: places where a loop of the road comes back close to itself
+function findCuts(P) {
+  const out = [], n = P.pts.length;
+  for (let i = P.entry + 10; i < n - 40; i += 5) {
+    const a = P.pts[i]; let bj = -1;
+    for (let j = i + 70; j < n - 20; j += 3) { const b = P.pts[j]; if ((a.x - b.x) ** 2 + (a.y - b.y) ** 2 < 95 * 95) bj = j; }
+    if (bj > 0 && !out.some(c => Math.abs(c.i - i) < 30)) out.push({ i, j: bj, d0: i * STEP, d1: bj * STEP });
+  }
+  return out;
+}
+// tunnelers: dive under and come up on the nearest other road
+{ const _b = ABIL.burrow; ABIL.burrow = function (e, d) {
+  const r = _b(e, d);
+  if (d.tunnel && e.under > 0 && G.paths.length > 1 && Math.random() < 0.6) {
+    let best = null; G.paths.forEach((p, pi) => { if (pi === e.pi || (G.closed && G.closed.has(pi))) return; for (let k = p.entry + 10; k < p.pts.length - 30; k += 2) { const q = p.pts[k], dd = Math.hypot(q.x - e.x, q.y - e.y); if (dd < 190 && (!best || dd < best.dd)) best = { pi, k, dd }; } });
+    if (best) { e.tunnelTo = best; }
+  }
+  return r;
+}; }
+{ const _ue = updateEnemy; updateEnemy = function (e, dt) {
+  const def = e.def;
+  if (e.climbT > 0) { // scaling a cliff: no walking, slide along the rope instead
+    const sp = def.spd; def.spd = 0; try { _ue(e, dt); } finally { def.spd = sp; } if (e.dead) return;
+    e.climbT -= dt; const C = e.cl, k = 1 - Math.max(0, e.climbT) / C.T, a = e.path.pts[C.i], b = e.path.pts[C.j];
+    e.x = lerp(a.x, b.x, k); e.y = lerp(a.y, b.y, k) - Math.sin(k * Math.PI) * 12; e.dir = b.x > a.x ? 1 : -1;
+    if (e.climbT <= 0) { e.climbT = 0; e.d = C.d1; e.cl = null; e.climbCd = 5; }
+    return;
+  }
+  const d0 = e.d; _ue(e, dt); if (e.dead) return;
+  if (def.climb && G.cuts && !(e.climbCd > 0) && !e.blocker && !e.wall) { const cs = G.cuts[e.pi] || []; for (const C of cs) if (d0 < C.d0 && e.d >= C.d0) { e.cl = Object.assign({ T: 1.6 }, C); e.climbT = 1.6; G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 18, t: 0, T: 0.4, col: '#a5d6a7' }); break; } }
+  if (e.climbCd > 0) e.climbCd -= dt;
+  if (e.tunnelTo && e.under > 0 && e.under < 0.6) { const t = e.tunnelTo; e.tunnelTo = null; e.pi = t.pi; e.path = G.paths[t.pi]; e.d = t.k * STEP; const p = posAt(e.path, e.d, e.lane); e.x = p.x; e.y = p.y; G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 30, t: 0, T: 0.5, col: '#a1887f' }); floatText(e.x, e.y - 30, 'Tunneled across!', '#bcaaa4', 1, 13); }
+}; }
+// demolishers blast a sealed road open one wave early
+{ const _sw = sendWave; sendWave = function (early) {
+  const w0 = G.wave; const r = _sw.apply(this, arguments); if (G.demo || G.wave === w0) return r;
+  const grp = G.waves[w0] || [];
+  if (grp.some(g => ENEMIES[g.t] && ENEMIES[g.t].demo) && G.gates) { const gt = G.gates.filter(g => !g.open && g.at > G.wave).sort((a, b) => a.at - b.at)[0]; if (gt) { gt.at = G.wave; floatText(gt.x, gt.y - 70, 'Demolishers are blasting the barricade!', '#ff7043', 3, 18); } }
+  cmodWave(w0);
+  return r;
+}; }
+
+// ---------- twists you can add to a level ----------
+const CMODS = [
+  { id: 'iron', name: 'Iron Will', short: 'Half lives, no warnings', desc: 'Half the lives, and barricades and bridges give no warning.' },
+  { id: 'ambush', name: 'Ambush', short: 'Surprise squads', desc: 'Surprise squads charge in from any road, and sealed roads open at random.' },
+  { id: 'fow', name: 'Fog of War', short: 'See only near towers', desc: 'Enemies are only visible near your towers, soldiers and hero.' },
+];
+let pickMods = new Set();
+(function cmodUI() {
+  const p = $('lvMode'); if (!p) return;
+  const lab = document.createElement('p'); lab.className = 'dim'; lab.style.cssText = 'text-align:center;margin:6px 0 2px'; lab.textContent = 'Twists (optional): +3 renown each when you win';
+  const row = document.createElement('div'); row.className = 'diff'; row.id = 'cmodRow';
+  row.innerHTML = CMODS.map(m => `<button data-cmod="${m.id}">${m.name}<small>${m.short}</small></button>`).join('');
+  p.parentNode.insertBefore(lab, p); p.parentNode.insertBefore(row, p);
+})();
+function cmodButtons() { for (const b of document.querySelectorAll('[data-cmod]')) { b.classList.toggle('on', pickMods.has(b.dataset.cmod)); b.disabled = !['camp', 'chal'].includes(pickMode); } }
+{ const _ol = openLevel; openLevel = function (i) { _ol(i); cmodButtons(); }; }
+{ const _sm = setMode; setMode = function (m) { _sm(m); cmodButtons(); }; }
+{ const _ang = afterNewGame; afterNewGame = function () {
+  _ang.apply(this, arguments);
+  G.cmods = new Set(G.gm === 'weekly' ? weeklyInfo().mods : ['camp', 'chal'].includes(G.gm) ? [...pickMods] : []);
+  if (G.demo) G.cmods.clear();
+  if (G.cmods.has('iron')) { G.lives = G.maxLives = Math.max(1, Math.ceil(G.lives / 2)); }
+  G.hideGates = G.cmods.has('iron') || G.cmods.has('ambush');
+  G.fow = G.cmods.has('fow');
+  G.cuts = G.paths.map(findCuts);
+  if (G.cmods.size && !G.demo) setTimeout0(2.4, () => floatText(W / 2, 210, 'Twists: ' + [...G.cmods].map(id => CMODS.find(m => m.id === id).name).join(' + '), '#ce93d8', 3, 18, true));
+}; }
+function cmodWave(w0) {
+  if (!G.cmods || !G.cmods.has('ambush')) return;
+  if (w0 === 0 && G.gates) for (const gt of G.gates) if (!gt.open) gt.at = Math.max(2, gt.at - 1 - Math.floor(Math.random() * 3));
+  if (w0 >= 2 && Math.random() < 0.4) {
+    const lv = LEVELS[G.L], pool = lv.roster.map(x => x[0]).filter(t => !ENEMIES[t].fly && !ENEMIES[t].boss && ENEMIES[t].lives <= 2); if (!pool.length) return;
+    const open = G.paths.map((_, i) => i).filter(i => !G.closed || !G.closed.has(i)), pi = open[Math.floor(Math.random() * open.length)];
+    const t = pool[Math.floor(Math.random() * pool.length)], n = 3 + Math.floor(Math.random() * 4), t0 = 4 + Math.random() * 8;
+    for (let i = 0; i < n; i++) G.spawnQ.push({ t: t0 + i * 0.7, type: t, pi, hpm: 1, tag: null, em: G.emul || 1 });
+    G.spawnQ.sort((a, b) => a.t - b.t);
+  }
+}
+// fog of war: work out who can be seen, then hide the rest in both views
+function fowUpdate() {
+  if (!G.fow) return;
+  const eyes = [];
+  for (const T of G.towers) eyes.push([T.x, T.y, (T.s.range || 120) + 30]);
+  for (const u of G.units) if (!u.dead) eyes.push([u.x, u.y, u.hero ? 170 : 90]);
+  for (const e of G.enemies) { if (e.def.boss) { e.hid = false; continue; } e.hid = !eyes.some(([x, y, r]) => (e.x - x) ** 2 + ((e.y - y) * 1.15) ** 2 < r * r); }
+}
+{ const _u = update; update = function (dt) { const r = _u.apply(this, arguments); if (G && !G.over && screen === 'game') fowUpdate(); return r; }; }
+{ const _ss = setStatus; setStatus = function (o, e, t) { _ss(o, e, t); if (G && G.fow && e.hid) o.userData.inner.visible = false; }; }
+{ const _rg = renderGame; renderGame = function (c) { if (!G || !G.fow) return _rg(c); const all = G.enemies; G.enemies = all.filter(e => !e.hid); try { _rg(c); } finally { G.enemies = all; } drawFowVeil(c); }; }
+{ const _r3 = renderGame3D; renderGame3D = function (c) { if (!G || !G.fow) return _r3(c); const all = G.enemies; G._allE = all; G.enemies = all.filter(e => !e.hid); try { _r3(c); } finally { G.enemies = all; G._allE = null; } }; }
+{ const _r3d = render3D; render3D = function (dt) { if (!G || !G._allE) return _r3d(dt); const vis = G.enemies; G.enemies = G._allE; try { return _r3d(dt); } finally { G.enemies = vis; } }; }
+function drawFowVeil(c) { c.save(); c.fillStyle = 'rgba(20,20,30,0.18)'; c.fillRect(0, 0, W, H); c.restore(); }
+// a win with twists earns renown
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; if (!g || g.demo || g.over) return _eg(win);
+  _eg(win);
+  if (win && g.cmods && g.cmods.size && g.gm !== 'weekly') {
+    const hk = g.hero.hero, rn = 3 * g.cmods.size; SAVE.renown[hk] = (SAVE.renown[hk] || 0) + rn;
+    SAVE.twists = SAVE.twists || {}; SAVE.twists[g.L] = [...new Set([...(SAVE.twists[g.L] || []), ...g.cmods])]; persist();
+    setTimeout(() => { const el = $('endText'); if (el) { el.textContent += ` Twists beaten: +${rn} renown for ${HEROES[hk].name}.`; fitCards(); } }, 1100);
+  }
+}; }
+
+// ---------- weekly tournament ----------
+const RIVALS = ['Sir Bramble', 'Old Wynn', 'Captain Merrow', 'Lady Ash', 'Grimble the Bold', 'Tamsin Reed', 'Brother Oak', 'Vexa Stormborn'];
+function weekKey(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() * 100 + Math.ceil(((t - y0) / 86400000 + 1) / 7); }
+function weeklyInfo() {
+  const key = weekKey(); let s = (key * 7919) % 2147483646 + 1; const r = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4; i++) r();
+  const cleared = LEVELS.map((_, i) => i).filter(i => (SAVE.stars[i] || 0) > 0 && i > 2 && i < CAMP_N);
+  const pool = CMODS.map(m => m.id), mods = []; while (mods.length < 2) mods.push(pool.splice(Math.floor(r() * pool.length), 1)[0]);
+  const wxs = Object.keys(WEATHER).filter(k => k !== 'clear'), wx = wxs[Math.floor(r() * wxs.length)];
+  const rivals = RIVALS.slice().sort(() => r() - 0.5).slice(0, 5).map((n, i) => ({ n, s: Math.round(1400 + r() * 1600 - i * 120), rival: true }));
+  if (cleared.length < 4) return { key, locked: true, need: 4 - cleared.length, mods, wx, rivals };
+  return { key, L: cleared[Math.floor(r() * cleared.length)], mods, wx, rivals };
+}
+function weeklyState() { const k = weekKey(); if (!SAVE.weekly || SAVE.weekly.key !== k) SAVE.weekly = { key: k, runs: [], tries: 0, won: 0, total: (SAVE.weekly && SAVE.weekly.total) || 0 }; return SAVE.weekly; }
+function weekEnds() { const d = new Date(), day = d.getDay() || 7, end = new Date(d); end.setDate(d.getDate() + (8 - day)); end.setHours(0, 0, 0, 0); const h = Math.round((end - d) / 3600000); return h > 48 ? Math.round(h / 24) + ' days' : h + ' hours'; }
+(function weeklyUI() {
+  const dl = $('daily'); if (!dl) return;
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'weekly'; ov.hidden = true;
+  ov.innerHTML = `<div class="card" style="width:660px;padding:16px 22px"><button class="x" data-a="weeklyBack" aria-label="Back">×</button><h2>Weekly Tournament</h2><p id="weeklyDate" class="ddate"></p><div id="weeklyBody"></div><div class="row"><button class="btn wood" data-a="weeklyBack">Back</button><button class="btn" id="weeklyGo" data-a="weeklyGo">Fight this week's battle</button></div></div>`;
+  dl.after(ov);
+  const db = $('dailyBtn'); if (db) { const b = document.createElement('button'); b.className = 'btn sm gold'; b.id = 'weeklyBtn'; b.dataset.a = 'weekly'; b.textContent = 'Weekly 🏆'; db.after(b); }
+})();
+function renderWeekly() {
+  const I = weeklyInfo(), S = weeklyState();
+  $('weeklyDate').textContent = 'Week ' + (I.key % 100) + ' · ends in ' + weekEnds();
+  const board = I.rivals.concat(S.runs.map(x => ({ n: 'You (' + HEROES[x.h].name + ')', s: x.s, you: true }))).sort((a, b) => b.s - a.s).slice(0, 10);
+  const rows = board.map((x, i) => `<div class="dmod" style="display:flex;justify-content:space-between;padding:3px 12px;${x.you ? 'background:rgba(255,215,64,0.25)' : ''}"><b>${i + 1}. ${x.n}</b><span>${x.s}</span></div>`).join('');
+  if (I.locked) { $('weeklyBody').innerHTML = `<p class="dim">Win ${I.need} more level${I.need > 1 ? 's' : ''} to unlock the Weekly Tournament.</p>`; $('weeklyGo').disabled = true; fitCards(); return; }
+  const lv = LEVELS[I.L];
+  $('weeklyBody').innerHTML = `<div class="dlv"><b>${lvNum(I.L)}. ${lv.name}</b><span>${lv.waves} waves · Normal · ${WEATHER[I.wx].name}</span></div>` +
+    I.mods.map(id => { const m = CMODS.find(x => x.id === id); return `<div class="dmod"><b>${m.name}</b><span>${m.desc}</span></div>`; }).join('') +
+    `<div class="dscore">Tries this week: ${S.tries} · ${S.won ? 'Won this week ✔' : 'First win: +6 renown and a relic'}</div><h3 style="margin:8px 0 4px;text-align:center">Leaderboard</h3>` + rows;
+  $('weeklyGo').disabled = false; fitCards();
+}
+function startWeekly() { const I = weeklyInfo(); if (I.locked) return; curGM = 'weekly'; pickDiff = 'normal'; startLevel(I.L, 'normal'); }
+{ const _ang = afterNewGame; afterNewGame = function () {
+  _ang.apply(this, arguments); if (G.gm !== 'weekly' || G.demo) return;
+  const I = weeklyInfo(); G.weekly = I; G.wx = I.wx; G.noRelic = true; weeklyState().tries++; persist();
+}; }
+{ const _eg = endGame; endGame = function (win) {
+  if (!G || G.demo || G.over || G.gm !== 'weekly') return _eg(win);
+  const g = G, L = g.L, st0 = SAVE.stars[L], vt0 = SAVE.vet[L];
+  _eg(win);
+  if (st0 == null) delete SAVE.stars[L]; else SAVE.stars[L] = st0;
+  if (vt0 == null) delete SAVE.vet[L]; else SAVE.vet[L] = vt0;
+  const S = weeklyState(), score = win ? 2000 + g.lives * 60 + g.kills * 2 + Math.round(g.gold / 5) : g.wave * 40 + g.kills;
+  S.runs.push({ s: score, h: g.hero.hero, w: win ? 1 : 0 }); S.runs.sort((a, b) => b.s - a.s); S.runs = S.runs.slice(0, 5);
+  const I = g.weekly, place = I.rivals.filter(x => x.s > score).length + 1;
+  let msg = ` Tournament score: ${score} (place ${place} of ${I.rivals.length + 1}).`;
+  if (win && !S.won) { S.won = 1; S.total = (S.total || 0) + 1; const hk = g.hero.hero; SAVE.renown[hk] = (SAVE.renown[hk] || 0) + 6; msg += ` First win this week: +6 renown for ${HEROES[hk].name}!`; if (typeof dropRelic === 'function') { const R = dropRelic('weekly'); if (R) msg += ` Relic found: ${R.name}!`; } }
+  persist();
+  setTimeout(() => { const el = $('endText'); if (el) { el.textContent += msg; fitCards(); } }, 1000);
+}; }
+
+// ---------- buttons ----------
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (b.dataset.cmod) { if (!b.disabled) { const id = b.dataset.cmod; if (pickMods.has(id)) pickMods.delete(id); else pickMods.add(id); cmodButtons(); sfx('click'); } return true; }
+  switch (a) {
+    case 'weekly': sfx('click'); show('weekly'); renderWeekly(); return true;
+    case 'weeklyGo': sfx('click'); startWeekly(); return true;
+    case 'weeklyBack': sfx('click'); hideAll(); $('worldbar').hidden = false; return true;
+  }
+  return _ec(b, a);
+}; }
+
+// ===================== progression: secret levels, tower ranks, hero gear =====================
+
+// ---------- secret levels: hidden branches on each world map ----------
+const SECRET0 = LEVELS.length;
+FLOOD_LV.push("Smugglers' Cavern"); BRIDGE_LV.push("Smugglers' Cavern");
+LEVELS.push(
+  { name: 'The Hidden Grotto', biome: 'forest', page: 99, spage: 0, secret: { by3: 10, bySecret: 2, from: 10 }, tier: 9,
+    desc: 'A moss-choked grotto behind the waterfall. A raised stone table sits in the middle, perfect for towers. A second road breaks open midway.', waves: 18, gold: 620,
+    paths: [[[-40, 170], [200, 190], [360, 300], [520, 250], [700, 140], [880, 190], [980, 340], [900, 500], [700, 560], [520, 520], [420, 620], [300, 760]],
+            [[1320, 300], [1150, 320], [980, 340], [900, 500], [700, 560], [520, 520], [420, 620], [300, 760]]],
+    ponds: [{ x: 1120, y: 560, rx: 110, ry: 55 }], ter: [['mesa', 640, 380, 150, 80, 55], ['ridge', 0, 0.08, 0.32, 1, 45, 130]], opens: [[1, 0.4]] },
+  { name: "Smugglers' Cavern", biome: 'cave', page: 99, spage: 1, secret: { by3: 26, bySecret: 23, from: 26 }, tier: 13,
+    desc: 'The smugglers\' tunnels split around a crystal column, then drop into a flooded gorge.', waves: 20, gold: 760,
+    paths: [[[-40, 520], [200, 520], [360, 400], [560, 380], [760, 480], [960, 470], [1100, 330], [1120, 170], [1180, 60], [1240, -40]]],
+    ponds: [{ x: 600, y: 160, rx: 130, ry: 60 }], ter: [['canyon', 0, 0.58, 0.82, 55, 110], ['mesa', 560, 610, 120, 55, 45]], alt: [[0, 0.12, 0.48, -1, 150]] },
+  { name: 'The Starless Vault', biome: 'abyss', page: 99, spage: 2, secret: { by3: 35, bySecret: 34, from: 35 }, tier: 17,
+    desc: 'Three gates into the Hollow King\'s treasury. Two are sealed, but not for long.', waves: 24, gold: 900,
+    paths: [[[-40, 360], [200, 360], [400, 300], [640, 360], [880, 420], [1080, 360], [1320, 360]],
+            [[640, -40], [640, 130], [560, 240], [640, 360], [880, 420], [1080, 360], [1320, 360]],
+            [[640, 760], [640, 600], [740, 480], [880, 420], [1080, 360], [1320, 360]]],
+    ponds: [], ter: [['rise', 0, 0.62, 1, 45, 150], ['ridge', 0, 0.05, 0.3, -1, 50, 130]], opens: [[1, 0.3], [2, 0.6]] },
+);
+(function secretFill() {
+  const base = [10, 26, 35];
+  for (let k = 0; k < 3; k++) { const L = LEVELS[SECRET0 + k], B = LEVELS[base[k]];
+    L.roster = B.roster.map(r => r.slice()); L.mid = B.mid.slice(); L.boss = B.boss.slice(); L.mid[1] *= 1.2; L.boss[1] *= 1.15;
+    L.roster.push(['climber', 0.3, 0.8]); if (L.paths.length > 1 || L.alt) L.roster.push(['tunneler', 0.35, 0.7]); if (L.opens) L.roster.push(['demolisher', 0.2, 0.6]);
+    const F = LEVELS[L.secret.from]; L.wx = clamp(F.wx + 95, 80, W - 80); L.wy = clamp(F.wy - 70, 110, H - 70);
+    applyRoads(L); }
+})();
+function secretOpen(L) { const s = L.secret; return (SAVE.stars[s.by3] || 0) >= 3 || !!(SAVE.secrets && SAVE.secrets[s.bySecret]); }
+function syncSecrets() { for (let i = SECRET0; i < SECRET0 + 3; i++) { const L = LEVELS[i]; L.page = secretOpen(L) ? L.spage : 99; } }
+{ const _lu = levelUnlocked; levelUnlocked = function (i) { const L = LEVELS[i]; if (L && L.secret) return secretOpen(L); return _lu(i); }; }
+{ const _ln = lvNum; lvNum = function (i) { const L = LEVELS[i]; if (L && L.secret) return '✦' + (i - SECRET0 + 1); return _ln(i); }; }
+{ const _rb = renderWorldBG; renderWorldBG = function () { const keep = LEVELS.map(L => L.page); for (let i = SECRET0; i < SECRET0 + 3; i++) LEVELS[i].page = 99; try { return _rb(); } finally { LEVELS.forEach((L, i) => { L.page = keep[i]; }); } }; }
+{ const _rw = renderWorld; renderWorld = function (c, t) {
+  syncSecrets();
+  for (let i = SECRET0; i < SECRET0 + 3; i++) { const L = LEVELS[i]; if (L.page !== WPAGE) continue; const F = LEVELS[L.secret.from];
+    c.save(); c.setLineDash([4, 8]); c.strokeStyle = '#e1bee7'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(F.wx, F.wy); c.quadraticCurveTo((F.wx + L.wx) / 2 + 30, Math.min(F.wy, L.wy) - 40, L.wx, L.wy); c.stroke(); c.restore();
+    c.save(); c.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; for (let s = 0; s < 5; s++) { const a = t * 1.5 + s * 1.26; circ(c, L.wx + Math.cos(a) * 34, L.wy - 14 + Math.sin(a) * 24, 2.5, '#fff59d'); } c.restore(); }
+  return _rw(c, t);
+}; }
+{ const _ol = openLevel; openLevel = function (i) { _ol(i); const L = LEVELS[i]; if (L && L.secret) { $('lvInfo').textContent += ' · Secret level'; } }; }
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; if (!g || g.demo || g.over) return _eg(win);
+  const before = [0, 1, 2].map(k => secretOpen(LEVELS[SECRET0 + k])), firstSecret = win && LEVELS[g.L].secret && !(SAVE.stars[g.L] > 0);
+  _eg(win);
+  [0, 1, 2].forEach(k => { if (!before[k] && secretOpen(LEVELS[SECRET0 + k])) setTimeout(() => toast('Secret path found!', `${LEVELS[SECRET0 + k].name} has appeared on the map.`), 2200); });
+  if (firstSecret) { const hk = g.hero.hero; SAVE.renown[hk] = (SAVE.renown[hk] || 0) + 10; persist(); setTimeout(() => { const el = $('endText'); if (el) { el.textContent += ` Secret conquered: +10 renown for ${HEROES[hk].name}!`; fitCards(); } }, 1200); }
+}; }
+// hidden secrets also count while the battle is still on
+{ const _ag = afterNewGame; afterNewGame = function () { _ag.apply(this, arguments); syncSecrets(); }; }
+
+// ---------- tower ranks: each tower type levels up as you use it ----------
+const RANK_XP = [0, 60, 180, 400, 800, 1400];
+function towerRank(type) { const xp = (SAVE.trank && SAVE.trank[type]) || 0; let r = 0; while (r < 5 && xp >= RANK_XP[r + 1]) r++; return r; }
+function rankBonus(r) { return 1 + 0.02 * r; }
+{ const _ts = tstats; tstats = function (T) { const s = _ts(T); if (G && !G.demo && T.type && s.dmg) { const r = towerRank(T.type); if (r) { s.dmg[0] *= rankBonus(r); s.dmg[1] *= rankBonus(r); } if (r >= 3 && s.range) s.range *= 1.03; } return s; }; }
+{ const _k = kill; kill = function (e) {
+  const K = e.killer, r = _k(e);
+  if (G && !G.demo && K && K.type && TOWERS[K.type]) { G.rankXP = G.rankXP || {}; G.rankXP[K.type] = (G.rankXP[K.type] || 0) + (e.def.boss ? 25 : e.def.lives || 1); }
+  return r;
+}; }
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; if (!g || g.demo || g.over) return _eg(win);
+  _eg(win); if (!g.rankXP) return;
+  SAVE.trank = SAVE.trank || {}; const ups = [];
+  for (const t in g.rankXP) { const r0 = towerRank(t); SAVE.trank[t] = (SAVE.trank[t] || 0) + Math.round(g.rankXP[t] * (win ? 1 : 0.5)); const r1 = towerRank(t); if (r1 > r0) ups.push(`${TOWERS[t].name} rank ${r1}`); }
+  persist();
+  if (ups.length) setTimeout(() => { const el = $('endText'); if (el) { el.textContent += ` Promoted: ${ups.join(', ')}!`; fitCards(); } }, 1300);
+}; }
+// rank chevrons under every tower: gold banners at rank 5
+function drawRanks(c) {
+  if (!G || G.demo) return;
+  for (const T of G.towers) { const r = towerRank(T.type); if (!r) continue; const p = SP(T.x, T.y, 0);
+    for (let i = 0; i < r; i++) { const x = p.x - (r - 1) * 5 + i * 10, y = p.y + 22; poly(c, [x - 4, y - 3, x, y + 1, x + 4, y - 3, x + 4, y, x, y + 4, x - 4, y], r >= 5 ? '#ffd54f' : '#90caf9', OL, 1); } }
+}
+{ const _ro = renderOverlay; renderOverlay = function (c, items, t) { try { drawRanks(c); } catch (e) {} return _ro(c, items, t); }; }
+
+// ---------- hero gear: bosses drop equipment ----------
+const GEAR_SLOTS = ['weapon', 'armor', 'charm'];
+const GEAR_BASE = { weapon: ['Iron Blade', 'Oak Staff', 'Wyrmbone Axe', 'Storm Spear', 'Hunter\'s Bow'], armor: ['Leather Jerkin', 'Chain Coat', 'Dragon Scale', 'Stone Plate', 'Warden\'s Cloak'], charm: ['Lucky Charm', 'Moon Pendant', 'Ember Idol', 'Sage Beads', 'Owl Feather'] };
+const GEAR_STAT = { dmg: 'damage', hp: 'health', regen: 'healing', ult: 'power recharge', rate: 'attack speed', spd: 'move speed' };
+const GEAR_FOR = { weapon: ['dmg', 'rate', 'dmg'], armor: ['hp', 'regen', 'hp'], charm: ['ult', 'spd', 'regen', 'rate'] };
+const RARITY = [{ id: 'common', name: 'Common', col: '#a1887f', n: 1, lo: 6, hi: 10 }, { id: 'rare', name: 'Rare', col: '#42a5f5', n: 2, lo: 8, hi: 14 }, { id: 'epic', name: 'Epic', col: '#ab47bc', n: 3, lo: 10, hi: 18 }];
+function gearState() { SAVE.gear = SAVE.gear || { inv: [], eq: {}, next: 1 }; return SAVE.gear; }
+function rollGear(boss) {
+  const S = gearState(), slot = GEAR_SLOTS[Math.floor(Math.random() * 3)], x = Math.random(), R = RARITY[x < (boss ? 0.2 : 0.08) ? 2 : x < (boss ? 0.55 : 0.35) ? 1 : 0];
+  const stats = {}, pool = GEAR_FOR[slot].slice(); pool.push(...Object.keys(GEAR_STAT));
+  stats[GEAR_FOR[slot][0]] = R.lo + Math.floor(Math.random() * (R.hi - R.lo + 1));
+  while (Object.keys(stats).length < R.n) { const k = pool[Math.floor(Math.random() * pool.length)]; if (!stats[k]) stats[k] = R.lo + Math.floor(Math.random() * (R.hi - R.lo + 1)); }
+  const nm = GEAR_BASE[slot][Math.floor(Math.random() * GEAR_BASE[slot].length)];
+  const it = { id: S.next++, slot, r: R.id, name: (R.id === 'epic' ? 'Legendary ' : R.id === 'rare' ? 'Fine ' : '') + nm, stats };
+  S.inv.push(it);
+  if (S.inv.length > 24) { const used = new Set(Object.values(S.eq).flatMap(o => Object.values(o))); const c = S.inv.filter(i => !used.has(i.id)).sort((a, b) => RARITY.findIndex(r => r.id === a.r) - RARITY.findIndex(r => r.id === b.r))[0]; if (c) S.inv = S.inv.filter(i => i !== c); }
+  persist(); return it;
+}
+function gearText(it) { return Object.entries(it.stats).map(([k, v]) => `+${v}% ${GEAR_STAT[k]}`).join(', '); }
+function heroGear(hk) { const S = gearState(), e = S.eq[hk] || {}; return GEAR_SLOTS.map(s => S.inv.find(i => i.id === e[s])).filter(Boolean); }
+{ const _ang = afterNewGame; afterNewGame = function () {
+  _ang.apply(this, arguments); const h = G && G.hero; if (!h || G.demo) return;
+  const tot = {}; for (const it of heroGear(h.hero)) for (const k in it.stats) tot[k] = (tot[k] || 0) + it.stats[k] / 100;
+  if (tot.hp) { h.maxhp *= 1 + tot.hp; h.hp = h.maxhp; if (h.base) h.base.hp *= 1 + tot.hp; }
+  if (tot.dmg) { h.dmg = [h.dmg[0] * (1 + tot.dmg), h.dmg[1] * (1 + tot.dmg)]; if (h.base) h.base.dmg = [h.base.dmg[0] * (1 + tot.dmg), h.base.dmg[1] * (1 + tot.dmg)]; }
+  if (tot.regen) h.regen *= 1 + tot.regen; if (tot.ult) h.ultMax *= Math.max(0.5, 1 - tot.ult); if (tot.rate && h.atk) h.atk /= 1 + tot.rate; if (tot.spd && h.spd) h.spd *= 1 + tot.spd;
+  G.gearDrops = [];
+}; }
+{ const _k = kill; kill = function (e) {
+  const r = _k(e);
+  if (G && !G.demo && e.def.boss && G.gearDrops && G.gm !== 'endless' && Math.random() < (G.waves && G.wave >= G.waves.length ? 0.75 : 0.4)) {
+    const it = rollGear(true); G.gearDrops.push(it); const R = RARITY.find(x => x.id === it.r);
+    floatText(e.x, e.y - 70, 'Loot: ' + it.name + '!', R.col, 2.5, 18); G.fx.push({ k: 'ring', x: e.x, y: e.y, r: 50, t: 0, T: 0.6, col: R.col });
+  }
+  return r;
+}; }
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; if (!g || g.demo || g.over) return _eg(win);
+  _eg(win);
+  if (g.gearDrops && g.gearDrops.length) setTimeout(() => { const el = $('endText'); if (el) { el.innerHTML += '<br>' + g.gearDrops.map(it => `<b style="color:${RARITY.find(x => x.id === it.r).col}">${it.name}</b> (${it.slot}: ${gearText(it)})`).join('<br>') + '<br><small>Equip gear on the Heroes screen.</small>'; fitCards(); } }, 1400);
+}; }
+// gear screen
+let gearSel = null, gearSalv = false;
+(function gearUI() {
+  const rl = $('relics'); if (!rl) return;
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'gear'; ov.hidden = true;
+  ov.innerHTML = `<div class="card" style="width:900px;padding:16px 20px"><button class="x" data-a="relBack" aria-label="Back">×</button><h2 id="gearTitle">Gear</h2><div id="gearSlots"></div><div id="gearGrid"></div><p id="gearInfo" class="relinfo"></p><div class="row"><button class="btn sm wood" id="gearSalvBtn" data-a="gearSalv">Salvage mode: off</button><button class="btn" data-a="relBack">Back to heroes</button></div></div>`;
+  rl.after(ov);
+})();
+function renderGear() {
+  const k = heroSel || SAVE.hero, h = HEROES[k], S = gearState(), eq = S.eq[k] = S.eq[k] || {};
+  $('gearTitle').textContent = `Gear for ${h.name}`;
+  const card = (it, extra = '') => { const R = RARITY.find(x => x.id === it.r); return `<i style="background:${R.col}"></i><b>${it.name}</b><span>${R.name} ${it.slot}: ${gearText(it)}${extra}</span>`; };
+  $('gearSlots').innerHTML = GEAR_SLOTS.map(s => { const it = S.inv.find(i => i.id === eq[s]); return `<button class="rslot" data-gslot="${s}">${it ? card(it, ' · tap to take off') : `<b>Empty ${s} slot</b><span>Defeat bosses to find ${s}s.</span>`}</button>`; }).join('');
+  const others = new Set(Object.entries(S.eq).filter(([hk]) => hk !== k).flatMap(([, o]) => Object.values(o)));
+  $('gearGrid').innerHTML = S.inv.length ? S.inv.slice().sort((a, b) => GEAR_SLOTS.indexOf(a.slot) - GEAR_SLOTS.indexOf(b.slot)).map(it => { const on = eq[it.slot] === it.id, other = others.has(it.id);
+    return `<button class="rel ${on ? 'on' : ''}" data-gear="${it.id}">${card(it, other ? ' · worn by another hero' : '')}</button>`; }).join('') : '<p class="dim" style="text-align:center">No gear yet. Bosses sometimes drop weapons, armor and charms.</p>';
+  $('gearInfo').textContent = gearSalv ? 'Salvage mode: tap a piece nobody is wearing to break it down for renown.' : `${S.inv.length} of 24 pieces. Tap a piece to wear it, or tap a worn slot above to take it off.`;
+  $('gearSalvBtn').textContent = 'Salvage mode: ' + (gearSalv ? 'on' : 'off');
+  fitCards();
+}
+function gearClick(b) {
+  const k = heroSel || SAVE.hero, S = gearState(), eq = S.eq[k] = S.eq[k] || {};
+  if (b.dataset.gslot) { delete eq[b.dataset.gslot]; persist(); renderGear(); sfx('click'); return true; }
+  if (b.dataset.gear) { const id = +b.dataset.gear, it = S.inv.find(i => i.id === id); if (!it) return true;
+    const worn = Object.values(S.eq).some(o => Object.values(o).includes(id));
+    if (gearSalv) { if (worn) { toast('Worn gear', 'Take it off before salvaging it.'); return true; }
+      S.inv = S.inv.filter(i => i !== it); const v = 1 + RARITY.findIndex(r => r.id === it.r); SAVE.renown[k] = (SAVE.renown[k] || 0) + v; persist(); toast('Salvaged', `${it.name}: +${v} renown for ${HEROES[k].name}.`); renderGear(); sfx('sell'); return true; }
+    if (eq[it.slot] === id) return true;
+    for (const o of Object.values(S.eq)) for (const sl in o) if (o[sl] === id) delete o[sl];
+    eq[it.slot] = id; persist(); renderGear(); sfx('build'); return true; }
+  if (b.dataset.a === 'gearSalv') { gearSalv = !gearSalv; renderGear(); sfx('click'); return true; }
+  return false;
+}
+{ const _ec = extraClick; extraClick = function (b, a) {
+  if (gearClick(b)) return true;
+  if (a === 'gear') { sfx('click'); gearSalv = false; renderGear(); show('gear'); $('worldbar').hidden = true; return true; }
+  if (a === 'ranks') { sfx('click'); show('ranks'); renderRanks(); return true; }
+  if (a === 'ranksBack') { sfx('click'); hideAll(); $('worldbar').hidden = false; return true; }
+  return _ec(b, a);
+}; }
+{ const _rh = renderHeroes; renderHeroes = function () {
+  _rh.apply(this, arguments);
+  const k = heroSel || SAVE.hero, row = document.querySelector('#heroDetail .row'); if (!row) return;
+  const bt = document.createElement('button'); bt.className = 'btn sm'; bt.dataset.a = 'gear'; bt.textContent = `Gear (${heroGear(k).length}/3)`; row.prepend(bt);
+}; }
+// ranks screen
+(function ranksUI() {
+  const dl = $('daily'); if (!dl) return;
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'ranks'; ov.hidden = true;
+  ov.innerHTML = `<div class="card" style="width:640px;padding:16px 22px"><button class="x" data-a="ranksBack" aria-label="Back">×</button><h2>Tower Ranks</h2><p class="ddate">Towers earn experience from every foe they finish off.</p><div id="ranksBody"></div><div class="row"><button class="btn" data-a="ranksBack">Back</button></div></div>`;
+  dl.after(ov);
+  const sb = $('skinsBtn'); if (sb) { const b = document.createElement('button'); b.className = 'btn sm wood'; b.id = 'ranksBtn'; b.dataset.a = 'ranks'; b.textContent = 'Ranks ⚑'; sb.before(b); }
+})();
+function renderRanks() {
+  $('ranksBody').innerHTML = TOWER_ORDER.map(t => { const xp = (SAVE.trank && SAVE.trank[t]) || 0, r = towerRank(t), nx = RANK_XP[r + 1];
+    return `<div class="dmod"><b>${TOWERS[t].name}: rank ${r}${r >= 5 ? ' (gold banner)' : ''}</b><span>+${2 * r}% damage${r >= 3 ? ', +3% range' : ''} · ${nx ? `${xp} / ${nx} xp to rank ${r + 1}` : 'max rank'}</span></div>`; }).join('');
+  fitCards();
+}
+
+// ===================== polish: intro fly-over, haptics, positional sound, replays =====================
+
+// ---------- haptics (vibration on Android; the switch-toggle trick gives a tap on iPhone Safari 18+) ----------
+let HAPT_EL = null;
+function haptic(p = 15) {
+  if (SAVE.haptics === false || (G && G.demo)) return;
+  try {
+    if (navigator.vibrate) { navigator.vibrate(p); return; }
+    if (!HAPT_EL) { const l = document.createElement('label'); l.style.cssText = 'position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); l.appendChild(i); document.body.appendChild(l); HAPT_EL = l; }
+    HAPT_EL.click();
+  } catch (e) {}
+}
+(function hapticBtn() {
+  const m = $('musBtn'); if (!m) return; const b = document.createElement('button'); b.className = 'btn wood'; b.id = 'hapBtn'; b.dataset.a = 'hap'; m.after(b);
+})();
+{ const _pg = pauseGame; pauseGame = function (p) { _pg(p); const b = $('hapBtn'); if (b) b.textContent = 'Vibration: ' + (SAVE.haptics === false ? 'off' : 'on'); }; }
+{ const _bc = bossCard; bossCard = function (type, tag) { haptic([40, 60, 40]); return _bc(type, tag); }; }
+{ const _op = openPath; openPath = function (gt) { haptic([30, 50, 80]); return _op(gt); }; }
+{ const _rb = removeBarrier; removeBarrier = function (B, why) { if (why === 'broken') haptic(30); return _rb(B, why); }; }
+{ const _u = update; update = function (dt) { if (G && G.intro) return; const l0 = G && G.lives; const r = _u.apply(this, arguments); if (G && !G.demo && G.lives < l0) haptic(G.lives <= 0 ? [80, 60, 120] : 18); return r; }; }
+
+// ---------- positional sound: shots and blasts pan left/right with where they happen, and fade when far off screen ----------
+let SNDPOS = null;
+{ const _s = sfx; sfx = function (n) {
+  if (!SNDPOS || typeof AC === 'undefined' || !AC || !G || G.demo || !SAVE.sound) return _s(n);
+  try {
+    const p = SP(SNDPOS.x, SNDPOS.y, 0), pan = clamp((p.x - W / 2) / (W / 2), -1, 1) * 0.75, off = Math.max(0, Math.hypot(p.x - W / 2, p.y - H / 2) - 520) / 600;
+    const real = AC.destination, gn = AC.createGain(); gn.gain.value = clamp(1 - off, 0.25, 1);
+    let pn = null; if (AC.createStereoPanner) { pn = AC.createStereoPanner(); pn.pan.value = pan; gn.connect(pn); pn.connect(real); } else gn.connect(real);
+    Object.defineProperty(AC, 'destination', { value: gn, configurable: true });
+    try { _s(n); } finally { delete AC.destination; setTimeout(() => { try { gn.disconnect(); if (pn) pn.disconnect(); } catch (e) {} }, 2500); }
+  } catch (e) { _s(n); }
+}; }
+{ const _ut = updateTower; updateTower = function (T, dt) { SNDPOS = T; try { return _ut(T, dt); } finally { SNDPOS = null; } }; }
+{ const _k = kill; kill = function (e) { const o = SNDPOS; SNDPOS = e; try { return _k(e); } finally { SNDPOS = o; } }; }
+{ const _fe = fxExplosion; fxExplosion = function (x, y, r, col) { const o = SNDPOS; SNDPOS = { x, y }; try { return _fe(x, y, r, col); } finally { SNDPOS = o; } }; }
+
+// ---------- intro fly-over: the first time you play a level in 3D, the camera tours its roads ----------
+function introPoints() {
+  const out = [], seen = (x, y) => out.some(o => Math.hypot(o.x - x, o.y - y) < 160);
+  const add = (x, y, cap) => { if (x < 40 || x > W - 40 || y < 80 || y > H - 30 || seen(x, y)) return; out.push({ x, y, cap }); };
+  G.paths.forEach((p, pi) => { if (G.closed && G.closed.has(pi)) return; const q = p.pts[Math.min(p.pts.length - 1, p.entry + 25)]; add(q.x, q.y, pi === 0 ? 'The enemy marches in here.' : 'A second road leads in here.'); });
+  for (const gt of G.gates || []) add(gt.x, gt.y, G.hideGates ? 'A sealed road. Nobody knows when it will break...' : `A sealed road. The barricade breaks on wave ${gt.at + 1}.`);
+  if (G.bridge) add(G.bridge.x, G.bridge.y, 'A rope bridge. The enemy may cut it partway through.');
+  for (const L of G.levers || []) add(L.x, L.y, 'A lever: tap it to choose which road enemies take.');
+  for (const S of G.slides || []) add(S.x, S.y, 'Loose boulders. Tap them to start a rockslide.');
+  if (G.flood) { const q = G.flood.pts[Math.floor(G.flood.pts.length / 2)]; add(q.x, q.y, 'This stretch floods when the tide comes in.'); }
+  const hg = G.spots.filter(s => s.hg); if (hg.length) { const s = hg[Math.floor(hg.length / 2)]; add(s.x, s.y, 'High ground: towers up here get +15% range.'); }
+  const P = G.paths[0], end = P.pts[Math.max(0, P.pts.length - 30)]; add(end.x, end.y, 'Hold the line here. Every foe that gets through costs lives.');
+  return out.slice(0, 6);
+}
+{ const _ang = afterNewGame; afterNewGame = function () {
+  _ang.apply(this, arguments); G.intro = null;
+  if (G.demo || G.tut || G.L === 0 || !['camp', 'chal', 'nm', 'weekly'].includes(G.gm)) return;
+  SAVE.introSeen = SAVE.introSeen || {}; if (SAVE.introSeen[G.L]) return;
+  G.introWant = true;
+}; }
+function startIntro() { const pts = introPoints(); if (pts.length < 2) return; G.intro = { pts, t: 0, seg: 1.9, done: false }; SAVE.introSeen[G.L] = 1; persist(); }
+function endIntro() { if (!G.intro) return; G.intro = null; G.zoom = 1; G.pan = { x: 0, z: 0 }; }
+{ const _r3d = render3D; render3D = function (dt) {
+  if (G && G.introWant && GL && GL.camTgt && screen === 'game') { G.introWant = false; startIntro(); }
+  const I = G && G.intro;
+  if (I && GL && GL.camTgt) {
+    const now = performance.now(); I.t += Math.min(0.1, (now - (I.last || now)) / 1000); I.last = now;
+    const k = I.t / I.seg, i = Math.floor(k), f = k - i;
+    if (i >= I.pts.length) { const e = Math.min(1, (I.t - I.pts.length * I.seg) / 0.8), s = e * e * (3 - 2 * e); const L = I.pts[I.pts.length - 1]; setCam(L.x, L.y, 1.9, 0, 0, 1, s); if (e >= 1) endIntro(); }
+    else { const A = i ? I.pts[i - 1] : { x: W / 2, y: H / 2, z: 1 }, B = I.pts[i], m = Math.min(1, f / 0.45), s = m * m * (3 - 2 * m); setCam(A.x, A.y, i ? 1.9 : 1, B.x, B.y, 1.9, s); I.cap = B.cap; }
+  }
+  return _r3d(dt);
+}; }
+function setCam(ax, ay, az, bx, by, bz, s) {
+  const x = lerp(ax, bx || W / 2, s), y = lerp(ay, by || H / 2, s), z = lerp(az, bz, s); G.zoom = z;
+  const k = 1 - 1 / z; G.pan = { x: clamp(X3(x) - GL.camTgt.x, -64 * k, 64 * k), z: clamp(Z3(y) - GL.camTgt.z, -40 * k, 34 * k) };
+}
+{ const _cl = click; click = function (x, y) { if (G && G.intro) { endIntro(); sfx('click'); return; } return _cl(x, y); }; }
+{ const _hc = hudClick; hudClick = function (id) { if (G && G.intro && id !== 'pause') endIntro(); return _hc(id); }; }
+function drawIntro(c) {
+  const I = G && G.intro; if (!I) return;
+  const a = Math.min(1, I.t * 2); c.save(); c.fillStyle = `rgba(8,6,4,${0.93 * a})`; c.fillRect(0, 0, W, 96 * a); c.fillRect(0, H - 100 * a, W, 100 * a);
+  if (I.cap) { c.font = `bold ${Math.round(22 * Math.min(TS, 1.4))}px sans-serif`; c.textAlign = 'center'; c.fillStyle = '#fff6d8'; c.fillText(I.cap, W / 2, H - 42); }
+  c.font = `${Math.round(14 * Math.min(TS, 1.4))}px sans-serif`; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillText('Tap to skip ▸', W - 24, 56); c.textAlign = 'left'; c.fillStyle = '#ffd54f'; c.font = `bold ${Math.round(24 * Math.min(TS, 1.4))}px sans-serif`; c.fillText(LEVELS[G.L].name, 24, 58);
+  c.restore();
+}
+
+// ---------- replays: a timelapse of the battle you can watch at the end, or save as a GIF ----------
+const REC = { frames: [], next: 0, w: 320, h: 180, on: false, cv: null };
+{ const _ang = afterNewGame; afterNewGame = function () { _ang.apply(this, arguments); REC.frames = []; REC.next = 0; REC.on = !G.demo; REC.every = 1.5; }; }
+function recFrame() {
+  if (!REC.on || !G || G.demo || screen !== 'game' || G.paused || G.intro) return;
+  if (G.time < REC.next) return; REC.next = G.time + REC.every;
+  if (!REC.cv) { REC.cv = document.createElement('canvas'); REC.cv.width = REC.w; REC.cv.height = REC.h; }
+  const c = REC.cv.getContext('2d', { willReadFrequently: true }); try { if (G.r3) { const gl = document.getElementById('gl'); if (gl) c.drawImage(gl, 0, 0, REC.w, REC.h); } c.drawImage(cv, 0, 0, REC.w, REC.h); } catch (e) { return; }
+  REC.frames.push(c.getImageData(0, 0, REC.w, REC.h));
+  if (REC.frames.length > 240) { REC.frames = REC.frames.filter((_, i) => i % 2 === 0); REC.every *= 2; }
+}
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); try { recFrame(); } catch (e) {} return r; }; }
+{ const _ro = renderOverlay; renderOverlay = function (c, items, t) { const r = _ro(c, items, t); try { drawIntro(c); } catch (e) {} return r; }; }
+{ const _eg = endGame; endGame = function (win) {
+  const g = G; if (!g || g.demo || g.over) return _eg(win);
+  REC.next = 0; try { recFrame(); } catch (e) {} REC.on = false;
+  _eg(win);
+  setTimeout(() => { const row = document.querySelector('#end .row'); if (!row || REC.frames.length < 4) return; let b = $('replayBtn'); if (!b) { b = document.createElement('button'); b.className = 'btn wood'; b.id = 'replayBtn'; b.dataset.a = 'replay'; row.appendChild(b); } b.textContent = 'Watch replay'; b.hidden = false; fitCards(); }, 1500);
+}; }
+(function replayUI() {
+  const end = $('end'); if (!end) return;
+  const ov = document.createElement('div'); ov.className = 'ov'; ov.id = 'replay'; ov.hidden = true;
+  ov.innerHTML = `<div class="card" style="width:720px;text-align:center;padding:14px 18px"><h2>Battle replay</h2><canvas id="repCv" width="640" height="360" style="width:100%;border-radius:10px;background:#000"></canvas><p id="repInfo" class="dim"></p><div class="row"><button class="btn wood" data-a="repSpeed" id="repSpeedBtn">Speed: 4x</button><button class="btn wood" data-a="repGif" id="repGifBtn">Save as GIF</button><button class="btn" data-a="repBack">Back</button></div></div>`;
+  end.after(ov);
+})();
+const RP = { i: 0, sp: 4, timer: null };
+let DLS = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { DLS = d; }).catch(() => {}); } catch (e) {}
+function playReplay() {
+  show('replay'); RP.i = 0; const c = $('repCv').getContext('2d'), tmp = document.createElement('canvas'); tmp.width = REC.w; tmp.height = REC.h; const tc = tmp.getContext('2d');
+  clearInterval(RP.timer);
+  const step = () => { if ($('replay').hidden) { clearInterval(RP.timer); return; } const f = REC.frames[RP.i % REC.frames.length]; tc.putImageData(f, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(tmp, 0, 0, 640, 360);
+    c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(0, 336, 640, 24); c.fillStyle = '#ffd54f'; c.fillRect(0, 356, 640 * (RP.i % REC.frames.length + 1) / REC.frames.length, 4); RP.i++; };
+  const rate = () => { clearInterval(RP.timer); RP.timer = setInterval(step, 1000 / (2 * RP.sp)); };
+  RP.rate = rate; rate(); step();
+  $('repInfo').textContent = `${REC.frames.length} snapshots, one every ${REC.every} seconds of battle.`; $('repSpeedBtn').textContent = 'Speed: ' + RP.sp + 'x'; $('repGifBtn').disabled = false; $('repGifBtn').textContent = 'Save as GIF';
+}
+// a small GIF89a encoder: fixed 6x7x6 colour cube, LZW
+function encodeGif(frames, w, h, delayCs) {
+  const pal = []; for (let r = 0; r < 6; r++) for (let g = 0; g < 7; g++) for (let b = 0; b < 6; b++) pal.push([Math.round(r * 51), Math.round(g * 42.5), Math.round(b * 51)]); while (pal.length < 256) pal.push([0, 0, 0]);
+  const out = []; const B = v => out.push(v & 255), W16 = v => { B(v); B(v >> 8); }, S = s => { for (const ch of s) B(ch.charCodeAt(0)); };
+  S('GIF89a'); W16(w); W16(h); B(0xf7); B(0); B(0); for (const p of pal) { B(p[0]); B(p[1]); B(p[2]); }
+  S('!'); B(0xff); B(11); S('NETSCAPE2.0'); B(3); B(1); W16(0); B(0);
+  for (const fr of frames) {
+    const d = fr.data, px = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = Math.round(d[j] / 51) * 42 + Math.round(d[j + 1] / 42.5) * 6 + Math.round(d[j + 2] / 51);
+    B(0x21); B(0xf9); B(4); B(0); W16(delayCs); B(0); B(0);
+    B(0x2c); W16(0); W16(0); W16(w); W16(h); B(0);
+    lzw(px, 8, out);
+  }
+  B(0x3b); return new Uint8Array(out);
+}
+function lzw(px, minSize, out) {
+  out.push(minSize); const clear = 1 << minSize, eoi = clear + 1; let size = minSize + 1, next = eoi + 1, dict = new Map();
+  let cur = 0, nb = 0; const blk = []; const emit = code => { cur |= code << nb; nb += size; while (nb >= 8) { blk.push(cur & 255); cur >>= 8; nb -= 8; if (blk.length === 255) { out.push(255, ...blk); blk.length = 0; } } };
+  emit(clear); let pre = px[0];
+  for (let i = 1; i < px.length; i++) { const k = px[i], key = pre * 4096 + k, v = dict.get(key);
+    if (v !== undefined) { pre = v; continue; }
+    emit(pre); if (next < 4096) { dict.set(key, next++); if (next > (1 << size) && size < 12) size++; } else { emit(clear); dict = new Map(); size = minSize + 1; next = eoi + 1; }
+    pre = k; }
+  emit(pre); emit(eoi); if (nb > 0) blk.push(cur & 255);
+  if (blk.length) out.push(blk.length, ...blk); out.push(0);
+}
+function saveGif() {
+  const btn = $('repGifBtn'); btn.disabled = true; btn.textContent = 'Making GIF...';
+  setTimeout(() => {
+    try {
+      const fr = REC.frames.length > 120 ? REC.frames.filter((_, i) => i % Math.ceil(REC.frames.length / 120) === 0) : REC.frames;
+      const bytes = encodeGif(fr, REC.w, REC.h, Math.round(100 / (2 * RP.sp))), blob = new Blob([bytes], { type: 'image/gif' }), name = 'thornwall-' + LEVELS[(G && G.L) || 0].name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.gif';
+      if (DLS) { DLS.save({ filename: name, data: blob }).then(() => { btn.textContent = 'Saved ✔'; }).catch(er => { btn.disabled = false; btn.textContent = er && er.code === 'declined' ? 'Save as GIF' : 'Could not save here'; }); REC.lastGif = bytes.length; btn.textContent = 'Confirm the save...'; return; }
+      const file = typeof File === 'function' ? new File([blob], name, { type: 'image/gif' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: 'Thornwall replay' }).catch(() => {});
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+      btn.textContent = 'Saved ✔ (' + Math.round(bytes.length / 1024) + ' KB)'; REC.lastGif = bytes.length;
+    } catch (e) { console.warn(e); btn.textContent = 'GIF failed'; }
+  }, 30);
+}
+{ const _ec = extraClick; extraClick = function (b, a) {
+  switch (a) {
+    case 'hap': SAVE.haptics = SAVE.haptics === false; persist(); $('hapBtn').textContent = 'Vibration: ' + (SAVE.haptics === false ? 'off' : 'on'); sfx('click'); haptic(25); return true;
+    case 'replay': sfx('click'); playReplay(); return true;
+    case 'repSpeed': RP.sp = RP.sp === 4 ? 8 : RP.sp === 8 ? 2 : 4; $('repSpeedBtn').textContent = 'Speed: ' + RP.sp + 'x'; if (RP.rate) RP.rate(); sfx('click'); return true;
+    case 'repGif': sfx('click'); saveGif(); return true;
+    case 'repBack': sfx('click'); clearInterval(RP.timer); show('end'); return true;
+  }
+  return _ec(b, a);
+}; }
 
 </script>
 <script>
