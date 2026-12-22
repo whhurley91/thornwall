@@ -4091,6 +4091,7 @@ function renderWorld(c, t) {
     const col = !un ? '#8a8a8a' : st ? '#1e63b6' : '#c62828';
     poly(c, [L.wx - 20, L.wy - 36 + bob, L.wx + 20, L.wy - 36 + bob, L.wx + 20, L.wy - 6 + bob, L.wx, L.wy + 6 + bob, L.wx - 20, L.wy - 6 + bob], hov ? shade(col, 0.25) : col, OL, 3);
     if (un) txt(c, lvNum(i), L.wx, L.wy - 16 + bob, 22, '#fff', 'center'); else glyph(c, 'lock', L.wx, L.wy - 18, 0.8);
+    if (un && window.paintedMap && paintedMap(WPAGE)) rrect(c, L.wx - 35, L.wy + 17, 70, 21, 10, 'rgba(30,18,8,0.72)');
     if (un) for (let s = 0; s < 3; s++) glyph(c, s < st ? 'star' : 'starOff', L.wx - 22 + s * 22, L.wy + 28, 0.62);
     if (SAVE.vet[i]) glyph(c, 'skull', L.wx + 32, L.wy - 26, 0.6);
     if (hov) txt(c, L.name, L.wx, L.wy - 54, 18, '#fff', 'center');
@@ -4656,13 +4657,15 @@ function setMode(m) {
   $('lvMode').textContent = m === 'chal' ? `Challenge: ${C.name}. ${C.desc} Win to earn a bonus star.${SAVE.chal[i] ? ' (Completed)' : ''}` : m === 'endless' ? `Endless: the waves never stop and keep getting stronger, with a boss every 10 waves. Best here: ${SAVE.best[i] ? 'wave ' + SAVE.best[i] : 'none yet'}.` : '';
 }
 const ISLE0 = LEVELS.findIndex(L => L.page === 1);
-const PAGES = ['Mainland', 'Sunken Isles', 'Shadow Realm'];
+const PAGES = { 0: 'Frontier', 4: 'High Summits', 1: 'Sunken Isles', 2: 'Shadow Realm' }, PAGE_ORDER = [0, 4, 1, 2]; // page 3 is the festival
+LEVELS.forEach((L, i) => { if (!L.page && i >= 10) L.page = 4; });
+const pageStep = d => PAGE_ORDER[clamp(PAGE_ORDER.indexOf(WPAGE) + d, 0, PAGE_ORDER.length - 1)];
 const pageFirst = p => LEVELS.findIndex(L => (L.page || 0) === p);
 function updPageBar() {
   const b = $('pageBtn'), pv = $('pagePrev'); if (!b) return;
-  pv.hidden = WPAGE === 0; pv.innerHTML = WPAGE > 0 ? '‹ ' + PAGES[WPAGE - 1] : '';
-  const n = WPAGE + 1; b.hidden = n >= PAGES.length;
-  if (n < PAGES.length) { const f = pageFirst(n), ok = levelUnlocked(f); b.disabled = !ok; b.innerHTML = ok ? PAGES[n] + ' ›' : `${PAGES[n]} <small>Win level ${LEVELS[f].unlockAfter + 1} to travel</small>`; }
+  const at = PAGE_ORDER.indexOf(WPAGE), n = PAGE_ORDER[at + 1]; pv.hidden = at <= 0; pv.innerHTML = at > 0 ? '‹ ' + PAGES[PAGE_ORDER[at - 1]] : '';
+  b.hidden = n == null;
+  if (n != null) { const f = pageFirst(n), ok = levelUnlocked(f); b.disabled = !ok; b.innerHTML = ok ? PAGES[n] + ' ›' : `${PAGES[n]} <small>Win level ${(LEVELS[f].unlockAfter ?? f - 1) + 1} to travel</small>`; }
 }
 new MutationObserver(() => { $('pagebar').hidden = $('worldbar').hidden; $('sidebar').hidden = $('worldbar').hidden; if (!$('worldbar').hidden) updPageBar(); }).observe($('worldbar'), { attributes: true, attributeFilter: ['hidden'] });
 function setPage(pg) { WPAGE = pg; updPageBar(); }
@@ -4879,8 +4882,8 @@ function extraClick(b, a) {
   if (b.dataset.perk) { perkSel = b.dataset.perk; refundArm = false; renderHeroes(); sfx('click'); return true; }
   switch (a) {
     case 'go': curGM = pickMode; return false;
-    case 'wnext': sfx('click'); setPage(Math.min(PAGES.length - 1, WPAGE + 1)); if (typeof storyFor === 'function') storyFor(WPAGE); return true;
-    case 'wprev': sfx('click'); setPage(Math.max(0, WPAGE - 1)); return true;
+    case 'wnext': sfx('click'); setPage(pageStep(1)); if (typeof storyFor === 'function') storyFor(WPAGE); return true;
+    case 'wprev': sfx('click'); setPage(pageStep(-1)); return true;
     case 'buyPerk': {
       const k = heroSel, P = HERO_PERKS.find(p => p.id === perkSel), hu = SAVE.hup[k] = SAVE.hup[k] || {}, r = +hu[perkSel] || 0;
       if (P && r < P.cost.length && (SAVE.renown[k] || 0) >= P.cost[r]) { SAVE.renown[k] -= P.cost[r]; hu[perkSel] = r + 1; persist(); sfx('build'); renderHeroes(); checkAch(); }
@@ -5790,7 +5793,7 @@ function renderFestBG() {
 // page bar: festival button and navigation
 { const _up = updPageBar; updPageBar = function () {
   const fb = $('festBtn');
-  if (WPAGE === 3) { const b = $('pageBtn'), pv = $('pagePrev'); pv.hidden = false; pv.innerHTML = '‹ Mainland'; b.hidden = true; if (fb) fb.hidden = true; return; }
+  if (WPAGE === 3) { const b = $('pageBtn'), pv = $('pagePrev'); pv.hidden = false; pv.innerHTML = '‹ ' + PAGES[0]; b.hidden = true; if (fb) fb.hidden = true; return; }
   _up(); if (!fb) return;
   fb.hidden = !festivalOn();
   const ok = levelUnlocked(FEST0); fb.disabled = !ok; fb.innerHTML = ok ? 'Festival ❄' : 'Festival ❄ <small>Win level 5</small>';
@@ -6985,7 +6988,7 @@ function startWeekly() { const I = weeklyInfo(); if (I.locked) return; curGM = '
 const SECRET0 = LEVELS.length;
 FLOOD_LV.push("Smugglers' Cavern"); BRIDGE_LV.push("Smugglers' Cavern");
 LEVELS.push(
-  { name: 'The Hidden Grotto', biome: 'forest', page: 99, spage: 0, secret: { by3: 10, bySecret: 2, from: 10 }, tier: 9,
+  { name: 'The Hidden Grotto', biome: 'forest', page: 99, spage: 4, secret: { by3: 10, bySecret: 2, from: 10 }, tier: 9,
     desc: 'A moss-choked grotto behind the waterfall. A raised stone table sits in the middle, perfect for towers. A second road breaks open midway.', waves: 18, gold: 620,
     paths: [[[-40, 170], [200, 190], [360, 300], [520, 250], [700, 140], [880, 190], [980, 340], [900, 500], [700, 560], [520, 520], [420, 620], [300, 760]],
             [[1320, 300], [1150, 320], [980, 340], [900, 500], [700, 560], [520, 520], [420, 620], [300, 760]]],
@@ -7016,7 +7019,7 @@ function syncSecrets() { for (let i = SECRET0; i < SECRET0 + 3; i++) { const L =
 { const _rb = renderWorldBG; renderWorldBG = function () { const keep = LEVELS.map(L => L.page); for (let i = SECRET0; i < SECRET0 + 3; i++) LEVELS[i].page = 99; try { return _rb(); } finally { LEVELS.forEach((L, i) => { L.page = keep[i]; }); } }; }
 { const _rw = renderWorld; renderWorld = function (c, t) {
   syncSecrets();
-  for (let i = SECRET0; i < SECRET0 + 3; i++) { const L = LEVELS[i]; if (L.page !== WPAGE) continue; const F = LEVELS[L.secret.from];
+  for (let i = SECRET0; i < SECRET0 + 3; i++) { const L = LEVELS[i]; if (L.page !== WPAGE || (window.paintedMap && paintedMap(WPAGE))) continue; const F = LEVELS[L.secret.from];
     c.save(); c.setLineDash([4, 8]); c.strokeStyle = '#e1bee7'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(F.wx, F.wy); c.quadraticCurveTo((F.wx + L.wx) / 2 + 30, Math.min(F.wy, L.wy) - 40, L.wx, L.wy); c.stroke(); c.restore();
     c.save(); c.globalAlpha = 0.5 + Math.sin(t * 3) * 0.3; for (let s = 0; s < 5; s++) { const a = t * 1.5 + s * 1.26; circ(c, L.wx + Math.cos(a) * 34, L.wy - 14 + Math.sin(a) * 24, 2.5, '#fff59d'); } c.restore(); }
   return _rw(c, t);
@@ -7346,8 +7349,12 @@ Object.assign(TOON_ATLAS, {"sw_tree":{"ax":28.5,"ay":57.0,"f":[[4,1833,481,57,57
 const TOON_PAGES_V4 = 1;
 
 // generated by tools/packv5.py from the Tower Defense Expansion and Sir Aldric art by WH
-Object.assign(TOON_ATLAS, {"h5_ranger":{"ax":58.0,"ay":138.0,"w":[60.0,-56.0],"f":[[5,463,186,116,138]]},"h5_ranger#w":{"ax":24.0,"ay":56.0,"f":[[5,637,465,49,103]]},"h5_mage":{"ax":63.5,"ay":146.0,"w":[58.5,-64.0],"f":[[5,1526,0,127,146]]},"h5_mage#w":{"ax":10.0,"ay":78.0,"f":[[5,190,186,55,139]]},"h5_stone":{"ax":61.5,"ay":146.0,"w":[57.5,-110.0],"f":[[5,1655,0,123,146]]},"h5_stone#w":{"ax":7.0,"ay":23.0,"f":[[5,907,465,47,96]]},"h5_frost":{"ax":56.0,"ay":139.0,"w":[53.0,-58.0],"f":[[5,247,186,112,139]]},"h5_frost#w":{"ax":16.0,"ay":84.0,"f":[[5,123,186,65,140]]},"h5_captain":{"ax":60.5,"ay":143.0,"w":[53.5,-54.0],"f":[[5,0,186,121,143]]},"h5_captain#w":{"ax":4.0,"ay":50.0,"f":[[5,958,583,43,60]]},"h5_storm":{"ax":50.0,"ay":139.0,"w":[50.0,-61.0],"f":[[5,361,186,100,139]]},"h5_storm#w":{"ax":20.0,"ay":59.0,"f":[[5,1001,465,58,92]]},"u5_soldier":{"ax":48.0,"ay":145.0,"w":[46.0,-55.0],"f":[[5,1780,0,96,145]]},"u5_soldier#w":{"ax":12.0,"ay":74.0,"f":[[5,688,465,57,101]]},"u5_paladin":{"ax":40.0,"ay":137.0,"w":[35.0,-52.0],"f":[[5,721,186,80,137]]},"u5_paladin#w":{"ax":2.0,"ay":73.0,"f":[[5,956,465,43,94]]},"m_skel":{"ax":40.0,"ay":107.0,"w":[32.0,-40.0],"f":[[5,555,465,80,107]]},"m_skel#w":{"ax":4.0,"ay":52.0,"f":[[5,1788,465,41,73]]},"m_spider":{"ax":55.5,"ay":85.0,"f":[[5,1489,465,111,85]]},"m_gorrak":{"ax":69.0,"ay":138.0,"f":[[5,581,186,138,138]]},"m_sovereign":{"ax":51.5,"ay":133.0,"f":[[5,1469,186,103,133]]},"m_jugg":{"ax":58.0,"ay":130.0,"w":[55.0,-58.0],"f":[[5,214,331,116,130]]},"m_jugg#w":{"ax":6.0,"ay":75.0,"f":[[5,1190,186,53,134]]},"m_pyraxis":{"ax":89.0,"ay":133.0,"f":[[5,1574,186,178,133]]},"m_ogrechief":{"ax":65.5,"ay":134.0,"f":[[5,1245,186,131,134]]},"m_brood":{"ax":62.0,"ay":127.0,"f":[[5,650,331,124,127]]},"m_drummer":{"ax":56.5,"ay":128.0,"f":[[5,535,331,113,128]]},"m_berserk":{"ax":59.5,"ay":118.0,"f":[[5,1113,331,119,118]]},"m_crystal":{"ax":62.0,"ay":120.0,"f":[[5,987,331,124,120]]},"m_cloud":{"ax":57.5,"ay":132.0,"f":[[5,0,331,115,132]]},"m_wraith":{"ax":52.5,"ay":118.0,"f":[[5,1234,331,105,118]]},"m_reaver":{"ax":56.0,"ay":133.0,"f":[[5,1754,186,112,133]]},"tw5_hunter":{"ax":49.0,"ay":135.0,"f":[[5,894,186,98,135]]},"tw5_volley":{"ax":44.5,"ay":136.0,"f":[[5,803,186,89,136]]},"tw5_rocket":{"ax":51.5,"ay":130.0,"f":[[5,332,331,103,130]]},"tw5_thorn":{"ax":48.0,"ay":135.0,"f":[[5,994,186,96,135]]},"tw5_treant":{"ax":60.5,"ay":144.0,"f":[[5,1878,0,121,144]]},"tw5_gold":{"ax":48.0,"ay":130.0,"f":[[5,437,331,96,130]]},"tw5_crane":{"ax":47.5,"ay":132.0,"f":[[5,117,331,95,132]]},"tw5_tidal":{"ax":45.5,"ay":133.0,"f":[[5,1868,186,91,133]]},"tw5_whaler":{"ax":59.5,"ay":126.0,"f":[[5,866,331,119,126]]},"tw5_hex":{"ax":48.0,"ay":135.0,"f":[[5,1092,186,96,135]]},"tw5_void":{"ax":44.0,"ay":127.0,"f":[[5,776,331,88,127]]},"tw5_moon":{"ax":44.5,"ay":134.0,"f":[[5,1378,186,89,134]]},"gt_gate":{"ax":50.5,"ay":86.0,"f":[[5,1386,465,101,86]]},"gt_wall":{"ax":79.0,"ay":97.0,"f":[[5,747,465,158,97]]},"pr_house":{"ax":46.0,"ay":87.0,"f":[[5,1292,465,92,87]]},"pr_arch":{"ax":65.5,"ay":91.0,"f":[[5,1061,465,131,91]]},"pr_pile":{"ax":48.0,"ay":90.0,"f":[[5,1194,465,96,90]]},"pr_bridge":{"ax":58.0,"ay":77.0,"f":[[5,1602,465,116,77]]},"pr_mine":{"ax":60.0,"ay":110.0,"f":[[5,433,465,120,110]]},"tr_keg":{"ax":20.5,"ay":61.0,"f":[[5,915,583,41,61]]},"tr_boulder":{"ax":39.0,"ay":73.0,"f":[[5,1831,465,78,73]]},"tr_barrel":{"ax":33.0,"ay":73.0,"f":[[5,1911,465,66,73]]},"tr_icicle":{"ax":29.5,"ay":73.0,"f":[[5,1979,465,59,73]]},"tr_vent":{"ax":39.0,"ay":65.0,"f":[[5,544,583,78,65]]},"tr_gas":{"ax":34.5,"ay":66.0,"f":[[5,377,583,69,66]]},"br_spikes":{"ax":48.0,"ay":65.0,"f":[[5,624,583,96,65]]},"br_tar":{"ax":47.0,"ay":66.0,"f":[[5,448,583,94,66]]},"br_wood":{"ax":52.0,"ay":65.0,"f":[[5,722,583,104,65]]},"br_wall":{"ax":44.0,"ay":60.0,"f":[[5,1003,583,88,60]]},"br_wall2":{"ax":42.5,"ay":62.0,"f":[[5,828,583,85,62]]},"pr_slide":{"ax":41.5,"ay":50.0,"f":[[5,0,658,83,50]]},"pr_lever":{"ax":26.5,"ay":69.0,"f":[[5,242,583,53,69]]},"br_gate":{"ax":33.0,"ay":74.0,"f":[[5,1720,465,66,74]]},"spot5":{"ax":59.0,"ay":72.0,"f":[[5,37,583,118,72]]},"chest5":{"ax":39.0,"ay":67.0,"f":[[5,297,583,78,67]]},"chest5o":{"ax":41.5,"ay":70.0,"f":[[5,157,583,83,70]]},"pr_lamp":{"ax":17.5,"ay":73.0,"f":[[5,0,583,35,73]]},"ic_fire":{"ax":28.0,"ay":28.0,"f":[[5,1093,583,56,56]]},"ic_ice":{"ax":28.0,"ay":28.0,"f":[[5,1151,583,56,56]]},"ic_bolt":{"ax":28.0,"ay":28.0,"f":[[5,1209,583,56,56]]},"ic_skull":{"ax":28.5,"ay":28.0,"f":[[5,1267,583,57,56]]},"ic_wind":{"ax":28.0,"ay":28.0,"f":[[5,1326,583,56,56]]},"ic_heal":{"ax":28.0,"ay":28.0,"f":[[5,1384,583,56,56]]},"ic_portal":{"ax":28.0,"ay":28.0,"f":[[5,1442,583,56,56]]},"ic_flame":{"ax":28.0,"ay":28.0,"f":[[5,1500,583,56,56]]},"ic_star":{"ax":28.0,"ay":28.0,"f":[[5,1558,583,56,56]]},"ic_sword":{"ax":25.5,"ay":25.5,"f":[[5,1616,583,51,51]]},"ic_shield":{"ax":25.5,"ay":25.5,"f":[[5,1669,583,51,51]]},"ic_wing":{"ax":26.0,"ay":25.5,"f":[[5,1722,583,52,51]]},"ic_potion":{"ax":26.0,"ay":25.5,"f":[[5,1776,583,52,51]]},"ic_ring":{"ax":26.0,"ay":25.5,"f":[[5,1830,583,52,51]]},"ic_crown":{"ax":26.0,"ay":25.5,"f":[[5,1884,583,52,51]]},"ic_gear":{"ax":25.5,"ay":25.5,"f":[[5,1938,583,51,51]]},"ar_meadow":{"ax":79.5,"ay":58.0,"f":[[5,1341,331,159,116]]},"ar_desert":{"ax":80.5,"ay":58.0,"f":[[5,1502,331,161,116]]},"ar_snow":{"ax":80.0,"ay":58.0,"f":[[5,1665,331,160,116]]},"ar_volcano":{"ax":86.5,"ay":58.0,"f":[[5,1827,331,173,116]]},"ar_swamp":{"ax":86.5,"ay":58.0,"f":[[5,0,465,173,116]]},"ar_castle":{"ax":128.0,"ay":57.0,"f":[[5,175,465,256,114]]},"h_aldric":{"ax":105.1,"ay":183,"f":[[5,0,0,216,184],[5,218,0,216,184],[5,436,0,216,184],[5,654,0,216,184],[5,872,0,216,184],[5,1090,0,216,184],[5,1308,0,216,184]]}});
+Object.assign(TOON_ATLAS, {"h5_captain#w":{"ax":4.0,"ay":50.0,"f":[[5,43,375,43,60]]},"m_spider":{"ax":55.5,"ay":85.0,"f":[[5,588,276,111,85]]},"m_gorrak":{"ax":69.0,"ay":138.0,"f":[[5,123,0,138,138]]},"m_sovereign":{"ax":51.5,"ay":133.0,"f":[[5,929,0,103,133]]},"m_jugg":{"ax":58.0,"ay":130.0,"w":[55.0,-58.0],"f":[[5,1635,0,116,130]]},"m_jugg#w":{"ax":6.0,"ay":75.0,"f":[[5,650,0,53,134]]},"m_pyraxis":{"ax":89.0,"ay":133.0,"f":[[5,1034,0,178,133]]},"m_ogrechief":{"ax":65.5,"ay":134.0,"f":[[5,705,0,131,134]]},"m_brood":{"ax":62.0,"ay":127.0,"f":[[5,115,146,124,127]]},"m_drummer":{"ax":56.5,"ay":128.0,"f":[[5,0,146,113,128]]},"m_berserk":{"ax":59.5,"ay":118.0,"f":[[5,578,146,119,118]]},"m_crystal":{"ax":62.0,"ay":120.0,"f":[[5,452,146,124,120]]},"m_cloud":{"ax":57.5,"ay":132.0,"f":[[5,1421,0,115,132]]},"m_wraith":{"ax":52.5,"ay":118.0,"f":[[5,699,146,105,118]]},"m_reaver":{"ax":56.0,"ay":133.0,"f":[[5,1214,0,112,133]]},"tw5_hunter":{"ax":49.0,"ay":135.0,"f":[[5,354,0,98,135]]},"tw5_volley":{"ax":44.5,"ay":136.0,"f":[[5,263,0,89,136]]},"tw5_rocket":{"ax":51.5,"ay":130.0,"f":[[5,1753,0,103,130]]},"tw5_thorn":{"ax":48.0,"ay":135.0,"f":[[5,454,0,96,135]]},"tw5_treant":{"ax":60.5,"ay":144.0,"f":[[5,0,0,121,144]]},"tw5_gold":{"ax":48.0,"ay":130.0,"f":[[5,1858,0,96,130]]},"tw5_crane":{"ax":47.5,"ay":132.0,"f":[[5,1538,0,95,132]]},"tw5_tidal":{"ax":45.5,"ay":133.0,"f":[[5,1328,0,91,133]]},"tw5_whaler":{"ax":59.5,"ay":126.0,"f":[[5,331,146,119,126]]},"tw5_hex":{"ax":48.0,"ay":135.0,"f":[[5,552,0,96,135]]},"tw5_void":{"ax":44.0,"ay":127.0,"f":[[5,241,146,88,127]]},"tw5_moon":{"ax":44.5,"ay":134.0,"f":[[5,838,0,89,134]]},"gt_gate":{"ax":50.5,"ay":86.0,"f":[[5,485,276,101,86]]},"gt_wall":{"ax":79.0,"ay":97.0,"f":[[5,0,276,158,97]]},"pr_house":{"ax":46.0,"ay":87.0,"f":[[5,391,276,92,87]]},"pr_arch":{"ax":65.5,"ay":91.0,"f":[[5,160,276,131,91]]},"pr_pile":{"ax":48.0,"ay":90.0,"f":[[5,293,276,96,90]]},"pr_bridge":{"ax":58.0,"ay":77.0,"f":[[5,701,276,116,77]]},"pr_mine":{"ax":60.0,"ay":110.0,"f":[[5,1900,146,120,110]]},"tr_keg":{"ax":20.5,"ay":61.0,"f":[[5,0,375,41,61]]},"tr_boulder":{"ax":39.0,"ay":73.0,"f":[[5,887,276,78,73]]},"tr_barrel":{"ax":33.0,"ay":73.0,"f":[[5,967,276,66,73]]},"tr_icicle":{"ax":29.5,"ay":73.0,"f":[[5,1035,276,59,73]]},"tr_vent":{"ax":39.0,"ay":65.0,"f":[[5,1640,276,78,65]]},"tr_gas":{"ax":34.5,"ay":66.0,"f":[[5,1473,276,69,66]]},"br_spikes":{"ax":48.0,"ay":65.0,"f":[[5,1720,276,96,65]]},"br_tar":{"ax":47.0,"ay":66.0,"f":[[5,1544,276,94,66]]},"br_wood":{"ax":52.0,"ay":65.0,"f":[[5,1818,276,104,65]]},"br_wall":{"ax":44.0,"ay":60.0,"f":[[5,88,375,88,60]]},"br_wall2":{"ax":42.5,"ay":62.0,"f":[[5,1924,276,85,62]]},"pr_slide":{"ax":41.5,"ay":50.0,"f":[[5,1076,375,83,50]]},"pr_lever":{"ax":26.5,"ay":69.0,"f":[[5,1338,276,53,69]]},"br_gate":{"ax":33.0,"ay":74.0,"f":[[5,819,276,66,74]]},"spot5":{"ax":59.0,"ay":72.0,"f":[[5,1133,276,118,72]]},"chest5":{"ax":39.0,"ay":67.0,"f":[[5,1393,276,78,67]]},"chest5o":{"ax":41.5,"ay":70.0,"f":[[5,1253,276,83,70]]},"pr_lamp":{"ax":17.5,"ay":73.0,"f":[[5,1096,276,35,73]]},"ic_fire":{"ax":28.0,"ay":28.0,"f":[[5,178,375,56,56]]},"ic_ice":{"ax":28.0,"ay":28.0,"f":[[5,236,375,56,56]]},"ic_bolt":{"ax":28.0,"ay":28.0,"f":[[5,294,375,56,56]]},"ic_skull":{"ax":28.5,"ay":28.0,"f":[[5,352,375,57,56]]},"ic_wind":{"ax":28.0,"ay":28.0,"f":[[5,411,375,56,56]]},"ic_heal":{"ax":28.0,"ay":28.0,"f":[[5,469,375,56,56]]},"ic_portal":{"ax":28.0,"ay":28.0,"f":[[5,527,375,56,56]]},"ic_flame":{"ax":28.0,"ay":28.0,"f":[[5,585,375,56,56]]},"ic_star":{"ax":28.0,"ay":28.0,"f":[[5,643,375,56,56]]},"ic_sword":{"ax":25.5,"ay":25.5,"f":[[5,701,375,51,51]]},"ic_shield":{"ax":25.5,"ay":25.5,"f":[[5,754,375,51,51]]},"ic_wing":{"ax":26.0,"ay":25.5,"f":[[5,807,375,52,51]]},"ic_potion":{"ax":26.0,"ay":25.5,"f":[[5,861,375,52,51]]},"ic_ring":{"ax":26.0,"ay":25.5,"f":[[5,915,375,52,51]]},"ic_crown":{"ax":26.0,"ay":25.5,"f":[[5,969,375,52,51]]},"ic_gear":{"ax":25.5,"ay":25.5,"f":[[5,1023,375,51,51]]},"ar_meadow":{"ax":79.5,"ay":58.0,"f":[[5,806,146,159,116]]},"ar_desert":{"ax":80.5,"ay":58.0,"f":[[5,967,146,161,116]]},"ar_snow":{"ax":80.0,"ay":58.0,"f":[[5,1130,146,160,116]]},"ar_volcano":{"ax":86.5,"ay":58.0,"f":[[5,1292,146,173,116]]},"ar_swamp":{"ax":86.5,"ay":58.0,"f":[[5,1467,146,173,116]]},"ar_castle":{"ax":128.0,"ay":57.0,"f":[[5,1642,146,256,114]]}});
 const TOON_PAGES_V5 = 1;
+
+// generated by tools/packv6.py from the hero, soldier and enemy frames by WH
+Object.assign(TOON_ATLAS, {"h_aldric":{"ax":105.1,"ay":184,"b":[32,0,184,185],"f":[[6,1290,772,216,185],[6,1508,772,216,185],[6,1726,772,216,185],[6,0,960,216,185],[6,218,960,216,185],[6,436,960,216,185],[6,654,960,216,185]]},"h6_ranger":{"ax":103.0,"ay":185,"b":[14,0,163,186],"f":[[6,860,396,192,186],[6,1054,396,192,186],[6,1248,396,192,186],[6,1442,396,192,186],[6,1636,396,192,186],[6,1830,396,192,186],[6,0,584,192,186]]},"h6_mage":{"ax":103.7,"ay":185,"b":[23,0,195,186],"f":[[6,1266,208,213,186],[6,1481,208,213,186],[6,1696,208,213,186],[6,0,396,213,186],[6,215,396,213,186],[6,430,396,213,186],[6,645,396,213,186]]},"h6_stone":{"ax":97.9,"ay":185,"b":[23,0,186,186],"f":[[6,194,584,207,186],[6,403,584,207,186],[6,612,584,207,186],[6,821,584,207,186],[6,1030,584,207,186],[6,1239,584,207,186],[6,1448,584,207,186]]},"h6_frost":{"ax":103.7,"ay":198,"b":[14,14,176,199],"f":[[6,197,0,213,199],[6,412,0,213,199],[6,627,0,213,199],[6,842,0,213,199],[6,1057,0,213,199],[6,1272,0,213,199],[6,1487,0,213,199]]},"h6_captain":{"ax":99.4,"ay":185,"b":[22,0,170,186],"f":[[6,1702,0,209,186],[6,0,208,209,186],[6,211,208,209,186],[6,422,208,209,186],[6,633,208,209,186],[6,844,208,209,186],[6,1055,208,209,186]]},"h6_storm":{"ax":103.7,"ay":185,"b":[24,0,171,186],"f":[[6,1657,584,213,186],[6,0,772,213,186],[6,215,772,213,186],[6,430,772,213,186],[6,645,772,213,186],[6,860,772,213,186],[6,1075,772,213,186]]},"u6_soldier":{"ax":69.0,"ay":154,"b":[22,0,128,155],"f":[[6,0,1483,160,155],[6,162,1483,160,155],[6,324,1483,160,155],[6,486,1483,160,155],[6,648,1483,160,155],[6,810,1483,160,155],[6,972,1483,160,155]]},"m6_raider":{"ax":85.8,"ay":165,"b":[32,11,159,166],"f":[[6,1461,1147,177,166],[6,1640,1147,177,166],[6,1819,1147,177,166],[6,0,1315,177,166],[6,179,1315,177,166],[6,358,1315,177,166],[6,537,1315,177,166]]},"m6_skel":{"ax":86.4,"ay":165,"b":[10,11,163,166],"f":[[6,716,1315,178,166],[6,896,1315,178,166],[6,1076,1315,178,166],[6,1256,1315,178,166],[6,1436,1315,178,166],[6,1616,1315,178,166],[6,1796,1315,178,166]]},"m6_wolf":{"ax":89.4,"ay":109,"b":[0,8,178,110],"f":[[6,1134,1483,181,110],[6,1317,1483,181,110],[6,1500,1483,181,110],[6,1683,1483,181,110],[6,0,1640,181,110],[6,183,1640,181,110],[6,366,1640,181,110]]},"m6_brute":{"ax":87.0,"ay":165,"b":[27,11,165,166],"f":[[6,872,960,178,166],[6,1052,960,178,166],[6,1232,960,178,166],[6,1412,960,178,166],[6,1592,960,178,166],[6,1772,960,178,166],[6,0,1147,178,166]]},"m6_iron":{"ax":91.2,"ay":165,"b":[15,11,169,166],"f":[[6,180,1147,181,166],[6,363,1147,181,166],[6,546,1147,181,166],[6,729,1147,181,166],[6,912,1147,181,166],[6,1095,1147,181,166],[6,1278,1147,181,166]]},"m6_warden":{"ax":93.6,"ay":205,"b":[0,0,195,206],"f":[[6,0,0,195,206]]}});
+const TOON_PAGES_V6 = 1;
 
 // ===================== cartoon 2D look (test level) =====================
 const TOON_DIR = '';
@@ -7356,7 +7363,7 @@ const TOON_DIR = '';
 const TOON = { img: [], ok: false, n: 0 };
 const TOON_LEVELS = [1];
 (function toonLoad() {
-  const NP = TOON_PAGES + (typeof TOON_PAGES_V2 === 'number' ? TOON_PAGES_V2 : 0) + (typeof TOON_PAGES_V3 === 'number' ? TOON_PAGES_V3 : 0) + (typeof TOON_PAGES_V4 === 'number' ? TOON_PAGES_V4 : 0) + (typeof TOON_PAGES_V5 === 'number' ? TOON_PAGES_V5 : 0), need = NP + 2, done = () => { if (++TOON.n >= need) TOON.ok = true; };
+  const NP = TOON_PAGES + (typeof TOON_PAGES_V2 === 'number' ? TOON_PAGES_V2 : 0) + (typeof TOON_PAGES_V3 === 'number' ? TOON_PAGES_V3 : 0) + (typeof TOON_PAGES_V4 === 'number' ? TOON_PAGES_V4 : 0) + (typeof TOON_PAGES_V5 === 'number' ? TOON_PAGES_V5 : 0) + (typeof TOON_PAGES_V6 === 'number' ? TOON_PAGES_V6 : 0), need = NP + 2, done = () => { if (++TOON.n >= need) TOON.ok = true; };
   for (let k = 0; k < NP; k++) { const im = new Image(); im.onload = done; im.onerror = () => { TOON.fail = true; }; im.src = TOON_DIR + 'toon' + k + '.webp'; TOON.img[k] = im; }
   for (const n of ['grass', 'sand']) { const im = new Image(); im.onload = done; im.onerror = () => { TOON.fail = true; }; im.src = TOON_DIR + n + '.jpg'; TOON[n] = im; }
 })();
@@ -8060,7 +8067,7 @@ function toonUnit(c, u, t) {
   if (u.blessT > G.time) { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.4; tspr(c, 'fx_ring', 0, u.x, u.y, 0.6); c.restore(); }
   const win = G.over && G.lives > 0, hop = win ? Math.abs(Math.sin(t * 7 + u.x)) * 9 : 0, age = clamp((t - u._bornT) / 0.3, 0, 1), pop = age < 1 ? 0.5 + 0.5 * smooth(age) : 1;
   c.save(); c.translate(u.x, u.y - hop); c.scale(pop, pop); TINT = tint;
-  const o = { t, ph: moving ? (u.ph || 0) * 2.1 : null, v: attackPose(u.atkT, u.atkAnim || 0, !!target && !moving), cast: win ? 0.5 : cast, D: u.dir || 1, id: (u.home.x * 7) % 6, glow: HERO_GLOW[u.hero], shake: u.stunT > 0 ? 0.8 : 0 };
+  const o = { t, ph: moving ? (u.ph || 0) * 2.1 : null, v: attackPose(u.atkT, u.atkAnim || 0, !!target && !moving), an: u.atkAnim || 0, cast: win ? 0.5 : cast, D: u.dir || 1, id: (u.home.x * 7) % 6, glow: HERO_GLOW[u.hero], shake: u.stunT > 0 ? 0.8 : 0 };
   toonRig(c, n, s, V.face ? (u.dir || 1) !== V.face : false, V.mv, o);
   if (u.hp < (u._hp == null ? u.hp : u._hp) - 0.01) u._hurt = t; u._hp = u.hp;
   if (HQ() && u._hurt != null && t - u._hurt < 0.09) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.45; toonRig(c, n, s, V.face ? (u.dir || 1) !== V.face : false, V.mv, o); }
@@ -8379,6 +8386,57 @@ if (TOON_V5_ON) {
   { const im = document.createElement('img'); im.id = 'lvPic'; im.alt = ''; im.style.cssText = 'float:right;width:150px;margin:2px 0 4px 12px;border:3px solid #2b1a0e;border-radius:10px'; const h = $('lvDesc'); if (h) h.before(im);
     const _ol = openLevel; openLevel = function (i) { const r = _ol.apply(this, arguments), n = AREA[LEVELS[i].biome], u = TOON.ok && n ? picURL(n) : ''; im.hidden = !u; if (u) im.src = u; return r; }; }
 }
+
+// ===================== cartoon look, part 6: WH's walk and attack frames for everyone, the painted world maps and the title screen =====================
+const TOON_V6_ON = typeof TOON_V5_ON !== 'undefined' && TOON_V5_ON && typeof TOON_PAGES_V6 === 'number';
+if (TOON_V6_ON) {
+  // sh = height when standing, next to a goblin; shot = lets something fly (draws, then releases) instead of swinging
+  const FR = { h_aldric: { sh: 119 }, h6_ranger: { sh: 114, shot: 1, cast: 5 }, h6_mage: { sh: 124, shot: 1, cast: 5 }, h6_stone: { sh: 128 }, h6_frost: { sh: 118 }, h6_captain: { sh: 119 }, h6_storm: { sh: 118 }, u6_soldier: { sh: 106 },
+    m6_raider: { sh: 106 }, m6_skel: { sh: 105, die: 'break' }, m6_wolf: { sh: 80, m: 'quad' }, m6_brute: { sh: 118 }, m6_iron: { sh: 114 }, m6_warden: { sh: 122, one: 1 } };
+  for (const n in FR) { const V = FR[n], A = TOON_ATLAS[n], h = V.sh * A.f[0][4] / (A.b[3] - A.b[1]); TOON_V4[n] = { h, face: 1, fr: V.one ? 0 : 1, shot: V.shot, castF: V.cast, die: V.die, m: V.m }; TOON_V2[n] = { k: h / A.f[0][4], face: 1, mv: V.m || 'walk', die: V.die }; }
+  Object.assign(TOON_HERO, { knight: 'h_aldric', ranger: 'h6_ranger', mage: 'h6_mage', stone: 'h6_stone', frost: 'h6_frost', captain: 'h6_captain', storm: 'h6_storm' });
+  Object.assign(TOON_FOE_V4, { raider: ['m6_raider'], skel: ['m6_skel'], wolf: ['m6_wolf'], brute: ['m6_brute'], ironclad: ['m6_iron'], warden: ['m6_warden'] });
+  // the same picture everywhere, with a hint of the land they walk through
+  const LAND = { snow: 'saturate(0.8) brightness(1.1)', desert: 'sepia(0.22) saturate(1.1)', volcano: 'sepia(0.25) saturate(1.15) brightness(0.92)', abyss: 'saturate(0.75) brightness(0.9)' };
+  for (const b in TOON_FOE_V3_BIOME) for (const k of ['raider', 'skel', 'wolf', 'brute', 'ironclad', 'warden']) delete TOON_FOE_V3_BIOME[b][k];
+  { const _fn = toonFoeName; toonFoeName = function (e) { const o = _fn(e); if (o.n && o.n.startsWith('m6_') && !o.tint) o.tint = LAND[(LEVELS[G.L] || {}).biome] || ''; return o; }; }
+  { const _us = unitSprite; unitSprite = function (u) { const r = _us(u); if (r[0].startsWith('u5_')) r[0] = 'u6_soldier'; return r; }; }
+  // archers and casters: frame 4 ready, 5 drawn, 6 let go
+  { const _rig = toonRig; toonRig = function (c, n, s, flip, mv, P) {
+    const V = TOON_V4[n] || {}; if (!V.fr) return _rig(c, n, s, flip, mv, P);
+    let f = null; const v = P.v || 0; if (P.cast > 0 && V.castF) f = V.castF; else if (V.shot) { if (P.an > 0.12) f = 6; else if (v < -0.45) f = 5; else if (v < -0.02) f = 4; }
+    if (f == null) return _rig(c, n, s, flip, mv, P);
+    const _tpart = tpart; tpart = (c, n, a, b, d, e, s) => _tpart(c, n, a, b, d, e, s, f); try { _rig(c, n, s, flip, mv, Object.assign({}, P, { v: v * 0.5 })); } finally { tpart = _tpart; }
+  }; }
+  // portraits: sized and centred by the standing body, not the wide canvas the frames share
+  { const _tp = toonPortrait; toonPortrait = function (c, n, w, h, tint, zoom = 0.78) { const A = TOON_ATLAS[n]; if (!A || !A.b) return _tp(c, n, w, h, tint, zoom);
+    const [x0, y0, x1, y1] = A.b, s = Math.min(w * zoom * 1.08 / (x1 - x0), h * zoom / (y1 - y0)); TINT = tint || ''; c.save(); c.translate(w / 2 - ((x0 + x1) / 2 - A.ax) * s, h * 0.93); tpart(c, n, 0, 0, 1, 1, s, 0); c.restore(); TINT = ''; }; }
+}
+
+// ---------- painted world maps ----------
+const PAINT = {}; for (const [k, f] of [['title', 'title'], [0, 'map_frontier'], [4, 'map_summits'], [1, 'map_shallows'], [2, 'map_rift']]) { const im = new Image(); im.onload = () => { PAINT[k] = im; if (k !== 'title') delete WMAPS[k]; }; im.src = TOON_DIR + f + '.webp'; }
+window.paintedMap = p => !!PAINT[p];
+// every level stands on a clearing that suits it
+const MAP_AT = [[195, 530], [283, 566], [380, 519], [548, 408], [1190, 243], [985, 388], [370, 212], [650, 308], [1135, 176], [742, 182],
+  [185, 614], [290, 460], [540, 392], [200, 324], [490, 317], [815, 268], [700, 212], [1018, 428], [728, 564], [300, 168], [1130, 208], [1152, 130],
+  [1085, 165], [1195, 300], [1005, 252], [1095, 446], [855, 287], [1235, 486], [512, 386], [225, 367],
+  [218, 544], [532, 431], [760, 286], [718, 198], [1105, 218], [138, 429], [235, 211], [1168, 171]];
+MAP_AT.forEach(([x, y], i) => { LEVELS[i].wx = x; LEVELS[i].wy = y; });
+[[1095, 374], [560, 232], [343, 283]].forEach(([x, y], k) => { LEVELS[SECRET0 + k].wx = x; LEVELS[SECRET0 + k].wy = y; });
+{ const _rb = renderWorldBG; renderWorldBG = function () { return PAINT[WPAGE] || _rb.apply(this, arguments); }; }
+// start on the map where the next unbeaten level waits
+{ let first = true; const _tw = toWorld; toWorld = function () { _tw.apply(this, arguments); if (!first) return; first = false; const i = LEVELS.findIndex((L, k) => k < MAP_AT.length && levelUnlocked(k) && !(SAVE.stars[k] > 0)); setPage(i > 0 ? LEVELS[i].page || 0 : 0); }; }
+// a view of the painted map around the level in its window
+{ const old = $('lvPic'), d = document.createElement('div'); d.id = 'lvView'; d.style.cssText = 'float:right;width:190px;height:112px;margin:2px 0 4px 12px;border:3px solid #2b1a0e;border-radius:10px;background-repeat:no-repeat'; d.hidden = true; const at = $('lvDesc'); if (at) at.before(d);
+  const _ol = openLevel; openLevel = function (i) { const r = _ol.apply(this, arguments), L = LEVELS[i], im = PAINT[L.page || 0]; d.hidden = !im; if (im) { if (old) old.hidden = true; const k = 0.62; d.style.backgroundImage = `url(${im.src})`; d.style.backgroundSize = `${W * k}px ${H * k}px`; d.style.backgroundPosition = `${-clamp(L.wx * k - 95, 0, W * k - 190)}px ${-clamp((L.wy - 30) * k - 56, 0, H * k - 112)}px`; } fitCards(); return r; }; }
+
+// ---------- title screen ----------
+{ const _r = render; render = function () {
+  if (screen !== 'title' || !PAINT.title) return _r.apply(this, arguments);
+  glc.style.visibility = 'hidden'; const c = ctx, t = performance.now() / 1000; c.setTransform(SC * DPR, 0, 0, SC * DPR, 0, 0); c.imageSmoothingQuality = 'high';
+  const z = 1.03 + Math.sin(t * 0.12) * 0.015; c.drawImage(PAINT.title, W / 2 - W * z / 2 + Math.sin(t * 0.09) * 8, H / 2 - H * z / 2, W * z, H * z);
+  c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const q = (t * (0.035 + (i % 5) * 0.008) + i * 0.137) % 1; c.globalAlpha = Math.sin(q * Math.PI) * 0.7; circ(c, (i * 197 + Math.sin(t * 0.7 + i) * 26 + q * 60) % W, H * (1.02 - q), 1.4 + (i % 3) * 0.8, i % 3 ? '#ffb74d' : '#fff3c4'); } c.restore();
+}; }
 
 </script>
 <script>
