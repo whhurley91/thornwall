@@ -4446,8 +4446,8 @@ function drawHighSpots(c) {
   for (const s of G.spots) { if (!s.hg || s.tower) continue; const x = s.x + 20, y = s.y - 16;
     circ(c, x, y, 9, '#4fc3f7', OL, 2); poly(c, [x - 5, y + 3, x, y - 4, x + 5, y + 3], '#e1f5fe'); }
 }
-{ const _rg = renderGame; renderGame = function (c) { _rg(c); drawHighSpots(c); drawGates(c); }; }
-{ const _r3 = renderGame3D; renderGame3D = function (c) { _r3(c); drawGates(c); }; }
+// both belong to the map, so they go under the buttons and message boxes
+{ const _ro = renderOverlay; renderOverlay = function (c, items, t) { if (!G.r3) drawHighSpots(c); drawGates(c); return _ro(c, items, t); }; }
 // ---------- extra roads built from a level's existing ones ----------
 //   alt:  [[pi, f0, f1, side, off], ...]  a branch that leaves road pi at f0, swings off to one side and rejoins at f1;
 //                                         it is added as a new road and forked with pi
@@ -7374,14 +7374,17 @@ const TOON_PAGES_V10 = 1;
 
 // ===================== cartoon 2D look (test level) =====================
 const TOON_DIR = '';
+// build.py fills this in: each picture's file name carries a fingerprint of its contents, so a phone can never pair new code with an old saved picture
+const ART_FILES = {'grass.jpg': 'grass.6c5864e341.jpg', 'map_festival.webp': 'map_festival.9763fe1cc3.webp', 'map_frontier.webp': 'map_frontier.14f5a9ba2a.webp', 'map_rift.webp': 'map_rift.00f8fcd2ff.webp', 'map_shallows.webp': 'map_shallows.bc13652cd8.webp', 'map_summits.webp': 'map_summits.c5570071f8.webp', 'sand.jpg': 'sand.8aa2a953d5.jpg', 'title.webp': 'title.68b64974e8.webp', 'toon0.webp': 'toon0.03272bb93e.webp', 'toon1.webp': 'toon1.f43dd88cf7.webp', 'toon10.webp': 'toon10.2e540090dc.webp', 'toon11.webp': 'toon11.5c0cb18a89.webp', 'toon12.webp': 'toon12.f81ed81883.webp', 'toon2.webp': 'toon2.89f55d6b6b.webp', 'toon3.webp': 'toon3.6cec8d6970.webp', 'toon4.webp': 'toon4.bab66fa5f5.webp', 'toon5.webp': 'toon5.62fa22a2ab.webp', 'toon6.webp': 'toon6.aac9bc5627.webp', 'toon7.webp': 'toon7.07ec7776c2.webp', 'toon8.webp': 'toon8.f901b5ac9b.webp', 'toon9.webp': 'toon9.d6ff92e819.webp'};
+function loadArt(im, f, fail) { let n = 0; const src = TOON_DIR + (ART_FILES[f] || f); im.onerror = () => { if (n++ < 3) setTimeout(() => { im.src = src + '?r=' + n; }, 700 * n); else if (fail) fail(); }; im.src = src; }
 // Hand-drawn sprites (by WH; the basic towers are from the CraftPix free packs) on a
 // painted 2D map. Turned on per level from the level popup; Millbrook Fields is the test level.
 const TOON = { img: [], ok: false, n: 0 };
 const TOON_LEVELS = [1];
 (function toonLoad() {
   const NP = TOON_PAGES + (typeof TOON_PAGES_V2 === 'number' ? TOON_PAGES_V2 : 0) + (typeof TOON_PAGES_V3 === 'number' ? TOON_PAGES_V3 : 0) + (typeof TOON_PAGES_V4 === 'number' ? TOON_PAGES_V4 : 0) + (typeof TOON_PAGES_V5 === 'number' ? TOON_PAGES_V5 : 0) + (typeof TOON_PAGES_V6 === 'number' ? TOON_PAGES_V6 : 0) + (typeof TOON_PAGES_V7 === 'number' ? TOON_PAGES_V7 : 0) + (typeof TOON_PAGES_V8 === 'number' ? TOON_PAGES_V8 : 0) + (typeof TOON_PAGES_V9 === 'number' ? TOON_PAGES_V9 : 0) + (typeof TOON_PAGES_V10 === 'number' ? TOON_PAGES_V10 : 0), need = NP + 2, done = () => { if (++TOON.n >= need) TOON.ok = true; };
-  for (let k = 0; k < NP; k++) { const im = new Image(); im.onload = done; im.onerror = () => { TOON.fail = true; }; im.src = TOON_DIR + 'toon' + k + '.webp'; TOON.img[k] = im; }
-  for (const n of ['grass', 'sand']) { const im = new Image(); im.onload = done; im.onerror = () => { TOON.fail = true; }; im.src = TOON_DIR + n + '.jpg'; TOON[n] = im; }
+  for (let k = 0; k < NP; k++) { const im = new Image(); im.onload = done; loadArt(im, 'toon' + k + '.webp', () => { TOON.fail = true; }); TOON.img[k] = im; }
+  for (const n of ['grass', 'sand']) { const im = new Image(); im.onload = done; loadArt(im, n + '.jpg', () => { TOON.fail = true; }); TOON[n] = im; }
 })();
 const toonWanted = L => TOON_LEVELS.includes(L) && SAVE.look !== 'classic';
 
@@ -8432,7 +8435,7 @@ if (TOON_V6_ON) {
 }
 
 // ---------- painted world maps ----------
-const PAINT = {}; for (const [k, f] of [['title', 'title'], [0, 'map_frontier'], [4, 'map_summits'], [1, 'map_shallows'], [2, 'map_rift'], [3, 'map_festival']]) { const im = new Image(); im.onload = () => { PAINT[k] = im; if (k !== 'title') delete WMAPS[k]; }; im.src = TOON_DIR + f + '.webp'; }
+const PAINT = {}; for (const [k, f] of [['title', 'title'], [0, 'map_frontier'], [4, 'map_summits'], [1, 'map_shallows'], [2, 'map_rift'], [3, 'map_festival']]) { const im = new Image(); im.onload = () => { PAINT[k] = im; if (k !== 'title') delete WMAPS[k]; }; loadArt(im, f + '.webp'); }
 window.paintedMap = p => !!PAINT[p];
 // every level stands on a clearing that suits it
 const MAP_AT = [[195, 530], [283, 566], [380, 519], [548, 408], [1190, 243], [985, 388], [370, 212], [650, 308], [1135, 176], [742, 182],
